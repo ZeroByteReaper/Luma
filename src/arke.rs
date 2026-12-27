@@ -1,4 +1,5 @@
 //! Hand off explicit file searches to Arke. Never open its index or poll it.
+use crate::i18n::messages as msg;
 use serde::Deserialize;
 use std::{
     ffi::OsString,
@@ -143,9 +144,9 @@ impl Access {
 
     pub fn hint(&self) -> Option<&'static str> {
         match self {
-            Self::Disabled => Some("请在 Arke 开启「搜索整台电脑」"),
-            Self::NoDrives => Some("请在 Arke 选择要搜索的驱动器"),
-            Self::Unreadable => Some("暂时无法读取 Arke 设置"),
+            Self::Disabled => Some(msg::ARKE_GLOBAL.get()),
+            Self::NoDrives => Some(msg::ARKE_DRIVES.get()),
+            Self::Unreadable => Some(msg::ARKE_READ.get()),
             Self::Missing | Self::Ready(_) => None,
         }
     }
@@ -154,12 +155,10 @@ impl Access {
     pub fn open(&mut self, query: &str) -> Result<(), &'static str> {
         *self = Self::detect();
         let Self::Ready(exe) = self else {
-            return Err(self.hint().unwrap_or("未找到 Arke 文件管理器"));
+            return Err(self.hint().unwrap_or(msg::ARKE_MISSING.get()));
         };
-        let mut cmd = search_command(exe, query).ok_or("请输入文件名或关键词")?;
-        cmd.spawn()
-            .map(|_| ())
-            .map_err(|_| "无法打开 Arke，请检查安装状态")
+        let mut cmd = search_command(exe, query).ok_or(msg::ARKE_EMPTY.get())?;
+        cmd.spawn().map(|_| ()).map_err(|_| msg::ARKE_OPEN.get())
     }
 }
 

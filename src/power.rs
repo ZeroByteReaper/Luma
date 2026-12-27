@@ -1,3 +1,4 @@
+use crate::i18n::messages as msg;
 use std::{
     ffi::OsString,
     io,
@@ -22,12 +23,12 @@ pub fn can_hibernate() -> bool {
 // Whitelist commands. Never treat an IPC string as a command or a switch.
 fn action(key: &str, available: bool, preview: bool) -> io::Result<Action> {
     if preview {
-        return Err(io::Error::other("预览或调试模式已禁用电源操作"));
+        return Err(io::Error::other(msg::POWER_PREVIEW.get()));
     }
     match key {
         "lock" => Ok(Action::Lock),
         "hibernate" if available => Ok(Action::Shutdown(&["/h"])),
-        "hibernate" => Err(io::Error::other("当前系统无法休眠")),
+        "hibernate" => Err(io::Error::other(msg::HIBERNATE_UNAVAILABLE.get())),
         "off" => Ok(Action::Shutdown(&["/s", "/t", "0"])),
         "restart" => Ok(Action::Shutdown(&["/r", "/t", "0"])),
         _ => Err(io::ErrorKind::InvalidInput.into()),
@@ -38,7 +39,7 @@ fn shutdown_program() -> io::Result<PathBuf> {
     let mut buf = [0u16; 1024];
     let len = unsafe { GetSystemDirectoryW(Some(&mut buf)) } as usize;
     if len == 0 || len >= buf.len() {
-        return Err(io::Error::other("无法定位 Windows 系统目录"));
+        return Err(io::Error::other(msg::SYSTEM_DIR.get()));
     }
     Ok(PathBuf::from(OsString::from_wide(&buf[..len])).join("shutdown.exe"))
 }
@@ -61,7 +62,8 @@ pub fn request(key: &str) -> io::Result<()> {
                 Ok(())
             } else {
                 Err(io::Error::other(format!(
-                    "系统拒绝了请求（{}）",
+                    "{} ({})",
+                    msg::DENIED.get(),
                     result.status.code().unwrap_or(-1)
                 )))
             }

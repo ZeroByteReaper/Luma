@@ -1,4 +1,8 @@
-use crate::{data, search::App};
+use crate::{
+    data,
+    i18n::{messages as msg, Language},
+    search::App,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
@@ -7,8 +11,46 @@ const LAST_ROW: u16 = 2048;
 
 #[derive(Clone, Serialize, Deserialize, Debug, PartialEq, Eq)]
 pub struct Group {
-    pub name: String,
+    name: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    custom_name: bool,
     pub tiles: Vec<Tile>,
+}
+impl Group {
+    pub fn named(name: String) -> Self {
+        Self {
+            name,
+            custom_name: true,
+            tiles: Vec::new(),
+        }
+    }
+
+    pub fn rename(&mut self, name: String) {
+        if self.display_name() != name {
+            self.name = name;
+            self.custom_name = true;
+        }
+    }
+
+    pub fn display_name(&self) -> &str {
+        // Existing v2 layouts store the original Simplified Chinese headings.
+        // Translate just the six stock titles and never rewrite the saved text.
+        if !self.custom_name {
+            for text in [
+                msg::MY_APPS,
+                msg::TOOLS,
+                msg::WORK,
+                msg::SYSTEM_TOOLS,
+                msg::DAILY,
+                msg::CREATIVE,
+            ] {
+                if self.name == text.in_language(Language::ZhCn) {
+                    return text.get();
+                }
+            }
+        }
+        &self.name
+    }
 }
 #[derive(Clone, Serialize, Deserialize, Debug, PartialEq, Eq)]
 pub struct Tile {
@@ -239,6 +281,7 @@ pub fn pinned(groups: &[Group]) -> Vec<String> {
 fn group(title: &str) -> Group {
     Group {
         name: title.to_owned(),
+        custom_name: false,
         tiles: vec![],
     }
 }
@@ -297,7 +340,7 @@ fn initial(apps: &[App], old: Option<Vec<String>>) -> Vec<Group> {
         (3, "录音机", 2, 2, 2, 2),
         (3, "Microsoft Clipchamp", 4, 2, 2, 2),
     ] {
-        if let Some(app) = apps.iter().find(|a| a.name == name) {
+        if let Some(app) = apps.iter().find(|a| a.is_named(name)) {
             out[g].tiles.push(Tile {
                 id: app.id.clone(),
                 x,
@@ -428,5 +471,47 @@ mod tests {
         let groups = initial(&apps, Some(apps.iter().map(|a| a.id.clone()).collect()));
         assert!(valid(&groups));
         assert_eq!(pinned(&groups).len(), 47);
+    }
+
+    #[test]
+    fn translate_only_default_group_titles_without_changing_saved_names() {
+        let json = r#"[{"name":"高效工作","tiles":[]},{"name":"项目 A","tiles":[]}]"#;
+        let mut groups: Vec<Group> = serde_json::from_str(json).unwrap();
+        crate::i18n::set_for_test(Language::En);
+        assert_eq!(groups[0].display_name(), "Productivity");
+        assert_eq!(groups[1].display_name(), "项目 A");
+        groups[0].rename("Productivity".into());
+        assert_eq!(serde_json::to_string(&groups).unwrap(), json);
+        groups[1].rename("日常应用".into());
+        groups.push(Group::named("系统工具".into()));
+        let restored: Vec<Group> =
+            serde_json::from_slice(&serde_json::to_vec(&groups).unwrap()).unwrap();
+        for lang in Language::ALL {
+            crate::i18n::set_for_test(lang);
+            assert_eq!(restored[0].display_name(), msg::WORK.get());
+            assert_eq!(restored[1].display_name(), "日常应用");
+            assert_eq!(restored[2].display_name(), "系统工具");
+        }
+    }
+
+    #[test]
+    fn default_tiles_are_filled_on_non_chinese_windows() {
+        let apps = [
+            App::new(
+                "Windows Clock".into(),
+                "Microsoft.WindowsAlarms_8wekyb3d8bbwe!App".into(),
+                None,
+            ),
+            App::new("Rechner".into(), "calc".into(), None),
+            App::new("エクスプローラー".into(), "files".into(), None),
+            App::new("작업 관리자".into(), "taskmgr".into(), None),
+        ];
+        let groups = initial(&apps, None);
+        assert!(valid(&groups));
+        assert!(apps[0].is_named("时钟"));
+        assert_eq!(pos(&groups, &apps[0].id), (0, 0, 0));
+        assert_eq!(pos(&groups, "calc"), (1, 2, 0));
+        assert_eq!(pos(&groups, "files"), (1, 2, 2));
+        assert_eq!(pos(&groups, "taskmgr"), (1, 4, 0));
     }
 }

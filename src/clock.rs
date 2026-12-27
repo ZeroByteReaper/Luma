@@ -1,5 +1,5 @@
 //! Landscape clock tile. All geometry is in a 250 × 110 design space.
-use crate::draw::Draw;
+use crate::{draw::Draw, recent};
 use windows::Win32::Foundation::SYSTEMTIME;
 
 const FOREST: u32 = 0xff142956;
@@ -166,15 +166,14 @@ pub fn paint(d: &mut Draw, r: [f32; 4], radius: f32, now: &SYSTEMTIME) {
         0x651b3270,
         false,
     );
-    let day = ["日", "一", "二", "三", "四", "五", "六"][now.wDayOfWeek as usize];
     let time = format!("{:02}:{:02}", now.wHour, now.wMinute);
-    let date = format!("{}月{}日  星期{}", now.wMonth, now.wDay, day);
+    let date = recent::month_day(now, true);
     let mut label = |s: &str, top: f32, height: f32, size: f32, bold: bool| {
         let bounds = [x + 0.07 * w, y + h * top, 0.82 * w, height * h];
         let mut shadow = bounds;
         shadow[1] += 1.;
-        d.text(s, shadow, size, 0x80203164, bold, false);
-        d.text(s, bounds, size, 0xffffffff, bold, false);
+        d.fit_text(s, shadow, size, 0x80203164, bold, false);
+        d.fit_text(s, bounds, size, 0xffffffff, bold, false);
     };
     label(&time, 0.21, 0.38, (32. * scale).min(34.), true);
     label(&date, 0.59, 0.24, (13. * scale).clamp(9., 13.), false);

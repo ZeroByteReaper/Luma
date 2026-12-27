@@ -1,6 +1,6 @@
 //! Native Start menu list. Keep scroll offsets in DIPs so the same coordinates
 //! work for keyboard navigation, the A–Z picker and pointer hit tests.
-use crate::{draw, recent, search, ui::*, Model};
+use crate::{draw, i18n::surface as t, recent, search, ui::*, Model};
 
 const LEFT: f32 = 12.;
 const TOP: f32 = 72.;
@@ -112,12 +112,8 @@ fn row(
         end -= 22.;
     } else if recent_row && w >= 211. {
         let date = recent::date_label(app.added);
-        let width = if date == "今天" || date == "昨天" {
-            26.
-        } else {
-            62.
-        };
-        d.text(
+        let width = (d.width(&date, 11.) + 4.).ceil().min(76.);
+        d.fit_text(
             &date,
             [end - width, y, width, h],
             11.,
@@ -129,8 +125,8 @@ fn row(
     }
     let name_w = (end - name_x).max(0.);
     let name = if h == NEW_ROW {
-        d.text(
-            "最近添加",
+        d.fit_text(
+            t::RECENT.get(),
             [name_x, y + 26., name_w, 17.],
             11.,
             u.muted(),
@@ -152,10 +148,11 @@ fn header_button(
     label: &str,
     ch: char,
     action: Act,
-) {
-    let r = [u.left - 75., y + 7., 64., 32.];
+) -> f32 {
+    let width = (d.width(label, 13.) + 32.).ceil().max(64.);
+    let r = [u.left - 11. - width, y + 7., width, 32.];
     let Some(hit) = clipped(r, TOP, bottom) else {
-        return;
+        return r[0];
     };
     if u.add(hit, action) {
         d.fill(r, 9., u.hover_color());
@@ -163,13 +160,40 @@ fn header_button(
     u.proximity(d, r, 9., Light::Row);
     d.text(
         label,
-        [r[0] + 2., r[1], 40., r[3]],
+        [r[0] + 2., r[1], width - 24., r[3]],
         13.,
         u.blue(),
         false,
         true,
     );
-    d.glyph(ch, [r[0] + 43., r[1], 14., r[3]], 11., u.blue());
+    d.glyph(ch, [r[0] + width - 21., r[1], 14., r[3]], 11., u.blue());
+    r[0]
+}
+
+// The list column is narrow. Keep long instructions readable by breaking at
+// a word boundary before reducing the font size.
+fn hint(u: &Ui, d: &mut draw::Draw, text: &str, r: draw::Rect, size: f32) {
+    let [x, y, w, h] = r;
+    if d.width(text, size) > w {
+        let middle = text.len() / 2;
+        if let Some((at, _)) = text
+            .match_indices(char::is_whitespace)
+            .min_by_key(|&(i, _)| middle.abs_diff(i))
+        {
+            let (first, second) = text.split_at(at);
+            d.fit_text(first, [x, y, w, h * 0.5], size, u.muted(), false, true);
+            d.fit_text(
+                second.trim_start(),
+                [x, y + h * 0.5, w, h * 0.5],
+                size,
+                u.muted(),
+                false,
+                true,
+            );
+            return;
+        }
+    }
+    d.fit_text(text, r, size, u.muted(), false, true);
 }
 
 pub fn paint(u: &mut Ui, m: &Model, d: &mut draw::Draw) {
@@ -198,22 +222,24 @@ pub fn paint(u: &mut Ui, m: &Model, d: &mut draw::Draw) {
     // cover. The sampled desktop gradient stays visible through the panel.
     d.clip([LEFT, TOP, w, height - 3.]);
     if recent_count > 0 && start + HEADER > TOP {
-        d.text(
-            "最近添加",
-            [title_x, start, 86., HEADER],
+        let end = if m.recent.len() > 3 {
+            let (text, icon) = if u.expanded {
+                (t::LESS.get(), '\u{e70e}')
+            } else {
+                (t::MORE.get(), '\u{e70d}')
+            };
+            header_button(u, d, start, bottom, text, icon, Act::Expand)
+        } else {
+            u.left - 11.
+        };
+        d.fit_text(
+            t::RECENT.get(),
+            [title_x, start, end - title_x - 4., HEADER],
             15.,
             u.fg(),
             true,
             false,
         );
-        if m.recent.len() > 3 {
-            let (text, icon) = if u.expanded {
-                ("收起", '\u{e70e}')
-            } else {
-                ("展开", '\u{e70d}')
-            };
-            header_button(u, d, start, bottom, text, icon, Act::Expand);
-        }
     }
     if header > TOP + 1. {
         d.line(
@@ -268,69 +294,65 @@ pub fn paint(u: &mut Ui, m: &Model, d: &mut draw::Draw) {
         }
         if count == 0 {
             let label = if m.rx.is_some() {
-                "正在读取应用…"
+                t::LOADING.get()
             } else if filtered {
-                "没有匹配的应用"
+                t::NO_MATCHES.get()
             } else {
-                "请在设置中刷新应用列表"
+                t::REFRESH_HINT.get()
             };
-            d.text(
-                label,
-                [x, first + 15., width, 42.],
-                13.,
-                u.muted(),
-                false,
-                true,
-            );
+            hint(u, d, label, [x, first + 15., width, 42.], 13.);
             if filtered && m.rx.is_none() {
-                if let Some(hint) = u.arke.hint() {
-                    d.text(
-                        "如需搜索文件",
+                if let Some(message) = u.arke.hint() {
+                    d.fit_text(
+                        t::FILES_HINT.get(),
                         [x, first + 69., width, 21.],
                         12.,
                         u.muted(),
                         false,
                         true,
                     );
-                    d.text(
-                        hint,
-                        [x, first + 90., width, 21.],
-                        12.,
-                        u.muted(),
-                        false,
-                        true,
-                    );
+                    hint(u, d, message, [x, first + 90., width, 39.], 12.);
                 }
             }
         }
         d.pop();
     }
     if header < bottom {
-        let title = if filtered {
-            "应用结果"
+        let (title, end) = if filtered {
+            (t::RESULTS.get(), u.left - 11.)
         } else {
-            "所有应用"
+            (
+                t::ALL_APPS.get(),
+                header_button(u, d, header, bottom, "A – Z", '\u{e70d}', Act::Letters),
+            )
         };
-        d.text(
+        let count = count.to_string();
+        let show_count = w > 204. && (m.rx.is_none() || !m.apps.is_empty());
+        let reserved = if show_count {
+            d.width(&count, 12.) + 12.
+        } else {
+            0.
+        };
+        let title_w = (d.width(title, 15.) + 5.)
+            .ceil()
+            .min(end - title_x - reserved);
+        d.fit_text(
             title,
-            [title_x, header, 82., HEADER],
+            [title_x, header, title_w, HEADER],
             15.,
             u.fg(),
             true,
             false,
         );
-        if w > 204. && (m.rx.is_none() || !m.apps.is_empty()) {
+        if show_count {
             d.text(
-                &count.to_string(),
-                [title_x + 70., header, w - 158., HEADER],
+                &count,
+                [title_x + title_w + 5., header, reserved - 5., HEADER],
                 12.,
                 u.muted(),
                 false,
                 false,
             );
-        }
-        if !filtered {
-            header_button(u, d, header, bottom, "A – Z", '\u{e70d}', Act::Letters);
         }
     }
     if u.list_scroll > 0. && height > 90. {

@@ -14,7 +14,7 @@
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 2.99 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.09 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -50,19 +50,21 @@
 
 Entpacke die portable Version für Windows x64 aus `Luma-0.14.1-win64.zip`. Lass `luma-start.exe` und `Luma.ico` im selben Ordner und starte `luma-start.exe` mit einem Doppelklick. Du kannst Luma auch [aus dem Quellcode kompilieren](#aus-dem-quellcode-kompilieren).
 
-Die Oberfläche ist auf vereinfachtem Chinesisch. Wähle beim ersten Start unter **启动设置** (Starteinstellungen), wie du Luma öffnen möchtest. Klicke dann auf **开始使用** (Loslegen). Behalte zum Ausprobieren das Windows-Startmenü bei. Wenn der Rechner als `计算器` aufgeführt ist, kannst du ihn mit `jsq` und <kbd>Enter</kbd> öffnen.
+Luma unterstützt die 10 oben aufgeführten Sprachen. Die Voreinstellung **Systemsprache verwenden** übernimmt die Windows-Anzeigesprache. Ist sie nicht verfügbar, erscheint Luma auf Englisch. Über die Weltkugel oben in der Einführung wechselst du die Sprache. Die Änderung gilt sofort und wird unabhängig von den Startoptionen gespeichert. In der Vorschau wird sie nicht gespeichert.
+
+Wähle beim ersten Start unter **Startoptionen**, wie du Luma öffnen möchtest. Klicke dann auf **Los geht’s**. Behalte zum Ausprobieren das Windows-Startmenü bei. Gib einen App-Namen ein und drücke <kbd>Enter</kbd>, um die App zu öffnen.
 
 | Starteinstellung | Luma ein- oder ausblenden | Klick auf die Startschaltfläche |
 | --- | --- | --- |
-| Windows-Startmenü beibehalten (Standard bei Neuinstallation) | <kbd>Strg</kbd> + <kbd>Win</kbd> | Öffnet das Windows-Startmenü |
-| Windows-Startmenü ersetzen | <kbd>Win</kbd> oder <kbd>Strg</kbd> + <kbd>Esc</kbd> | Blendet Luma ein oder aus |
+| Windows-Startmenü behalten (Standard bei Neuinstallation) | <kbd>Strg</kbd> + <kbd>Win</kbd> | Öffnet das Windows-Startmenü |
+| Startmenü ersetzen | <kbd>Win</kbd> oder <kbd>Strg</kbd> + <kbd>Esc</kbd> | Blendet Luma ein oder aus |
 
-**Wenn Luma das Startmenü ersetzt, genügt <kbd>Win</kbd>.** Dann öffnet <kbd>Strg</kbd> + <kbd>Win</kbd> Luma nicht mehr. Über das Zahnrad oben rechts und **启动设置与使用指南** (Starteinstellungen und Anleitung) kannst du die Einstellung ändern. Mit **退出 Luma** (Luma beenden) ist das Windows-Startmenü sofort wieder verfügbar.
+**Wenn Luma das Startmenü ersetzt, genügt <kbd>Win</kbd>.** Dann öffnet <kbd>Strg</kbd> + <kbd>Win</kbd> Luma nicht mehr. Über das Zahnrad oben rechts und **Sprache, Start und Anleitung** kannst du die Sprache oder den Startmodus ändern. Mit **Luma beenden** ist das Windows-Startmenü sofort wieder verfügbar.
 
 ## Warum Luma
 
 - **Jede Kachel hat ihren Platz.** Stelle Terminal und Editor nebeneinander, gib der Uhr eine breite Kachel und lass Platz für dein nächstes Werkzeug. Beim nächsten Öffnen findest du alles an derselben Stelle.
-- **Tippe den Namen einer App ein.** Den chinesischen Rechner findest du mit `计算器`, `jisuanqi`, `jsq` oder `calc`. Neue Apps stehen unter **最近添加** (Zuletzt hinzugefügt). Mit **A–Z** springst du zum gewünschten Buchstaben.
+- **Tippe den Namen einer App ein.** Gib `Rechner` oder `calc` ein, um den Taschenrechner zu finden. Neue Apps stehen unter **Neu hinzugefügt**. Mit **A–Z** springst du zum gewünschten Buchstaben.
 - **Ein Suchfeld für Apps und Dateien.** Enter öffnet die ausgewählte App. Mit <kbd>Strg</kbd> + <kbd>Enter</kbd> übergibst du einen Dateinamen an [Arke](https://github.com/Koimsurai/Arke). Luma nutzt den vorhandenen Dateiindex von Arke.
 - **Luma gibt Grafikressourcen automatisch frei.** Die Programmdatei ist rund 3 MiB groß. Luma zeichnet die Oberfläche in Rust mit Direct2D und DirectWrite und benötigt dafür kein WebView2. Den Glaseffekt, den Lichtschein am Mauszeiger und das elastische Verschieben kannst du einzeln abschalten.
 - **Wichtige Ordner erreichst du über die untere Leiste.** Ein Klick öffnet Desktop, Downloads, Dokumente oder Bilder. Im Ein/Aus-Menü kannst du den PC sperren, in den Ruhezustand versetzen, herunterfahren oder neu starten.
@@ -74,7 +76,7 @@ Die Oberfläche ist auf vereinfachtem Chinesisch. Wähle beim ersten Start unter
     <td width="50%" valign="top">
       <img src="docs/images/search.gif" width="100%" alt="Die Eingabe jsq findet den Rechner, anschließend startet Strg + Enter eine Suche nach 报告.pdf"><br>
       <strong>Apps per Pinyin und Dateien nach Namen suchen</strong><br>
-      Schon die Pinyin-Anfangsbuchstaben filtern die App-Liste. Klicke für die Dateisuche auf „Arke 搜文件“. Das Ergebnis erscheint in Arke.
+      Schon die Pinyin-Anfangsbuchstaben filtern die App-Liste. Klicke für die Dateisuche auf „In Arke suchen“. Das Ergebnis erscheint in Arke.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/tiles.gif" width="100%" alt="Beim Verschieben der Explorer-Kachel gleitet die Kachel für Einstellungen zur Seite"><br>
@@ -96,7 +98,7 @@ Die Oberfläche ist auf vereinfachtem Chinesisch. Wähle beim ersten Start unter
   </tr>
 </table>
 
-Die Animationen stammen aus der Einführung von Luma. Über das Zahnrad und **启动设置与使用指南 → 认识 Luma** (Starteinstellungen und Anleitung → Luma kennenlernen) kannst du sie erneut ansehen.
+Die Animationen stammen aus der Einführung von Luma. Über das Zahnrad und **Sprache, Start und Anleitung → Luma entdecken** kannst du sie erneut ansehen.
 
 ### Dateien mit Arke suchen
 
@@ -109,9 +111,20 @@ Erst wenn du eine Dateisuche abschickst, übergibt Luma den Suchbegriff an die [
 ## Häufige Fragen
 
 <details>
+<summary><strong>Wie wechsle ich zurück, wenn ich das Menü nicht lesen kann?</strong></summary>
+
+Öffne PowerShell im Luma-Ordner und führe `.\luma-start.exe --guide` aus. Klicke oben links neben Luma auf die Weltkugel und wähle **Deutsch**. Der erste Eintrag aktiviert wieder **Systemsprache verwenden**.
+
+Die Namen der Apps kommen von Windows. Luma übersetzt die Standardnamen der Kachelgruppen und behält deine eigenen Gruppennamen bei.
+
+<img src="docs/images/language-menu.png" width="720" alt="Sprachauswahl neben Luma mit der Systemsprache an erster Stelle">
+
+</details>
+
+<details>
 <summary><strong>Wie stelle ich das Windows-Startmenü wieder her oder beende Luma?</strong></summary>
 
-Wähle unter **启动设置与使用指南** die Option **保留 Windows 开始菜单** (Windows-Startmenü beibehalten) und klicke auf **开始使用**. Soll Luma auch bei der nächsten Anmeldung geschlossen bleiben, schalte zuerst **开机自启动** (Autostart) aus und speichere die Einstellung. Wähle dann im Zahnradmenü **退出 Luma**.
+Wähle unter **Sprache, Start und Anleitung** die Option **Windows-Startmenü behalten** und klicke auf **Los geht’s**. Soll Luma auch bei der nächsten Anmeldung geschlossen bleiben, schalte zuerst **Mit Windows starten** aus und speichere die Einstellung. Wähle dann im Zahnradmenü **Luma beenden**.
 
 Falls die Tastenkombination nicht reagiert, öffne das Menü durch erneutes Ausführen von `luma-start.exe` oder beende Luma im Programmordner mit `.\luma-start.exe --quit`.
 
@@ -120,12 +133,12 @@ Falls die Tastenkombination nicht reagiert, öffne das Menü durch erneutes Ausf
 <details>
 <summary><strong>Warum fehlt eine gerade installierte App?</strong></summary>
 
-Luma überwacht Änderungen an den Verknüpfungen im Startmenü und an Windows-App-Paketen. Sobald Windows die App registriert hat, aktualisiert sich die Liste automatisch. Über **刷新应用列表** (App-Liste aktualisieren) im Zahnradmenü kannst du die Liste auch selbst aktualisieren. Portable Programme ohne Startmenüeintrag erscheinen unter Umständen nicht.
+Luma überwacht Änderungen an den Verknüpfungen im Startmenü und an Windows-App-Paketen. Sobald Windows die App registriert hat, aktualisiert sich die Liste automatisch. Über **App-Liste aktualisieren** im Zahnradmenü kannst du die Liste auch selbst aktualisieren. Portable Programme ohne Startmenüeintrag erscheinen unter Umständen nicht.
 
 </details>
 
 <details>
-<summary><strong>Warum fehlt die Schaltfläche „Arke 搜文件“?</strong></summary>
+<summary><strong>Warum fehlt die Schaltfläche „In Arke suchen“?</strong></summary>
 
 Prüfe in Arke, ob die Suche auf dem gesamten PC aktiv und mindestens ein Laufwerk ausgewählt ist. Leere das Suchfeld in Luma und gib den Suchbegriff erneut ein. Luma prüft die Installationseinträge und Standardordner von Arke. Eine portable Version an einem anderen Speicherort wird unter Umständen nicht erkannt.
 
@@ -141,7 +154,7 @@ Luma wartet im Hintergrund auf den Tastendruck und hält den App-Index und die u
 <details>
 <summary><strong>Wo speichert Luma die Anordnung und die Einstellungen?</strong></summary>
 
-Gib `%LOCALAPPDATA%\LumaStart` in die Adressleiste des Explorers ein. Kopiere `layout-v2.json`, um deine Kachelanordnung zu sichern. Im selben Ordner liegen separate Dateien für das Erscheinungsbild, die gewählte Startoption und die zuletzt hinzugefügten Apps. Windows verwaltet den Autostart für dein Benutzerkonto.
+Gib `%LOCALAPPDATA%\LumaStart` in die Adressleiste des Explorers ein. Kopiere `layout-v2.json`, um deine Kachelanordnung zu sichern. Im selben Ordner liegen separate Dateien für die Sprache, das Erscheinungsbild, die gewählte Startoption und die zuletzt hinzugefügten Apps. Windows verwaltet den Autostart für dein Benutzerkonto.
 
 </details>
 

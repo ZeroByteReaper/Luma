@@ -9,6 +9,7 @@ mod effects;
 mod events;
 mod gaussian;
 mod guide;
+mod i18n;
 mod input;
 mod layout;
 mod list;
@@ -22,6 +23,7 @@ mod trigger;
 mod ui;
 mod watch;
 
+use i18n::messages as msg;
 use search::App;
 use std::{
     cell::{Cell, RefCell},
@@ -195,6 +197,28 @@ struct Host {
     preview: bool,
 }
 impl Host {
+    fn language_changed(&mut self) {
+        self.ui.toast = None;
+        self.painted = None;
+        if std::env::var("USERNAME").is_err() {
+            self.ui.user = msg::USER.get().into();
+        }
+        // The window procedure copies the title synchronously.
+        if !self.hwnd.is_invalid() {
+            unsafe {
+                let _ = SetWindowTextW(self.hwnd, &HSTRING::from(msg::TITLE.get()));
+            }
+        }
+    }
+
+    fn select_language(&mut self, choice: Option<i18n::Language>) {
+        match i18n::select(&data(), choice, self.preview) {
+            Ok(true) => self.language_changed(),
+            Ok(false) => (),
+            Err(_) => self.ui.note(msg::LANGUAGE_FAILED.get()),
+        }
+    }
+
     fn new(hwnd: HWND) -> AnyResult<Self> {
         let prefs = effects::load();
         Ok(Self {
@@ -202,7 +226,7 @@ impl Host {
             model: Model::default(),
             ui: Ui {
                 prefs,
-                user: std::env::var("USERNAME").unwrap_or_else(|_| "用户".into()),
+                user: std::env::var("USERNAME").unwrap_or_else(|_| msg::USER.get().into()),
                 ..Ui::default()
             },
             draw: None,
@@ -585,11 +609,11 @@ impl Host {
                     self.ui.motion = None;
                     self.ui.selected = (!self.ui.query.trim().is_empty()).then_some(0);
                     if manual {
-                        self.ui.note("应用列表已刷新")
+                        self.ui.note(msg::REFRESHED.get())
                     }
                     self.repaint();
                 } else if manual {
-                    self.ui.note("未读取到应用，请稍后再试");
+                    self.ui.note(msg::NO_APPS.get());
                     self.repaint()
                 }
                 if let Some(next) = self.model.queued.take() {
@@ -664,9 +688,13 @@ impl Host {
                 }
             }
             REDRAW => self.schedule(),
-            WM_SETTINGCHANGE | WM_THEMECHANGED | WM_DWMCOMPOSITIONCHANGED
-                if IsWindowVisible(hwnd).as_bool() =>
-            {
+            WM_SETTINGCHANGE | WM_THEMECHANGED | WM_DWMCOMPOSITIONCHANGED => {
+                if msg == WM_SETTINGCHANGE && i18n::refresh_system() {
+                    self.language_changed();
+                }
+                if !IsWindowVisible(hwnd).as_bool() {
+                    return;
+                }
                 let (dark, on) = effects::theme();
                 self.configure_glass(
                     self.bounds,
@@ -823,7 +851,7 @@ unsafe fn run() -> AnyResult<()> {
     let hwnd = CreateWindowExW(
         style | WS_EX_TOPMOST | WS_EX_LAYERED,
         CLASS,
-        w!("Luma 开始菜单"),
+        &HSTRING::from(msg::TITLE.get()),
         WS_POPUP,
         0,
         0,
@@ -854,7 +882,7 @@ unsafe fn run() -> AnyResult<()> {
         if guide || (first && !host.preview && !autostart) {
             host.show_view(Some(guide::Step::Intro))?;
             if first && !host.preview && guide::save(&data(), mode).is_err() {
-                host.ui.note("未能保存启动方式，下次启动将再次显示引导");
+                host.ui.note(msg::NO_LAUNCH_PREF.get());
                 host.repaint();
             }
         } else {
@@ -872,11 +900,12 @@ fn main() {
     if std::env::args_os().any(|a| a == "--index-worker") {
         std::process::exit(catalog::worker());
     }
+    i18n::init(&data());
     unsafe {
         if let Err(e) = run() {
             MessageBoxW(
                 None,
-                &HSTRING::from(format!("启动失败\n{e:?}")),
+                &HSTRING::from(format!("{}\n{e:?}", msg::START_FAILED.get())),
                 w!("Luma"),
                 MB_ICONERROR,
             );

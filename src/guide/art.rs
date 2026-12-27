@@ -1,6 +1,11 @@
 //! The tour illustrations are drawn at the monitor DPI, with the same app
 //! icons and clock as the menu. No screenshots or browser engine are needed.
 use super::*;
+use crate::i18n::{
+    apps::CALCULATOR,
+    menus::{BG_BLUR, BG_TRANSPARENCY, GLASS},
+    surface::ARKE,
+};
 use motion::Frame;
 
 pub(super) const SKY: Rect = [411., 20., 465., 439.];
@@ -209,7 +214,7 @@ fn frosted(d: &mut Draw, r: Rect) {
 }
 
 fn icon(u: &Ui, d: &mut Draw, m: &Model, name: &str, r: Rect, ch: char) {
-    if let Some(app) = m.apps.iter().find(|a| a.name == name && a.icon.is_some()) {
+    if let Some(app) = m.apps.iter().find(|a| a.is_named(name) && a.icon.is_some()) {
         u.app_icon(d, app, r);
     } else {
         d.glyph(ch, r, r[2] * 0.83, BLUE);
@@ -263,11 +268,11 @@ fn search(
             }
         }
         let (title, hint) = if file {
-            ("搜索文件", "在 Arke 中查看结果")
+            (t::SEARCH_FILES.get(), t::VIEW_ARKE.get())
         } else {
-            ("计算器", "按 Enter 打开")
+            (CALCULATOR.get(), t::ENTER.get())
         };
-        d.text(
+        d.fit_text(
             title,
             [555., y + 8., 192., 26.],
             15.,
@@ -275,9 +280,9 @@ fn search(
             true,
             false,
         );
-        d.text(
+        d.fit_text(
             hint,
-            [555., y + 31., 182., 21.],
+            [555., y + 31., 190., 21.],
             12.,
             alpha(MUTED, reveal),
             false,
@@ -294,8 +299,8 @@ fn search(
             );
         }
     } else {
-        d.text(
-            "输入拼音首字母或文件名",
+        d.fit_text(
+            t::QUERY.get(),
             [492., 204., 303., 65.],
             14.,
             MUTED,
@@ -304,14 +309,7 @@ fn search(
         );
     }
     d.glyph('\u{e8b7}', [505., 273., 27., 58.], 18., BLUE);
-    d.text(
-        "Arke 搜文件",
-        [542., 273., 135., 58.],
-        14.,
-        BLUE,
-        true,
-        false,
-    );
+    d.fit_text(ARKE.get(), [542., 273., 135., 58.], 14., BLUE, true, false);
     let highlight = if file { press } else { 0. };
     let shortcut = [684., 287. + highlight * 2., 95., 30.];
     d.fill(shortcut, 9., alpha(BLUE, highlight));
@@ -327,7 +325,14 @@ fn search(
 
 fn tiles(u: &Ui, d: &mut Draw, m: &Model, drag: f32, shift: f32, lift: f32) {
     frosted(d, [490., 108., 307., 249.]);
-    d.text("常用应用", [509., 114., 202., 43.], 14., INK, true, false);
+    d.fit_text(
+        t::FAVORITES.get(),
+        [509., 114., 222., 43.],
+        14.,
+        INK,
+        true,
+        false,
+    );
     d.glyph('\u{e70f}', [746., 114., 33., 43.], 14., BLUE);
     let clock = [507., 160., 179., 83.];
     if d.visible(clock) {
@@ -379,14 +384,14 @@ fn effects(d: &mut Draw, transparency: f32, blur: f32, active: f32) {
     d.fill(card, 22., alpha(WHITE, 1. - 0.009 * transparency));
     d.stroke(ui::inset(card, 0.75), 21.5, 0xeaffffff, 1.5);
     d.glyph('\u{e790}', [512., 138., 35., 55.], 18., BLUE);
-    d.text("液态玻璃", [554., 138., 140., 55.], 16., INK, true, false);
+    d.fit_text(GLASS.get(), [554., 138., 166., 55.], 16., INK, true, false);
     d.fill([728., 156., 40., 21.], 11., 0xff3974e9);
     d.fill([750., 159., 15., 15.], 8., WHITE);
     for (y, title, value, power) in [
-        (202., "背景透明度", transparency, 1. - active),
-        (271., "背景模糊度", blur, active),
+        (202., BG_TRANSPARENCY.get(), transparency, 1. - active),
+        (271., BG_BLUR.get(), blur, active),
     ] {
-        d.text(title, [520., y, 173., 26.], 13., INK, false, false);
+        d.fit_text(title, [520., y, 194., 26.], 13., INK, false, false);
         d.text(
             &format!("{:.0}%", value),
             [721., y, 52., 26.],
@@ -458,12 +463,12 @@ fn keyboard(d: &mut Draw, replace: bool, ctrl: f32, win: f32, ripple: f32) {
     }
     keycap(d, x, true, win);
     let text = if replace {
-        "按 Win 打开 Luma"
+        t::PRESS_WIN.get()
     } else {
-        "按 Ctrl + Win 打开 Luma"
+        t::PRESS_CTRL_WIN.get()
     };
     d.glow(SKY, 20., CX, 324., 202., 0x6324418c, false);
-    d.text(text, [420., 301., 447., 46.], 22., WHITE, true, true);
+    d.fit_text(text, [420., 301., 447., 46.], 22., WHITE, true, true);
 }
 
 pub(super) fn paint(u: &Ui, d: &mut Draw, m: &Model) {
@@ -477,11 +482,11 @@ pub(super) fn paint(u: &Ui, d: &mut Draw, m: &Model) {
             press,
         } => {
             search(u, d, m, query, file, caret, (reveal, press));
-            "在 Arke 开启“搜索整台电脑”并选择磁盘"
+            t::ARKE_CAPTION.get()
         }
         Frame::Tiles { drag, shift, lift } => {
             tiles(u, d, m, drag, shift, lift);
-            "把常用应用放在一起，按习惯排列"
+            t::TILES_CAPTION.get()
         }
         Frame::Glass {
             transparency,
@@ -489,16 +494,16 @@ pub(super) fn paint(u: &Ui, d: &mut Draw, m: &Model) {
             active,
         } => {
             effects(d, transparency, blur, active);
-            "在设置中调节透明度和模糊度"
+            t::GLASS_CAPTION.get()
         }
         Frame::Keys { ctrl, win, ripple } => {
             keyboard(d, u.guide.replace, ctrl, win, ripple);
             if u.guide.replace {
-                "退出 Luma 后，系统开始菜单自动恢复"
+                t::REPLACE_CAPTION.get()
             } else {
-                "单按 Win 仍然打开 Windows 开始菜单"
+                t::KEEP_CAPTION.get()
             }
         }
     };
-    d.text(caption, [420., 393., 447., 34.], 13.5, WHITE, false, true);
+    d.fit_text(caption, [420., 393., 447., 34.], 13.5, WHITE, false, true);
 }

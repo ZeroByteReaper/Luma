@@ -1,5 +1,6 @@
 //! Current-user logon only. The Run value is the source of truth, so a
 //! settings file cannot silently undo a change made by the user in Windows.
+use crate::i18n::messages as msg;
 use std::{env, os::windows::ffi::OsStrExt, path::Path};
 use windows::{
     core::{w, PCWSTR},
@@ -14,19 +15,16 @@ const APPROVED: PCWSTR =
     w!("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run");
 const NAME: PCWSTR = w!("LumaStart");
 const LIMIT: usize = 260;
-const READ_ERROR: &str = "无法读取 Windows 启动项";
-const CONFLICT: &str = "同名启动项属于其他程序或另一份 Luma，未修改";
-const BLOCKED: &str = "请在任务管理器的“启动应用”中启用 Luma";
 
 fn command(exe: &Path) -> Result<Vec<u16>, &'static str> {
     if !exe.is_absolute() {
-        return Err("无法确定 Luma 的安装位置");
+        return Err(msg::LOCATION_UNKNOWN.get());
     }
     let mut cmd = vec![b'"' as u16];
     cmd.extend(exe.as_os_str().encode_wide());
     cmd.extend("\" --autostart".encode_utf16());
     if cmd.len() > LIMIT {
-        return Err("安装路径过长，请将 Luma 移至较短的路径");
+        return Err(msg::PATH_LONG.get());
     }
     cmd.push(0);
     Ok(cmd)
@@ -52,7 +50,7 @@ fn read(key: PCWSTR, kind: REG_VALUE_TYPE) -> Result<Option<Vec<u16>>, &'static 
         ERROR_SUCCESS if actual == kind && bytes % 2 == 0 => {
             Ok(Some(buf[..bytes as usize / 2].to_vec()))
         }
-        _ => Err(READ_ERROR),
+        _ => Err(msg::READ_ERROR.get()),
     }
 }
 
@@ -60,7 +58,7 @@ fn owned(stored: Option<&[u16]>, cmd: &[u16]) -> Result<bool, &'static str> {
     match stored {
         None => Ok(false),
         Some(value) if value == cmd => Ok(true),
-        Some(_) => Err(CONFLICT),
+        Some(_) => Err(msg::CONFLICT.get()),
     }
 }
 
@@ -70,12 +68,12 @@ fn allowed(state: Option<&[u16]>) -> Result<bool, &'static str> {
     match state {
         None | Some([2 | 6, 0, ..]) => Ok(true),
         Some([3 | 7, 0, ..]) => Ok(false),
-        _ => Err("请在任务管理器中检查 Luma 的启动状态"),
+        _ => Err(msg::CHECK_STARTUP.get()),
     }
 }
 
 fn current_command() -> Result<Vec<u16>, &'static str> {
-    command(&env::current_exe().map_err(|_| "无法确定 Luma 的安装位置")?)
+    command(&env::current_exe().map_err(|_| msg::LOCATION_UNKNOWN.get())?)
 }
 
 pub fn enabled() -> Result<bool, &'static str> {
@@ -89,7 +87,7 @@ pub fn enabled() -> Result<bool, &'static str> {
 pub fn set(enabled: bool) -> Result<(), &'static str> {
     let cmd = current_command()?;
     if enabled && !allowed(read(APPROVED, REG_BINARY)?.as_deref())? {
-        return Err(BLOCKED);
+        return Err(msg::BLOCKED.get());
     }
     if owned(read(RUN, REG_SZ)?.as_deref(), &cmd)? == enabled {
         return Ok(());
@@ -108,9 +106,9 @@ pub fn set(enabled: bool) -> Result<(), &'static str> {
             RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN, NAME)
         }
     };
-    status.ok().map_err(|_| "无法更新 Windows 启动项")?;
+    status.ok().map_err(|_| msg::UPDATE_FAILED.get())?;
     if owned(read(RUN, REG_SZ)?.as_deref(), &cmd)? != enabled {
-        return Err("Windows 启动项未保存，请重试");
+        return Err(msg::SAVE_FAILED.get());
     }
     Ok(())
 }
@@ -140,8 +138,8 @@ mod tests {
         let other = command(Path::new(r"C:\Luma\luma-start.exe")).unwrap();
         assert_eq!(owned(None, &own), Ok(false));
         assert_eq!(owned(Some(&own), &own), Ok(true));
-        assert_eq!(owned(Some(&other), &own), Err(CONFLICT));
-        assert_eq!(owned(Some(&[]), &own), Err(CONFLICT));
+        assert_eq!(owned(Some(&other), &own), Err(msg::CONFLICT.get()));
+        assert_eq!(owned(Some(&[]), &own), Err(msg::CONFLICT.get()));
     }
 
     #[test]

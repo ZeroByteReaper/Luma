@@ -14,7 +14,7 @@
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 2.99 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.09 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -50,19 +50,21 @@
 
 解壓縮 Windows x64 免安裝版 `Luma-0.14.1-win64.zip`，讓 `luma-start.exe` 和 `Luma.ico` 留在同一個資料夾。按兩下 `luma-start.exe` 即可執行。你也可以[從原始碼建置](#從原始碼建置)。
 
-Luma 的介面目前使用簡體中文。第一次開啟時，在「启动设置」選擇開啟方式，再按「开始使用」。建議先保留系統的「開始」功能表。若計算機在系統中顯示為「计算器」，可試著輸入 `jsq`，再按 <kbd>Enter</kbd> 開啟。
+Luma 支援上方列出的 10 種語言，預設選取「跟隨系統」。若 Windows 顯示語言不在其中，介面會使用英文。點選引導頁頂端的地球圖示即可切換，選擇立即生效並單獨儲存，不必變更啟動設定。預覽模式不會儲存選擇。
+
+第一次開啟時，在「啟動設定」選擇開啟方式，再按「開始使用」。建議先保留系統的「開始」功能表，輸入應用程式名稱，再按 <kbd>Enter</kbd> 開啟。
 
 | 啟動設定 | 開啟或收合 Luma | 按一下工作列的「開始」按鈕 |
 | --- | --- | --- |
-| 保留 Windows 的「開始」功能表（全新安裝時的預設值） | <kbd>Ctrl</kbd> + <kbd>Win</kbd> | 開啟系統功能表 |
-| 取代原有的「開始」功能表 | <kbd>Win</kbd> 或 <kbd>Ctrl</kbd> + <kbd>Esc</kbd> | 開啟或收合 Luma |
+| 保留 Windows 開始功能表（全新安裝時的預設值） | <kbd>Ctrl</kbd> + <kbd>Win</kbd> | 開啟系統功能表 |
+| 取代原有的開始功能表 | <kbd>Win</kbd> 或 <kbd>Ctrl</kbd> + <kbd>Esc</kbd> | 開啟或收合 Luma |
 
-**選擇取代後，單按 <kbd>Win</kbd> 即可。** 此時 <kbd>Ctrl</kbd> + <kbd>Win</kbd> 不再開啟 Luma。若要改回來，按右上角的齒輪，選擇「启动设置与使用指南」。選擇「退出 Luma」也會立即恢復系統功能表。
+**選擇取代後，單按 <kbd>Win</kbd> 即可。** 此時 <kbd>Ctrl</kbd> + <kbd>Win</kbd> 不再開啟 Luma。若要切換語言或改回系統功能表，按右上角的齒輪，選擇「語言、啟動設定與使用指南」。選擇「結束 Luma」也會立即恢復系統功能表。
 
 ## 為什麼選擇 Luma
 
 - **記得位置，就點動態磚。** 把終端機和編輯器放在一起，將時鐘設為寬磚，再預留一格給下一款常用工具。下次開啟時，每一塊磚都還在原位。
-- **記得名稱，就直接輸入。** 以簡體中文的「计算器」為例，輸入 `计算器`、`jisuanqi`、`jsq` 或 `calc` 都能找到它。剛安裝的程式會顯示在「最近添加」，也能點選「A–Z」跳到指定的字母。
+- **記得名稱，就直接輸入。** 輸入 `小算盤` 或 `calc` 就能找到小算盤。剛安裝的程式會顯示在「最近新增」，也能點選「A–Z」跳到指定的字母。
 - **用同一個搜尋框找程式和檔案。** 按 <kbd>Enter</kbd> 開啟選取的程式，按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 將檔名交給 [Arke](https://github.com/Koimsurai/Arke)。Luma 無須另外建立檔案索引。
 - **收合後自動釋放繪圖資源。** 主程式檔案約 3 MiB。介面使用 Rust、Direct2D 和 DirectWrite 繪製，無須 WebView2。液態玻璃、游標靠近時的光暈和彈性拖曳都能個別關閉。
 - **常用功能就在底部。** 一鍵開啟桌面、下載、文件或圖片資料夾。電源選單提供鎖定、休眠、關機和重新啟動。
@@ -74,7 +76,7 @@ Luma 的介面目前使用簡體中文。第一次開啟時，在「启动设置
     <td width="50%" valign="top">
       <img src="docs/images/search.gif" width="100%" alt="輸入 jsq 找到計算機，再輸入报告.pdf 並按 Ctrl + Enter 搜尋檔案"><br>
       <strong>拼音搜尋與檔案搜尋</strong><br>
-      輸入拼音首字母即可篩選程式。要找檔案時，點選「Arke 搜文件」就能在 Arke 查看結果。
+      輸入拼音首字母即可篩選程式。要找檔案時，點選「用 Arke 搜尋檔案」就能在 Arke 查看結果。
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/tiles.gif" width="100%" alt="拖曳檔案總管的動態磚，旁邊的設定磚滑到空位"><br>
@@ -96,7 +98,7 @@ Luma 的介面目前使用簡體中文。第一次開啟時，在「启动设置
   </tr>
 </table>
 
-以上動畫來自 Luma 的使用指南。隨時都能從齒輪選單進入「启动设置与使用指南 → 认识 Luma」重看。
+以上動畫來自 Luma 的使用指南。隨時都能從齒輪選單進入「語言、啟動設定與使用指南 → 認識 Luma」重看。
 
 ### 用 Arke 搜尋檔案
 
@@ -109,9 +111,20 @@ Luma 的介面目前使用簡體中文。第一次開啟時，在「启动设置
 ## 常見問題
 
 <details>
+<summary><strong>選錯語言，看不懂選單時怎麼辦？</strong></summary>
+
+在 Luma 所在的資料夾開啟 PowerShell，執行 `.\luma-start.exe --guide`。按一下導覽頁左上方 Luma 旁的地球圖示，選取「繁體中文」。選取清單第一項即可恢復「跟隨系統」。
+
+應用程式名稱由 Windows 提供。切換語言會更新預設群組標題，並保留你為群組取的名稱。
+
+<img src="docs/images/language-menu.png" width="720" alt="導覽頁頂端的語言選單，第一項是跟隨系統">
+
+</details>
+
+<details>
 <summary><strong>如何恢復原有的「開始」功能表，或結束 Luma？</strong></summary>
 
-在「启动设置与使用指南」中選取「保留 Windows 开始菜单」，再按「开始使用」。如果下次登入時也不想執行 Luma，請先關閉「开机自启动」並儲存，再從齒輪選單選擇「退出 Luma」。
+在「語言、啟動設定與使用指南」中選取「保留 Windows 開始功能表」，再按「開始使用」。如果下次登入時也不想執行 Luma，請先關閉「開機時自動啟動」並儲存，再從齒輪選單選擇「結束 Luma」。
 
 若快速鍵沒有反應，可以重新執行 `luma-start.exe` 開啟功能表，或在程式所在的資料夾執行 `.\luma-start.exe --quit`。
 
@@ -120,12 +133,12 @@ Luma 的介面目前使用簡體中文。第一次開啟時，在「启动设置
 <details>
 <summary><strong>為什麼剛安裝的程式還沒出現？</strong></summary>
 
-Luma 會監控「開始」功能表的捷徑和 Windows 應用程式套件的變動。Windows 完成註冊後，清單就會自動更新。你也可以在齒輪選單中選擇「刷新应用列表」。未在「開始」功能表註冊的免安裝程式可能不會出現。
+Luma 會監控「開始」功能表的捷徑和 Windows 應用程式套件的變動。Windows 完成註冊後，清單就會自動更新。你也可以在齒輪選單中選擇「重新整理應用程式清單」。未在「開始」功能表註冊的免安裝程式可能不會出現。
 
 </details>
 
 <details>
-<summary><strong>為什麼看不到「Arke 搜文件」按鈕？</strong></summary>
+<summary><strong>為什麼看不到「用 Arke 搜尋檔案」按鈕？</strong></summary>
 
 確認 Arke 已開啟全機搜尋並選取磁碟，再清空 Luma 的搜尋框，重新輸入關鍵字。Luma 會檢查 Arke 的安裝記錄和預設資料夾，可能找不到放在自訂路徑的免安裝版。
 
@@ -141,7 +154,7 @@ Luma 會在背景等候快速鍵，並保留程式索引和原始圖示。持續
 <details>
 <summary><strong>版面配置和設定存在哪裡？</strong></summary>
 
-在檔案總管的網址列輸入 `%LOCALAPPDATA%\LumaStart`。若要備份動態磚配置，請複製 `layout-v2.json`。外觀、開啟方式和最近新增的記錄也分別存放在這個資料夾。登入時自動啟動的設定由目前使用者的 Windows 啟動項目管理。
+在檔案總管的網址列輸入 `%LOCALAPPDATA%\LumaStart`。若要備份動態磚配置，請複製 `layout-v2.json`。介面語言、外觀、開啟方式和最近新增的記錄也分別存放在這個資料夾。登入時自動啟動的設定由目前使用者的 Windows 啟動項目管理。
 
 </details>
 

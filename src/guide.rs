@@ -2,6 +2,7 @@
 //! Direct2D surface. Only an explicit Apply can change a login item.
 use crate::{
     draw::{Draw, Rect},
+    i18n::{tour as t, Language},
     ui::{Act, Light},
     *,
 };
@@ -28,6 +29,8 @@ pub enum Demo {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Action {
     Open,
+    Languages,
+    SelectLanguage(Option<Language>),
     Page(Step),
     Demo(Demo),
     Replace(bool),
@@ -39,11 +42,12 @@ pub enum Action {
 #[derive(Default, Clone, Copy)]
 pub struct Draft {
     step: Step,
+    languages: bool,
     demo: Demo,
     replace: bool,
     login: bool,
     original_login: bool,
-    error: Option<&'static str>,
+    login_unavailable: bool,
     motion: motion::Motion,
 }
 impl Draft {
@@ -55,7 +59,7 @@ impl Draft {
             replace,
             login,
             original_login: login,
-            error: state.err(),
+            login_unavailable: state.is_err(),
             ..Self::default()
         }
     }
@@ -150,9 +154,9 @@ impl Host {
                 if changed && startup::set(draft.original_login).is_err() {
                     self.ui.guide = Draft::new(Step::Launch, self.ui.replace);
                     self.ui.guide.motion = draft.motion;
-                    return Err("保存失败，请检查 Windows 启动项");
+                    return Err(t::SAVE_FAILED.get());
                 }
-                return Err("未保存启动设置，请重试");
+                return Err(t::RETRY.get());
             }
             trigger::set_replacement(draft.replace);
             self.ui.replace = draft.replace;
@@ -164,7 +168,7 @@ impl Host {
         if action == Action::Open {
             if self.show_view(Some(Step::Launch)).is_err() {
                 let _ = self.show();
-                self.ui.note("暂时无法打开启动设置");
+                self.ui.note(t::OPEN_FAILED.get());
             }
             return;
         }
@@ -173,6 +177,26 @@ impl Host {
         }
         match action {
             Action::Open => (),
+            Action::Languages | Action::SelectLanguage(_) => {
+                let open = action == Action::Languages && !self.ui.guide.languages;
+                self.ui.guide.languages = open;
+                self.ui.toast = None;
+                // The first hit is the globe button. In the popup, focus the
+                // saved choice, including the separate Windows default row.
+                self.ui.pop_index = self.ui.pop_index.map(|_| {
+                    if open {
+                        languages()
+                            .position(|lang| lang == i18n::preference())
+                            .unwrap_or(0)
+                            + 1
+                    } else {
+                        0
+                    }
+                });
+                if let Action::SelectLanguage(language) = action {
+                    self.select_language(language);
+                }
+            }
             Action::Page(step) => {
                 self.ui.guide.step = step;
                 self.ui.guide.motion.restart();
@@ -188,8 +212,17 @@ impl Host {
                 self.ui.guide.motion.restart();
             }
             Action::Login => {
-                if let Some(error) = self.ui.guide.error {
-                    self.ui.note(error);
+                if self.ui.guide.login_unavailable {
+                    // The user may have fixed the startup item or changed
+                    // languages since opening the guide. Avoid a stale error.
+                    match startup::enabled() {
+                        Ok(login) => {
+                            self.ui.guide.login_unavailable = false;
+                            self.ui.guide.login = login;
+                            self.ui.guide.original_login = login;
+                        }
+                        Err(error) => self.ui.note(error),
+                    }
                 } else {
                     self.ui.guide.login = !self.ui.guide.login;
                 }
@@ -205,13 +238,13 @@ impl Host {
                     self.hide();
                 } else if action == Action::Apply {
                     self.ui.note(if self.preview {
-                        "预览模式，未更改启动设置"
+                        t::PREVIEW.get()
                     } else if !ACTIVE.get() {
-                        "快捷键未启用，请重启 Luma"
+                        t::RESTART.get()
                     } else if self.ui.replace {
-                        "按 Win 键或点击开始按钮打开 Luma"
+                        t::PRESS_WIN_OR_CLICK.get()
                     } else {
-                        "按 Ctrl + Win 打开 Luma"
+                        t::PRESS_CTRL_WIN.get()
                     });
                 }
             }
@@ -220,23 +253,31 @@ impl Host {
 
     pub(super) unsafe fn guide_key(&mut self, key: VIRTUAL_KEY) {
         let count = self.ui.hits.len();
+        let picker = self.ui.guide.languages;
         let action = match key {
+            VK_ESCAPE if picker => Action::Languages,
+            VK_HOME | VK_END if picker && count > 1 => {
+                self.ui.pop_index = Some(if key == VK_HOME { 1 } else { count - 1 });
+                return;
+            }
+            VK_LEFT | VK_RIGHT if picker => return,
             VK_ESCAPE => Action::Dismiss,
             VK_LEFT => Action::Page(Step::Intro),
             VK_RIGHT => Action::Page(Step::Launch),
-            VK_TAB | VK_UP | VK_DOWN if count != 0 => {
+            VK_TAB | VK_UP | VK_DOWN if count > usize::from(picker) => {
                 let back = key == VK_UP || (key == VK_TAB && GetKeyState(VK_SHIFT.0 as i32) < 0);
-                let i = self.ui.pop_index;
-                self.ui.pop_index = Some(if back {
-                    (i.unwrap_or(0) + count - 1) % count
-                } else {
-                    i.map_or(0, |i| (i + 1) % count)
+                let first = usize::from(picker);
+                self.ui.pop_index = Some(match self.ui.pop_index {
+                    Some(i) if back && i > first => i - 1,
+                    Some(i) if !back && i + 1 < count => i + 1,
+                    _ if back => count - 1,
+                    _ => first,
                 });
                 return;
             }
             VK_RETURN | VK_SPACE => match self.ui.pop_index.and_then(|i| self.ui.hits.get(i)) {
                 Some((_, Act::Guide(a))) => *a,
-                _ if key == VK_RETURN => self.ui.guide.primary(),
+                _ if key == VK_RETURN && !picker => self.ui.guide.primary(),
                 _ => return,
             },
             _ => return,
@@ -251,6 +292,92 @@ fn target(u: &mut Ui, d: &mut Draw, r: Rect, action: Action, radius: f32) -> boo
         d.stroke(ui::inset(r, -2.), radius + 2., u.blue(), 1.5);
     }
     hot
+}
+
+fn languages() -> impl Iterator<Item = Option<Language>> {
+    std::iter::once(None).chain(Language::ALL.into_iter().map(Some))
+}
+
+// Keep the entire picker in the left pane, clear of the illustration's
+// partial repaints. Autonyms remain readable even in an unfamiliar locale.
+fn language_picker(u: &mut Ui, d: &mut Draw) {
+    let open = u.guide.languages;
+    let r = [161., 31., 221., 37.];
+    let hot = if open {
+        // First hit catches clicks outside the rows, including the globe.
+        // The keyboard only traverses the rows while the list is open.
+        u.add([0., 0., u.w, u.h], Act::Guide(Action::Languages));
+        true
+    } else {
+        target(u, d, r, Action::Languages, 11.)
+    };
+    if hot {
+        d.fill(r, 11., u.hover_color());
+    }
+    d.stroke(r, 11., if open { u.blue() } else { u.line_color() }, 1.);
+    d.glyph('\u{e774}', [169., 31., 29., 37.], 16., u.blue());
+    let automatic = i18n::preference().is_none();
+    d.fit_text(
+        i18n::current().name(),
+        [201., 31., if automatic { 98. } else { 144. }, 37.],
+        13.5,
+        u.fg(),
+        false,
+        false,
+    );
+    if automatic {
+        let badge = [303., 39., 42., 21.];
+        d.fill(badge, 6., if u.dark { 0xff20385a } else { 0xffe5eeff });
+        d.fit_text(t::AUTO.get(), badge, 11., u.blue(), true, true);
+    }
+    d.glyph(
+        if open { '\u{e70e}' } else { '\u{e70d}' },
+        [347., 31., 27., 37.],
+        11.,
+        u.muted(),
+    );
+    if !open {
+        return;
+    }
+    let panel = [32., 78., 350., 383.];
+    d.fill(panel, 14., if u.dark { 0xff1d293b } else { 0xffffffff });
+    d.stroke(panel, 14., u.line_color(), 1.);
+    d.line(48., 120., 366., 120., u.line_color(), 1.);
+    for (i, language) in languages().enumerate() {
+        let active = language == i18n::preference();
+        let y = if i == 0 { 83. } else { 91. + 33. * i as f32 };
+        let row = [38., y, 338., 32.];
+        let hover = target(u, d, row, Action::SelectLanguage(language), 8.);
+        if hover || active {
+            d.fill(
+                row,
+                8.,
+                if hover {
+                    u.hover_color()
+                } else if u.dark {
+                    0xff20385a
+                } else {
+                    0xffecf3ff
+                },
+            );
+        }
+        u.proximity(d, row, 8., Light::Row);
+        if active {
+            d.glyph('\u{e73e}', [47., y, 23., 32.], 13., u.blue());
+        }
+        let label = match language {
+            None => t::SYSTEM.get(),
+            Some(language) => language.name(),
+        };
+        d.fit_text(
+            label,
+            [78., y, 284., 32.],
+            13.5,
+            if active { u.blue() } else { u.fg() },
+            active,
+            false,
+        );
+    }
 }
 
 fn option(u: &mut Ui, d: &mut Draw, y: f32, action: Action, icon: char, label: &str, hint: &str) {
@@ -287,10 +414,10 @@ fn option(u: &mut Ui, d: &mut Draw, y: f32, action: Action, icon: char, label: &
         if active { 0xffffffff } else { u.muted() },
     );
     let ink = if active { u.blue() } else { u.fg() };
-    d.text(label, [98., y + 13., 235., 25.], 15., ink, true, false);
-    d.text(
+    d.fit_text(label, [98., y + 13., 235., 25.], 15., ink, true, false);
+    d.fit_text(
         hint,
-        [98., y + 39., 250., 22.],
+        [98., y + 39., 239., 22.],
         12.5,
         u.muted(),
         false,
@@ -320,8 +447,8 @@ fn launch(u: &mut Ui, d: &mut Draw) {
         172.,
         Action::Replace(false),
         '\u{e765}',
-        "保留 Windows 开始菜单",
-        "用 Ctrl + Win 打开 Luma",
+        t::KEEP.get(),
+        t::PRESS_CTRL_WIN.get(),
     );
     option(
         u,
@@ -329,8 +456,8 @@ fn launch(u: &mut Ui, d: &mut Draw) {
         254.,
         Action::Replace(true),
         '\u{e80f}',
-        "替换原生开始菜单",
-        "按 Win 键或点击开始按钮打开 Luma",
+        t::REPLACE.get(),
+        t::PRESS_WIN_OR_CLICK.get(),
     );
     d.line(44., 349., 370., 349., u.line_color(), 1.);
     let r = [32., 363., 350., 72.];
@@ -339,20 +466,20 @@ fn launch(u: &mut Ui, d: &mut Draw) {
     }
     u.proximity(d, r, 14., Light::Row);
     d.glyph('\u{e945}', [46., 379., 38., 38.], 19., u.muted());
-    d.text(
-        "开机自启动",
-        [98., 376., 200., 22.],
+    d.fit_text(
+        t::LOGIN.get(),
+        [98., 376., 215., 22.],
         15.,
         u.fg(),
         true,
         false,
     );
-    let hint = if u.guide.error.is_some() {
-        "暂时不可用，点击查看原因"
+    let hint = if u.guide.login_unavailable {
+        t::LOGIN_UNAVAILABLE.get()
     } else {
-        "登录 Windows 后在后台启动"
+        t::LOGIN_HINT.get()
     };
-    d.text(hint, [98., 401., 225., 20.], 12.5, u.muted(), false, false);
+    d.fit_text(hint, [98., 401., 215., 20.], 12.5, u.muted(), false, false);
     let track = [322., 388., 42., 22.];
     let on = u.guide.login;
     if on {
@@ -371,10 +498,10 @@ fn footer(u: &mut Ui, d: &mut Draw) {
     let intro = u.guide.step == Step::Intro;
     d.line(0., 479.5, u.w, 479.5, u.line_color(), 1.);
     for (i, x, step, title) in [
-        (1, 32., Step::Intro, "认识 Luma"),
-        (2, 171., Step::Launch, "启动设置"),
+        (1, 32., Step::Intro, t::INTRO.get()),
+        (2, 212., Step::Launch, t::LAUNCH.get()),
     ] {
-        let r = [x, 500., 111., 38.];
+        let r = [x, 500., 148., 38.];
         let hot = target(u, d, r, Action::Page(step), 10.);
         if hot {
             d.fill(r, 10., u.hover_color())
@@ -392,17 +519,17 @@ fn footer(u: &mut Ui, d: &mut Draw) {
         } else {
             d.text(if i == 1 { "1" } else { "2" }, circle, 12., ink, true, true);
         }
-        d.text(
+        d.fit_text(
             title,
-            [x + 39., 500., 72., 38.],
+            [x + 39., 500., 104., 38.],
             13.,
             if current { u.blue() } else { u.muted() },
             current,
             false,
         );
     }
-    d.line(145., 519., 167., 519., u.line_color(), 1.);
-    let secondary = [617., 499., 91., 42.];
+    d.line(184., 519., 208., 519., u.line_color(), 1.);
+    let secondary = [574., 499., 134., 42.];
     if target(
         u,
         d,
@@ -416,8 +543,8 @@ fn footer(u: &mut Ui, d: &mut Draw) {
     ) {
         d.fill(secondary, 11., u.hover_color());
     }
-    d.text(
-        if intro { "跳过引导" } else { "上一步" },
+    d.fit_text(
+        if intro { t::SKIP.get() } else { t::BACK.get() },
         secondary,
         14.,
         u.muted(),
@@ -433,8 +560,12 @@ fn footer(u: &mut Ui, d: &mut Draw) {
         (0xff397bf6, 0xff2c5ce1)
     };
     d.grad(primary, 12., colors.0, colors.1);
-    d.text(
-        if intro { "下一步" } else { "开始使用" },
+    d.fit_text(
+        if intro {
+            t::NEXT.get()
+        } else {
+            t::FINISH.get()
+        },
         [733., 498., 92., 43.],
         14.5,
         0xffffffff,
@@ -449,18 +580,15 @@ fn footer(u: &mut Ui, d: &mut Draw) {
     );
 }
 
-pub fn paint(u: &mut Ui, d: &mut Draw, m: &Model) {
-    d.clear(if u.dark { 0xff151e2c } else { 0xfffbfcff });
-    art::brand(d);
-    d.text("Luma", [86., 32., 132., 35.], 20., u.fg(), true, false);
+fn page(u: &mut Ui, d: &mut Draw) {
     let intro = u.guide.step == Step::Intro;
     let (title, hint) = if intro {
-        ("欢迎使用 Luma", "选择一项功能，查看使用方法。")
+        (t::WELCOME.get(), t::WELCOME_HINT.get())
     } else {
-        ("选择唤起方式", "随时可以在右上角的设置里更改。")
+        (t::LAUNCH_TITLE.get(), t::LAUNCH_HINT.get())
     };
-    d.text(title, [40., 86., 350., 48.], 29., u.fg(), true, false);
-    d.text(hint, [41., 135., 355., 24.], 14., u.muted(), false, false);
+    d.fit_text(title, [40., 86., 350., 48.], 29., u.fg(), true, false);
+    d.fit_text(hint, [41., 135., 355., 24.], 14., u.muted(), false, false);
     if intro {
         option(
             u,
@@ -468,8 +596,8 @@ pub fn paint(u: &mut Ui, d: &mut Draw, m: &Model) {
             177.,
             Action::Demo(Demo::Search),
             '\u{e721}',
-            "快速搜索",
-            "用拼音找应用，用 Arke 搜文件",
+            t::SEARCH.get(),
+            t::SEARCH_HINT.get(),
         );
         option(
             u,
@@ -477,8 +605,8 @@ pub fn paint(u: &mut Ui, d: &mut Draw, m: &Model) {
             263.,
             Action::Demo(Demo::Tiles),
             '\u{e8a9}',
-            "整理磁贴",
-            "拖动排列，右键调整大小和分组",
+            t::TILES.get(),
+            t::TILES_HINT.get(),
         );
         option(
             u,
@@ -486,11 +614,25 @@ pub fn paint(u: &mut Ui, d: &mut Draw, m: &Model) {
             349.,
             Action::Demo(Demo::Effects),
             '\u{e790}',
-            "个性外观",
-            "调节液态玻璃、贴近光晕和弹性拖拽",
+            t::APPEARANCE.get(),
+            t::APPEARANCE_HINT.get(),
         );
     } else {
         launch(u, d);
+    }
+}
+
+pub fn paint(u: &mut Ui, d: &mut Draw, m: &Model) {
+    d.clear(if u.dark { 0xff151e2c } else { 0xfffbfcff });
+    art::brand(d);
+    d.text("Luma", [86., 32., 72., 35.], 20., u.fg(), true, false);
+    language_picker(u, d);
+    if u.guide.languages {
+        // The illustration keeps playing, but the footer is not interactive
+        // until the language popup is dismissed.
+        u.in_pop = false;
+    } else {
+        page(u, d);
     }
     if d.visible(art::SKY) {
         art::paint(u, d, m);
@@ -500,11 +642,53 @@ pub fn paint(u: &mut Ui, d: &mut Draw, m: &Model) {
     let hot = target(u, d, close, Action::Dismiss, 15.);
     d.fill(close, 15., if hot { 0x65ffffff } else { 0x35ffffff });
     d.glyph('\u{e711}', close, 13., 0xffffffff);
+    u.in_pop = true;
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn language_picker_keeps_pending_startup_choices() {
+        // No window or real settings changes. Supply the hit order normally
+        // produced by the guide, then exercise the same key handlers.
+        let mut host = Host::new(HWND::default()).unwrap();
+        host.preview = true;
+        host.ui.popup = Pop::Guide;
+        host.ui.guide = Draft {
+            step: Step::Launch,
+            login: true,
+            replace: true,
+            ..Draft::default()
+        };
+        host.ui.hits.push(([0.; 4], Act::Guide(Action::Languages)));
+        host.ui
+            .hits
+            .extend(languages().map(|lang| ([0.; 4], Act::Guide(Action::SelectLanguage(lang)))));
+        let mut press = |key| {
+            // The preview only visits the in-memory selector and never
+            // dispatches Apply or Dismiss to a window.
+            unsafe { host.guide_key(key) }
+            assert!(host.ui.guide.replace && host.ui.guide.login);
+            assert_eq!(host.ui.guide.step, Step::Launch);
+            assert!(!host.ui.replace);
+            host.ui.pop_index
+        };
+        i18n::set_for_test(Language::En);
+        assert_eq!(press(VK_DOWN), Some(0));
+        assert_eq!(press(VK_RETURN), Some(4));
+        assert_eq!(press(VK_HOME), Some(1));
+        assert_eq!(press(VK_UP), Some(11));
+        assert_eq!(press(VK_DOWN), Some(1));
+        assert_eq!(press(VK_ESCAPE), Some(0));
+        assert_eq!(i18n::preference(), Some(Language::En));
+        assert_eq!(press(VK_RETURN), Some(4));
+        assert_eq!(press(VK_END), Some(11));
+        assert_eq!(press(VK_RETURN), Some(0));
+        assert_eq!(i18n::preference(), Some(Language::Ko));
+        assert!(!host.ui.guide.languages);
+    }
 
     #[test]
     fn fresh_install_upgrade_and_saved_modes() -> std::io::Result<()> {

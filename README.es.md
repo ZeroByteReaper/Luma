@@ -14,7 +14,7 @@
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 2.99 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.09 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -50,19 +50,21 @@
 
 Descomprime el paquete portátil para Windows x64 `Luma-0.14.1-win64.zip`. Deja `luma-start.exe` y `Luma.ico` en la misma carpeta y haz doble clic en `luma-start.exe`. También puedes [compilar Luma desde el código fuente](#compilar-desde-el-código-fuente).
 
-La interfaz está en chino simplificado. La primera vez, elige cómo abrir Luma en los ajustes de inicio (启动设置) y pulsa «Empezar» (开始使用). Para probarlo, conserva el menú de Windows, escribe `jsq` y pulsa <kbd>Enter</kbd> para abrir la calculadora con su nombre en chino.
+Luma admite los 10 idiomas indicados arriba. La opción predeterminada **Usar el idioma del sistema** usa el idioma de pantalla de Windows o el inglés si ese idioma no está disponible. Para cambiarlo, pulsa el globo terráqueo de la parte superior de la guía. El cambio se aplica de inmediato y se guarda por separado de los ajustes de inicio. En la vista previa no se guarda.
+
+La primera vez, elige cómo abrir Luma en «Inicio» y pulsa «Empezar». Para probarlo, conserva el menú de Windows, escribe el nombre de una aplicación y pulsa <kbd>Enter</kbd> para abrirla.
 
 | Opción de inicio | Abrir u ocultar Luma | Al hacer clic en Inicio en la barra de tareas |
 | --- | --- | --- |
-| Conservar el menú de Windows (opción predeterminada en instalaciones nuevas) | <kbd>Ctrl</kbd> + <kbd>Win</kbd> | Se abre el menú de Windows |
-| Sustituir el menú de Windows | <kbd>Win</kbd> o <kbd>Ctrl</kbd> + <kbd>Esc</kbd> | Se abre o se oculta Luma |
+| Mantener el menú Inicio de Windows (opción predeterminada en instalaciones nuevas) | <kbd>Ctrl</kbd> + <kbd>Win</kbd> | Se abre el menú de Windows |
+| Reemplazar el menú Inicio | <kbd>Win</kbd> o <kbd>Ctrl</kbd> + <kbd>Esc</kbd> | Se abre o se oculta Luma |
 
-**Si sustituyes el menú, basta con pulsar <kbd>Win</kbd>.** En este modo, <kbd>Ctrl</kbd> + <kbd>Win</kbd> deja de abrir Luma. Para cambiar de modo, haz clic en el engranaje de la esquina superior derecha y selecciona «Ajustes de inicio y guía» (启动设置与使用指南). Al salir de Luma (退出 Luma), el menú de Windows vuelve a estar disponible de inmediato.
+**Si sustituyes el menú, basta con pulsar <kbd>Win</kbd>.** En este modo, <kbd>Ctrl</kbd> + <kbd>Win</kbd> deja de abrir Luma. Para cambiar de idioma o de modo de inicio, haz clic en el engranaje de la esquina superior derecha y selecciona «Idioma, inicio y guía». Al elegir «Salir de Luma», el menú de Windows vuelve a estar disponible de inmediato.
 
 ## Por qué usar Luma
 
 - **Deja cada mosaico en su sitio.** Pon el terminal junto al editor, elige el formato ancho para el reloj y deja un hueco para tu próxima herramienta. Luma recuerda la distribución.
-- **Escribe lo que recuerdes del nombre.** Para encontrar la calculadora en un sistema en chino sirven `计算器`, `jisuanqi`, `jsq` y `calc`. Las aplicaciones nuevas aparecen en «Agregadas recientemente» (最近添加). Haz clic en «A–Z» para saltar a una letra.
+- **Escribe lo que recuerdes del nombre.** Para encontrar la calculadora, escribe `Calculadora` o `calc`. Las aplicaciones nuevas aparecen en «Recién agregadas». Haz clic en «A–Z» para saltar a una letra.
 - **Busca aplicaciones y archivos en el mismo cuadro.** Pulsa <kbd>Enter</kbd> para abrir la aplicación seleccionada o <kbd>Ctrl</kbd> + <kbd>Enter</kbd> para enviar el nombre del archivo a [Arke](https://github.com/Koimsurai/Arke). Luma aprovecha el índice de archivos de Arke.
 - **Luma libera recursos gráficos al ocultarse.** El ejecutable ocupa unos 3 MiB. La interfaz usa Rust, Direct2D y DirectWrite y funciona sin WebView2. Puedes desactivar por separado el efecto de cristal líquido, el halo que sigue al puntero y el arrastre elástico.
 - **Accede a tus carpetas desde la barra inferior.** Abre el escritorio, las descargas, los documentos o las imágenes con un clic. El menú de energía permite bloquear, hibernar, apagar y reiniciar el equipo.
@@ -74,7 +76,7 @@ La interfaz está en chino simplificado. La primera vez, elige cómo abrir Luma 
     <td width="50%" valign="top">
       <img src="docs/images/search.gif" width="100%" alt="Se escribe jsq para encontrar la calculadora y luego 报告.pdf para buscar el archivo con Ctrl + Enter"><br>
       <strong>Búsqueda en pinyin y búsqueda de archivos</strong><br>
-      Filtra las aplicaciones con las iniciales en pinyin. Para buscar un archivo, pulsa «Arke 搜文件» y consulta los resultados en Arke.
+      Filtra las aplicaciones con las iniciales en pinyin. Para buscar un archivo, pulsa «Buscar en Arke» y consulta los resultados en Arke.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/tiles.gif" width="100%" alt="Al arrastrar el mosaico del Explorador de archivos, el de Configuración se desliza al hueco libre"><br>
@@ -96,7 +98,7 @@ La interfaz está en chino simplificado. La primera vez, elige cómo abrir Luma 
   </tr>
 </table>
 
-Estas animaciones forman parte de la guía de Luma. Para volver a verlas, abre el menú del engranaje y elige «启动设置与使用指南 → 认识 Luma».
+Estas animaciones forman parte de la guía de Luma. Para volver a verlas, abre el menú del engranaje y elige «Idioma, inicio y guía → Conoce Luma».
 
 ### Buscar archivos con Arke
 
@@ -109,9 +111,20 @@ Luma solo envía la consulta a través de la [interfaz de línea de comandos de 
 ## Preguntas frecuentes
 
 <details>
+<summary><strong>¿Cómo vuelvo a mi idioma si no entiendo el menú?</strong></summary>
+
+Abre PowerShell en la carpeta de Luma y ejecuta `.\luma-start.exe --guide`. Haz clic en el globo junto a Luma, arriba a la izquierda, y elige **Español**. La primera opción de la lista restablece **Usar el idioma del sistema**.
+
+Windows proporciona los nombres de las aplicaciones. Luma traduce los nombres predeterminados de los grupos de mosaicos y conserva los que elegiste.
+
+<img src="docs/images/language-menu.png" width="720" alt="Lista de idiomas junto a Luma con el idioma del sistema en primer lugar">
+
+</details>
+
+<details>
 <summary><strong>¿Cómo recupero el menú Inicio de Windows o salgo de Luma?</strong></summary>
 
-En «启动设置与使用指南», elige «Conservar el menú de Windows» (保留 Windows 开始菜单) y pulsa «开始使用». Si tampoco quieres que Luma se ejecute al iniciar sesión, desactiva el inicio automático (开机自启动), guarda los cambios y selecciona «退出 Luma» en el menú del engranaje.
+En «Idioma, inicio y guía», elige «Mantener el menú Inicio de Windows» y pulsa «Empezar». Si tampoco quieres que Luma se ejecute al iniciar sesión, desactiva «Iniciar con Windows», guarda los cambios y selecciona «Salir de Luma» en el menú del engranaje.
 
 Si el atajo no responde, vuelve a ejecutar `luma-start.exe` para abrir el menú o ejecuta `.\luma-start.exe --quit` desde la carpeta del programa para salir.
 
@@ -120,12 +133,12 @@ Si el atajo no responde, vuelve a ejecutar `luma-start.exe` para abrir el menú 
 <details>
 <summary><strong>¿Por qué no aparece una aplicación recién instalada?</strong></summary>
 
-Luma detecta cambios en los accesos directos del menú Inicio y en los paquetes de aplicaciones de Windows. La lista se actualiza cuando Windows termina de registrar la aplicación. También puedes actualizarla desde el engranaje con «刷新应用列表». Los programas portátiles sin una entrada en el menú Inicio podrían no aparecer.
+Luma detecta cambios en los accesos directos del menú Inicio y en los paquetes de aplicaciones de Windows. La lista se actualiza cuando Windows termina de registrar la aplicación. También puedes actualizarla desde el engranaje con «Actualizar lista de aplicaciones». Los programas portátiles sin una entrada en el menú Inicio podrían no aparecer.
 
 </details>
 
 <details>
-<summary><strong>¿Por qué no veo el botón «Arke 搜文件»?</strong></summary>
+<summary><strong>¿Por qué no veo el botón «Buscar en Arke»?</strong></summary>
 
 Comprueba que la búsqueda en todo el equipo esté activada en Arke y que hayas seleccionado una unidad. Borra el contenido del cuadro de búsqueda de Luma y vuelve a escribir la consulta. Luma comprueba el registro de instalación y las carpetas predeterminadas de Arke. Puede que no detecte la versión portátil en otra carpeta.
 
@@ -141,7 +154,7 @@ Luma espera el atajo de teclado en segundo plano y conserva el índice de aplica
 <details>
 <summary><strong>¿Dónde se guardan la distribución y los ajustes?</strong></summary>
 
-Escribe `%LOCALAPPDATA%\LumaStart` en la barra de direcciones del Explorador de archivos. Copia `layout-v2.json` para guardar la distribución de los mosaicos. La apariencia, el modo de apertura y la lista de aplicaciones recién añadidas se guardan en archivos independientes de esa carpeta. Windows gestiona el inicio automático para la cuenta actual.
+Escribe `%LOCALAPPDATA%\LumaStart` en la barra de direcciones del Explorador de archivos. Copia `layout-v2.json` para guardar la distribución de los mosaicos. El idioma, la apariencia, el modo de apertura y la lista de aplicaciones recién añadidas se guardan en archivos independientes de esa carpeta. Windows gestiona el inicio automático para la cuenta actual.
 
 </details>
 

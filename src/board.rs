@@ -168,10 +168,10 @@ impl Ui {
             let title = [x + 4., y - 46., w - 36., 46.];
             if d.visible(head) {
                 if let Some(tint) = self.contrast_tint() {
-                    let width = (d.width(&g.name, 14.) + 18.).min(w - 24.);
+                    let width = (d.width(g.display_name(), 14.) + 18.).min(w - 24.);
                     d.fill([x - 3., y - 36., width, 26.], 11., tint);
                 }
-                d.text(&g.name, title, 14., self.fg(), true, false);
+                d.text(g.display_name(), title, 14., self.fg(), true, false);
             }
             if self.edit || (self.popup == Pop::None && inside(head, self.mouse)) {
                 let a = [x + w - 31., y - 38., 30., 30.];
@@ -231,7 +231,7 @@ impl Ui {
                 } else {
                     4.
                 };
-                if a.name == "时钟" && tile.w == 4 && tile.h == 2 {
+                if a.is_named("时钟") && tile.w == 4 && tile.h == 2 {
                     clock::paint(d, r, radius, &self.now);
                     self.proximity(d, r, radius, Light::Button);
                 } else {
@@ -296,7 +296,7 @@ impl Ui {
             }
             d.stroke(r, 12., self.line_color(), 1.);
             self.proximity(d, r, 12., Light::Button);
-            d.text("＋  新建分组", r, 13., self.blue(), false, true)
+            d.text(msg::ADD_GROUP.get(), r, 13., self.blue(), false, true)
         }
         if let (Some(plan), Some(drag)) = (preview, self.drag.as_mut()) {
             drag.plan = Some(plan);

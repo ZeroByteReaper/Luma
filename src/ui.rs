@@ -1,6 +1,7 @@
 //! Hit testing and painting share the same device-independent geometry.
 use crate::{
     draw::{Color, Draw, Rect},
+    i18n::surface as t,
     layout::Group,
     *,
 };
@@ -140,6 +141,37 @@ pub struct Ui {
 }
 // A wider glow must expand the invalidation range as well.
 const RIM_RANGE: f32 = 150.;
+
+struct Rail {
+    account: Rect,
+    nav: Rect,
+    links: [Rect; 5],
+    power: Rect,
+}
+
+// Keep every shortcut clickable across its entire slot. Share the spare space
+// between labels, shifting the rail left only if the power label needs room.
+fn rail_layout(w: f32, y: f32, user: f32, power: f32, labels: [f32; 5]) -> Rail {
+    let power_w = (power + 50.).ceil().clamp(86., 142.);
+    let power_x = w - 16. - power_w;
+    let text_w = labels.iter().sum::<f32>();
+    let nav_w = (text_w + 5. * 42.).max(412.).min(power_x - 116.);
+    let nav_x = ((w - nav_w) * 0.5).min(power_x - nav_w - 10.);
+    let extra = (nav_w - text_w) / 5.;
+    let mut x = nav_x;
+    let links = labels.map(|label| {
+        let width = label + extra;
+        let r = [x, y, width, 38.];
+        x += width;
+        r
+    });
+    Rail {
+        account: [16., y, (nav_x - 26.).min(158.).min(62. + user), 38.],
+        nav: [nav_x, y, nav_w, 38.],
+        links,
+        power: [power_x, y, power_w, 38.],
+    }
+}
 
 fn prefix_measure<'a>(d: &'a mut Draw, text: &str, font: f32) -> impl FnMut(usize) -> f32 + 'a {
     let units: Vec<_> = text.encode_utf16().collect();
@@ -544,13 +576,13 @@ impl Ui {
             )
         }
         if s.is_empty() {
-            d.text(
+            d.fit_text(
                 if name {
-                    "输入分组名称"
+                    t::GROUP_NAME.get()
                 } else if matches!(self.arke, arke::Access::Ready(_)) {
-                    "搜索应用，或用 Arke 搜文件"
+                    t::SEARCH_WITH_ARKE.get()
                 } else {
-                    "搜索应用，支持拼音和首字母"
+                    t::SEARCH_APPS.get()
                 },
                 [r[0] + 2., r[1], r[2] - 2., r[3]],
                 font,
@@ -603,25 +635,19 @@ impl Ui {
         );
         self.proximity(d, r, rad, Light::Row);
         d.glyph('\u{e8b7}', [x + 8., y, 22., h], 15., self.blue());
-        d.text(
-            "Arke 搜文件",
-            [x + 32., y, 77., h],
+        let divider = x + w - 77.;
+        d.fit_text(
+            t::ARKE.get(),
+            [x + 32., y, w - 114., h],
             13.,
             self.blue(),
             true,
             false,
         );
-        d.line(
-            x + 109.,
-            y + 8.,
-            x + 109.,
-            y + h - 8.,
-            self.line_color(),
-            1.,
-        );
+        d.line(divider, y + 8., divider, y + h - 8., self.line_color(), 1.);
         d.text(
             "Ctrl + Enter",
-            [x + 111., y, w - 115., h],
+            [divider + 2., y, 71., h],
             11.,
             self.muted(),
             false,
@@ -633,7 +659,11 @@ impl Ui {
         // Align the flat search field with the two adjacent buttons. Both
         // modes keep the text, icons and IME anchor on the same centerline.
         let search_h = if self.glass { 44. } else { 40. };
-        let mut r = [16., 36. - search_h * 0.5, w - 198., search_h];
+        // Keep the search field stable when switching in and out of edit mode.
+        let edit_w = (d.width(t::EDIT_TILES.get(), 13.) + 46.)
+            .ceil()
+            .clamp(103., 166.);
+        let mut r = [16., 36. - search_h * 0.5, w - 95. - edit_w, search_h];
         let search_rad = self.control_radius(search_h * 0.5);
         self.lens(d, r, search_rad);
         self.add(r, Act::Search);
@@ -651,7 +681,9 @@ impl Ui {
         let tip = [r[0] + r[2] - 58., r[1] + (r[3] - 22.) * 0.5, 46., 22.];
         self.query_box = [r[0] + 47., r[1], r[2] - 116., r[3]];
         if matches!(self.arke, arke::Access::Ready(_)) && !self.query.trim().is_empty() {
-            let width = 186.;
+            let width = (d.width(t::ARKE.get(), 13.) + 121.)
+                .ceil()
+                .clamp(186., 245.);
             self.query_box[2] -= width;
             self.file_button(d, [tip[0] - width, 21., width, 30.]);
         }
@@ -666,7 +698,7 @@ impl Ui {
             self.proximity(d, tip, 7., Light::Row);
             d.glyph('\u{e711}', tip, 15., self.fg())
         }
-        r = [w - 171., 16., 103., 40.];
+        r = [w - 68. - edit_w, 16., edit_w, 40.];
         let button_rad = self.control_radius(20.);
         self.lens(d, r, button_rad);
         if self.add(r, Act::Edit) || self.edit {
@@ -679,9 +711,13 @@ impl Ui {
             15.,
             self.fg(),
         );
-        d.text(
-            if self.edit { "完成" } else { "编辑磁贴" },
-            [r[0] + 32., 16., 62., 40.],
+        d.fit_text(
+            if self.edit {
+                t::DONE.get()
+            } else {
+                t::EDIT_TILES.get()
+            },
+            [r[0] + 32., 16., edit_w - 41., 40.],
             13.,
             self.fg(),
             false,
@@ -697,19 +733,28 @@ impl Ui {
         // The bottom rail shares the same sampled field as the search and app panels.
         let y = h - 47.;
         let rail_rad = self.control_radius(19.);
-        let mut x = 16.;
-        let nav_w = (w - 262.).min(412.);
-        let nw = nav_w / 5.;
-        let account = (w * 0.5 - nav_w * 0.5 - 30.)
-            .min(158.)
-            .min(62. + d.width(&self.user, 14.));
-        r = [x, y, account, 38.];
+        let links = [
+            ('\u{e770}', t::THIS_PC.get(), "pc"),
+            ('\u{e7f4}', t::DESKTOP.get(), "desktop"),
+            ('\u{e896}', t::DOWNLOADS.get(), "downloads"),
+            ('\u{e8a5}', t::DOCUMENTS.get(), "documents"),
+            ('\u{eb9f}', t::PICTURES.get(), "pictures"),
+        ];
+        let widths = links.map(|(_, text, _)| d.width(text, 13.).ceil());
+        let rail = rail_layout(
+            w,
+            y,
+            d.width(&self.user, 14.),
+            d.width(t::POWER.get(), 14.),
+            widths,
+        );
+        r = rail.account;
         self.lens(d, r, rail_rad);
         if self.add(r, Act::Link("user")) {
             d.fill(r, rail_rad, self.hover_color())
         }
         self.proximity(d, r, rail_rad, Light::Button);
-        let a = [x + 4., y + 4., 30., 30.];
+        let a = [r[0] + 4., y + 4., 30., 30.];
         d.grad(a, 15., 0xff5689f3, 0xff5949ca);
         d.text(
             &self.user.chars().take(2).collect::<String>().to_uppercase(),
@@ -719,49 +764,49 @@ impl Ui {
             true,
             true,
         );
-        d.text(
+        d.fit_text(
             &self.user,
-            [x + 42., y, account - 48., 38.],
+            [r[0] + 42., y, r[2] - 48., 38.],
             14.,
             self.fg(),
             true,
             false,
         );
-        x = (w - nav_w) * 0.5;
-        self.lens(d, [x, y, nav_w, 38.], rail_rad);
-        self.proximity(d, [x, y, nav_w, 38.], rail_rad, Light::Panel);
-        for (glyph, text, key) in [
-            ('\u{e770}', "此电脑", "pc"),
-            ('\u{e7f4}', "桌面", "desktop"),
-            ('\u{e896}', "下载", "downloads"),
-            ('\u{e8a5}', "文档", "documents"),
-            ('\u{eb9f}', "图片", "pictures"),
-        ] {
-            r = [x, y, nw, 38.];
+        self.lens(d, rail.nav, rail_rad);
+        self.proximity(d, rail.nav, rail_rad, Light::Panel);
+        for (i, (glyph, text, key)) in links.into_iter().enumerate() {
+            r = rail.links[i];
             if self.add(r, Act::Link(key)) {
                 d.fill(inset(r, 3.), rail_rad - 3., self.hover_color())
             }
             self.proximity(d, inset(r, 3.), rail_rad - 3., Light::Row);
-            let start = x + (nw - 22. - text.chars().count() as f32 * 13.) * 0.5;
+            let pad = ((r[2] - 22. - widths[i]) * 0.5).max(4.);
+            let start = r[0] + pad;
             d.glyph(glyph, [start, y, 17., 38.], 15., self.blue());
-            d.text(
+            d.fit_text(
                 text,
-                [start + 22., y, nw - 25., 38.],
+                [start + 22., y, r[2] - pad - 25., 38.],
                 13.,
                 self.fg(),
                 false,
                 false,
             );
-            x += nw
         }
-        r = [w - 102., y, 86., 38.];
+        r = rail.power;
         self.lens(d, r, rail_rad);
         if self.add(r, Act::Power) {
             d.fill(r, rail_rad, 0x22df4255)
         }
         self.proximity(d, r, rail_rad, Light::Button);
-        d.glyph('\u{e7e8}', [w - 90., y, 21., 38.], 17., self.fg());
-        d.text("电源", [w - 62., y, 40., 38.], 14., self.fg(), false, false);
+        d.glyph('\u{e7e8}', [r[0] + 12., y, 21., 38.], 17., self.fg());
+        d.fit_text(
+            t::POWER.get(),
+            [r[0] + 40., y, r[2] - 46., 38.],
+            14.,
+            self.fg(),
+            false,
+            false,
+        );
     }
     pub fn paint(&mut self, d: &mut Draw, m: &Model) {
         self.hits.clear();
@@ -827,7 +872,7 @@ impl Ui {
                 let width = (d.width(msg, 13.) + 36.).min(self.w - 40.);
                 let r = [(self.w - width) * 0.5, self.h - 106., width, 38.];
                 self.popup_lens(d, r);
-                d.text(msg, inset(r, 4.), 13., self.fg(), false, true)
+                d.fit_text(msg, inset(r, 4.), 13., self.fg(), false, true)
             }
         }
     }
@@ -839,6 +884,23 @@ impl Ui {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn translated_shortcuts_do_not_overlap_on_small_or_wide_monitors() {
+        for width in [696., 768., 962.] {
+            for labels in [[39., 26., 26., 26., 26.], [38., 47., 118., 79., 43.]] {
+                let rail = rail_layout(width, 627., 300., 86., labels);
+                let right = |r: Rect| r[0] + r[2];
+                assert!(right(rail.account) <= rail.nav[0] - 9.);
+                assert!(right(rail.nav) <= rail.power[0] - 9.);
+                assert_eq!(right(rail.power), width - 16.);
+                assert_eq!(rail.links[0][0], rail.nav[0]);
+                assert!((right(rail.links[4]) - right(rail.nav)).abs() < 0.01);
+                for pair in rail.links.windows(2) {
+                    assert_eq!(right(pair[0]), pair[1][0]);
+                }
+            }
+        }
+    }
     #[test]
     fn file_shortcut_never_falls_through_to_app_or_pin() {
         let mut ui = Ui {

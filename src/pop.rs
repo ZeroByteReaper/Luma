@@ -1,10 +1,21 @@
 //! Popup content shares the panel's render target, pixel scale and hit testing.
 use crate::{
     draw::{Color, Draw, Rect},
-    guide, layout,
+    guide,
+    i18n::{menus as t, Text},
+    layout,
     ui::*,
     Model, ACTIVE,
 };
+
+// Measure related captions together so toggles don't move the hit targets.
+fn widest(d: &mut Draw, size: f32, labels: &[Text]) -> f32 {
+    labels
+        .iter()
+        .map(|s| d.width(s.get(), size))
+        .fold(0., f32::max)
+        .ceil()
+}
 
 fn panel(u: &mut Ui, d: &mut Draw, x: f32, y: f32, w: f32, h: f32) -> Rect {
     let w = w.min(u.w - 16.);
@@ -76,14 +87,31 @@ fn item(u: &mut Ui, d: &mut Draw, r: Rect, label: &str, icon: char, a: Act) {
         u.muted()
     };
     d.glyph(icon, [x + 8., y, 24., h], 16., glyph);
-    d.text(label, [x + 40., y, w - 48., h], 13.5, ink, false, false);
+    let reserve = if matches!(a, Act::PickGroup(_)) {
+        32.
+    } else {
+        8.
+    };
+    d.fit_text(
+        label,
+        [x + 40., y, w - 40. - reserve, h],
+        13.5,
+        ink,
+        false,
+        false,
+    );
 }
 
 fn slider(u: &mut Ui, d: &mut Draw, [x, top, w, h]: Rect, compact: bool, action: Act) {
     // In the short layout, keep the caption, slider and value on one line.
     let cy = top + if compact { h * 0.5 } else { 35. };
     let label_y = if compact { cy } else { top + 10. };
-    let left = x + if compact { 102. } else { 55. };
+    let caption = if compact {
+        widest(d, 12.5, &[t::TRANSPARENCY, t::BLUR]).clamp(44., 98.)
+    } else {
+        w - 110.
+    };
+    let left = x + if compact { caption + 58. } else { 55. };
     let right = x + w - if compact { 71. } else { 27. };
     let span = (right - left).max(1.);
     // The usable endpoints are thumb centers, independent of the hit padding.
@@ -93,9 +121,9 @@ fn slider(u: &mut Ui, d: &mut Draw, [x, top, w, h]: Rect, compact: bool, action:
             u.track = track;
             (
                 if compact {
-                    "透明度"
+                    t::TRANSPARENCY.get()
                 } else {
-                    "背景透明度"
+                    t::BG_TRANSPARENCY.get()
                 },
                 u.prefs.transparency,
             )
@@ -104,9 +132,9 @@ fn slider(u: &mut Ui, d: &mut Draw, [x, top, w, h]: Rect, compact: bool, action:
             u.blur_track = track;
             (
                 if compact {
-                    "模糊度"
+                    t::BLUR.get()
                 } else {
-                    "背景模糊度"
+                    t::BG_BLUR.get()
                 },
                 u.prefs.blur,
             )
@@ -120,14 +148,9 @@ fn slider(u: &mut Ui, d: &mut Draw, [x, top, w, h]: Rect, compact: bool, action:
     let focused = hot && u.pop_index.is_some();
     let held = u.down.is_some_and(|(a, _)| a == action);
     let accent = u.blue();
-    d.text(
+    d.fit_text(
         label,
-        [
-            x + 46.,
-            label_y - 10.,
-            if compact { 44. } else { 130. },
-            20.,
-        ],
+        [x + 46., label_y - 10., caption, 20.],
         12.5,
         u.fg(),
         false,
@@ -190,60 +213,76 @@ fn settings(u: &mut Ui, d: &mut Draw) {
     } else {
         expanded - 2. * slider_h
     };
-    let boxx = panel(u, d, u.w, 74_f32.min(u.h - expanded - 8.), 316., height);
+    let hint_width = widest(
+        d,
+        12.,
+        &[
+            t::GLOW_HINT,
+            t::ELASTIC_HINT,
+            t::SOLID,
+            t::RAISE_TRANSPARENCY,
+            t::CLEAR,
+            t::LIVE,
+            t::STATIC,
+            t::ADAPT,
+        ],
+    );
+    let width = (hint_width + 111.).clamp(316., 368.);
+    let boxx = panel(u, d, u.w, 74_f32.min(u.h - expanded - 8.), width, height);
     let [x, y, w, _] = boxx;
     let p = u.prefs;
     let all = if p.acrylic || p.light || p.elastic {
-        "全部关闭"
+        t::ALL_OFF.get()
     } else {
-        "全部开启"
+        t::ALL_ON.get()
     };
-    d.text(
-        "视觉效果",
-        [x + 18., y + 5., 120., 35.],
+    let toggle_width = (widest(d, 12.5, &[t::ALL_OFF, t::ALL_ON]) + 24.).clamp(74., 128.);
+    d.fit_text(
+        t::EFFECTS.get(),
+        [x + 18., y + 5., w - toggle_width - 34., 35.],
         15.,
         u.fg(),
         true,
         false,
     );
-    let button = [x + w - 84., y + 8., 74., 30.];
+    let button = [x + w - toggle_width - 10., y + 8., toggle_width, 30.];
     hover(u, d, button, Act::Effect("all"));
-    d.text(all, button, 12.5, u.blue(), false, true);
+    d.fit_text(all, button, 12.5, u.blue(), false, true);
     let glass = if p.acrylic && !u.glass {
-        "系统透明效果不可用，暂用纯色"
+        t::SOLID.get()
     } else if u.glass && p.transparency == 0 {
-        "调高透明度即可看到背景"
+        t::RAISE_TRANSPARENCY.get()
     } else if u.glass && p.blur == 0 {
-        "透出背景，保留画面细节"
+        t::CLEAR.get()
     } else if u.bg.as_ref().is_some_and(|g| g.is_live()) {
-        "实时透出并模糊背后的画面"
+        t::LIVE.get()
     } else if u.glass {
-        "兼容模式，打开时更新背景色"
+        t::STATIC.get()
     } else {
-        "让菜单随背后的画面变化"
+        t::ADAPT.get()
     };
     let mut top = y + 44.;
     for (key, on, ch, label, desc) in [
-        ("acrylic", p.acrylic, '\u{e790}', "液态玻璃", glass),
+        ("acrylic", p.acrylic, '\u{e790}', t::GLASS.get(), glass),
         (
             "light",
             p.light,
             '\u{e706}',
-            "贴近光晕",
-            "鼠标靠近时，列表、磁贴和按钮亮起",
+            t::GLOW.get(),
+            t::GLOW_HINT.get(),
         ),
         (
             "elastic",
             p.elastic,
             '\u{e7c2}',
-            "弹性拖拽",
-            "拖动时让周围的磁贴平滑让位",
+            t::ELASTIC.get(),
+            t::ELASTIC_HINT.get(),
         ),
     ] {
         let cy = top + row / 2.;
         hover(u, d, [x + 7., top, w - 14., row], Act::Effect(key));
         d.glyph(ch, [x + 14., top, 25., row], 17., u.blue());
-        d.text(
+        d.fit_text(
             label,
             [x + 46., cy - 20., w - 111., 21.],
             13.5,
@@ -251,7 +290,7 @@ fn settings(u: &mut Ui, d: &mut Draw) {
             false,
             false,
         );
-        d.text(
+        d.fit_text(
             desc,
             [x + 46., cy, w - 111., 19.],
             12.,
@@ -292,14 +331,10 @@ fn settings(u: &mut Ui, d: &mut Draw) {
     rule(u, d, boxx, top + 5.);
     top += 10.;
     for (label, icon, a) in [
-        (
-            "启动设置与使用指南",
-            '\u{e74c}',
-            Act::Guide(guide::Action::Open),
-        ),
-        ("Windows 设置", '\u{e713}', Act::Link("settings")),
-        ("刷新应用列表", '\u{e72c}', Act::Refresh),
-        ("退出 Luma", '\u{e8bb}', Act::Quit),
+        (t::GUIDE.get(), '\u{e774}', Act::Guide(guide::Action::Open)),
+        (t::WINDOWS.get(), '\u{e713}', Act::Link("settings")),
+        (t::REFRESH.get(), '\u{e72c}', Act::Refresh),
+        (t::QUIT.get(), '\u{e8bb}', Act::Quit),
     ] {
         item(u, d, [x + 7., top, w - 14., action], label, icon, a);
         top += action;
@@ -307,14 +342,14 @@ fn settings(u: &mut Ui, d: &mut Draw) {
     rule(u, d, boxx, top + 5.);
     top += 13.;
     let mode = if !ACTIVE.get() {
-        "快捷键未启用"
+        t::NO_SHORTCUT.get()
     } else if u.replace {
-        "Win 键或开始按钮唤起"
+        t::START.get()
     } else {
-        "Ctrl + Win 唤起"
+        t::CTRL_WIN.get()
     };
     let version = env!("CARGO_PKG_VERSION").trim_end_matches(".0");
-    d.text(
+    d.fit_text(
         &format!("Luma {version}    ·    {mode}"),
         [x + 18., top, w - 36., 20.],
         12.,
@@ -326,14 +361,20 @@ fn settings(u: &mut Ui, d: &mut Draw) {
 
 fn power(u: &mut Ui, d: &mut Draw) {
     let h = 182.;
-    let boxx = panel(u, d, u.w - 209., u.h - 54. - h, 192., h);
+    let status = if u.can_hibernate {
+        0.
+    } else {
+        (d.width(t::UNAVAILABLE.get(), 12.).ceil() + 12.).clamp(48., 100.)
+    };
+    let width = (d.width(t::HIBERNATE.get(), 13.5).ceil() + status + 70.).clamp(192., 280.);
+    let boxx = panel(u, d, u.w - width - 17., u.h - 54. - h, width, h);
     let [x, y, w, _] = boxx;
     let mut top = y + 8.;
     for (key, icon, label) in [
-        ("lock", '\u{e72e}', "锁定"),
-        ("hibernate", '\u{e708}', "休眠"),
-        ("off", '\u{e7e8}', "关机"),
-        ("restart", '\u{e72c}', "重启"),
+        ("lock", '\u{e72e}', t::LOCK.get()),
+        ("hibernate", '\u{e708}', t::HIBERNATE.get()),
+        ("off", '\u{e7e8}', t::OFF.get()),
+        ("restart", '\u{e72c}', t::RESTART.get()),
     ] {
         if key == "off" {
             rule(u, d, boxx, top + 5.);
@@ -343,10 +384,17 @@ fn power(u: &mut Ui, d: &mut Draw) {
         if key == "hibernate" && !u.can_hibernate {
             let ink = 0x99000000 | (u.muted() & 0xffffff);
             d.glyph(icon, [x + 15., top, 24., 39.], 16., ink);
-            d.text("休眠", [x + 47., top, 60., 39.], 13.5, ink, false, false);
-            d.text(
-                "不可用",
-                [x + w - 60., top, 48., 39.],
+            d.fit_text(
+                label,
+                [x + 47., top, w - status - 67., 39.],
+                13.5,
+                ink,
+                false,
+                false,
+            );
+            d.fit_text(
+                t::UNAVAILABLE.get(),
+                [x + w - 12. - status, top, status, 39.],
                 12.,
                 ink,
                 false,
@@ -359,28 +407,30 @@ fn power(u: &mut Ui, d: &mut Draw) {
     }
 }
 fn confirm(u: &mut Ui, d: &mut Draw, key: &'static str) {
-    let label = match key {
-        "off" => "关机",
-        "restart" => "重启",
-        "hibernate" => "休眠",
+    let (question, confirm) = match key {
+        "off" => (t::ASK_OFF.get(), t::CONFIRM_OFF.get()),
+        "restart" => (t::ASK_RESTART.get(), t::CONFIRM_RESTART.get()),
+        "hibernate" => (t::ASK_HIBERNATE.get(), t::CONFIRM_HIBERNATE.get()),
         _ => return,
     };
-    let boxx = panel(u, d, u.w - 303., u.h - 210., 286., 156.);
-    let [x, y, w, _] = boxx;
     let note = if key == "hibernate" {
-        "唤醒后可继续当前工作。"
+        t::RESUME.get()
     } else {
-        "请先保存打开的文件。"
+        t::SAVE_FILES.get()
     };
-    d.text(
-        &format!("现在{label}吗？"),
+    let text_width = d.width(question, 15.).max(d.width(note, 12.));
+    let width = (text_width.ceil() + 48.).clamp(286., 332.);
+    let boxx = panel(u, d, u.w - width - 17., u.h - 210., width, 156.);
+    let [x, y, w, _] = boxx;
+    d.fit_text(
+        question,
         [x + 18., y + 10., w - 36., 25.],
         15.,
         u.fg(),
         true,
         false,
     );
-    d.text(
+    d.fit_text(
         note,
         [x + 18., y + 34., w - 36., 21.],
         12.,
@@ -393,7 +443,7 @@ fn confirm(u: &mut Ui, d: &mut Draw, key: &'static str) {
         u,
         d,
         [x + 7., y + 68., w - 14., 39.],
-        "取消",
+        t::CANCEL.get(),
         '\u{e711}',
         Act::Close,
     );
@@ -401,7 +451,7 @@ fn confirm(u: &mut Ui, d: &mut Draw, key: &'static str) {
         u,
         d,
         [x + 7., y + 108., w - 14., 39.],
-        &format!("确认{label}"),
+        confirm,
         '\u{e73e}',
         Act::PowerOp(key),
     );
@@ -432,7 +482,9 @@ fn context(u: &mut Ui, m: &Model, d: &mut Draw, index: usize) {
     let tile = layout::tile(&m.groups, &app.id).map(|(_, t)| t);
     let can_move = tile.is_none() || m.groups.len() > 1;
     let h = 130. + if can_move { 38. } else { 0. } + if tile.is_some() { 75. } else { 0. };
-    let boxx = panel(u, d, u.anchor[0], u.anchor[1], 224., h);
+    let resize_width = widest(d, 13., &[t::SMALL, t::MEDIUM, t::WIDE, t::LARGE]);
+    let width = (24. + 4. * (resize_width + 14.)).clamp(224., 296.);
+    let boxx = panel(u, d, u.anchor[0], u.anchor[1], width, h);
     let [x, y, w, _] = boxx;
     d.text(
         &app.name,
@@ -448,15 +500,15 @@ fn context(u: &mut Ui, m: &Model, d: &mut Draw, index: usize) {
         u,
         d,
         [x + 7., top, w - 14., 38.],
-        "打开",
+        t::OPEN.get(),
         '\u{e8a7}',
         Act::Open(index),
     );
     top += 38.;
     let (pin, glyph) = if tile.is_some() {
-        ("取消固定", '\u{e77a}')
+        (t::UNPIN.get(), '\u{e77a}')
     } else {
-        ("固定到开始菜单", '\u{e718}')
+        (t::PIN.get(), '\u{e718}')
     };
     item(
         u,
@@ -467,10 +519,10 @@ fn context(u: &mut Ui, m: &Model, d: &mut Draw, index: usize) {
         Act::Pin(index),
     );
     top += 38.;
-    if let Some(t) = tile {
+    if let Some(current) = tile {
         rule(u, d, boxx, top + 5.);
         d.text(
-            "调整大小",
+            t::RESIZE.get(),
             [x + 17., top + 8., w - 34., 24.],
             12.,
             u.muted(),
@@ -478,17 +530,22 @@ fn context(u: &mut Ui, m: &Model, d: &mut Draw, index: usize) {
             false,
         );
         let stride = (w - 24.) / 4.;
-        for (k, (tw, th, label)) in [(1, 1, "小"), (2, 2, "中"), (4, 2, "宽"), (4, 4, "大")]
-            .into_iter()
-            .enumerate()
+        for (k, (tw, th, label)) in [
+            (1, 1, t::SMALL.get()),
+            (2, 2, t::MEDIUM.get()),
+            (4, 2, t::WIDE.get()),
+            (4, 4, t::LARGE.get()),
+        ]
+        .into_iter()
+        .enumerate()
         {
             let r = [x + 13. + k as f32 * stride, top + 34., stride - 2., 33.];
             hover(u, d, r, Act::Resize(index, tw, th));
-            let chosen = t.w == tw && t.h == th;
+            let chosen = current.w == tw && current.h == th;
             if chosen {
                 d.fill(r, 9., 0x292d8cff)
             }
-            d.text(
+            d.fit_text(
                 label,
                 r,
                 13.,
@@ -501,9 +558,9 @@ fn context(u: &mut Ui, m: &Model, d: &mut Draw, index: usize) {
     }
     if can_move {
         let label = if tile.is_some() {
-            "移至分组"
+            t::MOVE_TO_GROUP.get()
         } else {
-            "固定到分组"
+            t::PIN_TO_GROUP.get()
         };
         item(
             u,
@@ -554,7 +611,7 @@ fn groups(u: &mut Ui, m: &Model, d: &mut Draw, index: usize) {
             hover(u, d, [x + 7., a, w - 14., b - a], Act::Place(index, i));
             d.glyph('\u{e8b7}', [x + 15., top, 24., 38.], 16., u.muted());
             d.text(
-                &group.name,
+                group.display_name(),
                 [x + 47., top, w - 65., 38.],
                 13.5,
                 u.fg(),
@@ -578,11 +635,11 @@ fn name(u: &mut Ui, m: &Model, d: &mut Draw, index: Option<usize>) {
     let h = if delete.is_some() { 174. } else { 135. };
     let [x, y, w, _] = panel(u, d, u.anchor[0], u.anchor[1], 260., h);
     let title = if index.is_some() {
-        "重命名分组"
+        t::RENAME_GROUP.get()
     } else {
-        "新建磁贴分组"
+        t::NEW_GROUP.get()
     };
-    d.text(
+    d.fit_text(
         title,
         [x + 17., y + 7., w - 34., 29.],
         14.,
@@ -601,7 +658,7 @@ fn name(u: &mut Ui, m: &Model, d: &mut Draw, index: Option<usize>) {
         u,
         d,
         [x + 7., y + 86., w - 14., 39.],
-        "保存",
+        t::SAVE.get(),
         '\u{e73e}',
         Act::SaveGroup,
     );
@@ -610,7 +667,7 @@ fn name(u: &mut Ui, m: &Model, d: &mut Draw, index: Option<usize>) {
             u,
             d,
             [x + 7., y + 125., w - 14., 39.],
-            "删除空分组",
+            t::DELETE_GROUP.get(),
             '\u{e74d}',
             Act::DeleteGroup(i),
         );

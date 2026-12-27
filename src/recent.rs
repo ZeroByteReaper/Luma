@@ -1,7 +1,12 @@
 //! "Recently added" refers to entries in the Start menu, not launch history.
 //! Use shortcut creation dates to seed a new profile. For entries without a
 //! shortcut (including Store apps), only mark new IDs seen after the baseline.
-use crate::{catalog::take_shell_string, data, search::App};
+use crate::{
+    catalog::take_shell_string,
+    data,
+    i18n::{self, surface as t, Language},
+    search::App,
+};
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
     fs,
@@ -9,8 +14,10 @@ use std::{
     path::Path,
     time::{SystemTime, UNIX_EPOCH},
 };
+use windows::core::{w, HSTRING};
 use windows::Win32::{
     Foundation::{FILETIME, SYSTEMTIME},
+    Globalization::GetDateFormatEx,
     System::{
         SystemInformation::GetLocalTime,
         Time::{FileTimeToSystemTime, SystemTimeToFileTime, SystemTimeToTzSpecificLocalTimeEx},
@@ -51,14 +58,49 @@ fn local_day(time: &SYSTEMTIME) -> Option<u64> {
     let ticks = u64::from(ft.dwHighDateTime) << 32 | u64::from(ft.dwLowDateTime);
     Some(ticks / 864_000_000_000)
 }
+
+// Use Windows' native weekday and month names in the selected UI language.
+// The clock has room for a weekday, the recent-app column only for the date.
+pub fn month_day(date: &SYSTEMTIME, weekday: bool) -> String {
+    let language = i18n::current();
+    let (short, long) = match language {
+        Language::ZhCn | Language::ZhTw => (w!("M'月'd'日'"), w!("M'月'd'日'  dddd")),
+        Language::Ja => (w!("M'月'd'日'"), w!("M'月'd'日'（ddd）")),
+        Language::Ko => (w!("M'월' d'일'"), w!("M'월' d'일' (ddd)")),
+        Language::En => (w!("MMM d"), w!("ddd, MMM d")),
+        Language::De => (w!("d. MMM"), w!("ddd, d. MMM")),
+        Language::Es | Language::Fr => (w!("d MMM"), w!("ddd d MMM")),
+        Language::PtBr => (w!("d MMM"), w!("ddd, d 'de' MMM")),
+        Language::Ru => (w!("d MMM"), w!("ddd, d MMM")),
+    };
+    let mut buffer = [0u16; 64];
+    // All inputs remain alive during the synchronous call. The result length
+    // includes the terminating NUL, or zero on failure.
+    let len = unsafe {
+        GetDateFormatEx(
+            &HSTRING::from(language.tag()),
+            Default::default(),
+            Some(date),
+            if weekday { long } else { short },
+            Some(&mut buffer),
+            None,
+        )
+    };
+    if len > 1 {
+        String::from_utf16_lossy(&buffer[..len as usize - 1])
+    } else {
+        format!("{:02}-{:02}", date.wMonth, date.wDay)
+    }
+}
+
 fn calendar_label(added: &SYSTEMTIME, now: &SYSTEMTIME) -> String {
     let days = local_day(now)
         .zip(local_day(added))
         .and_then(|(n, a)| n.checked_sub(a));
     match days {
-        Some(0) => "今天".into(),
-        Some(1) => "昨天".into(),
-        _ => format!("{}月{}日", added.wMonth, added.wDay),
+        Some(0) => t::TODAY.get().into(),
+        Some(1) => t::YESTERDAY.get().into(),
+        _ => month_day(added, false),
     }
 }
 pub fn date_label(ms: u64) -> String {
@@ -197,6 +239,25 @@ mod tests {
     use super::*;
     fn app(s: &str) -> App {
         App::new(s.into(), s.into(), None)
+    }
+    #[test]
+    fn clock_and_recent_dates_follow_the_selected_language() {
+        let date = SYSTEMTIME {
+            wYear: 2024,
+            wMonth: 2,
+            wDay: 29,
+            wDayOfWeek: 4,
+            ..Default::default()
+        };
+        for language in Language::ALL {
+            i18n::set_for_test(language);
+            assert_eq!(calendar_label(&date, &date), t::TODAY.in_language(language));
+            let short = month_day(&date, false);
+            let long = month_day(&date, true);
+            assert!(short.contains("29"), "{language:?}: {short}");
+            assert!(long.len() > short.len(), "{language:?}: {long}");
+            assert!(!long.contains('\0'));
+        }
     }
     #[test]
     fn dates_across_midnight_and_leap_day() {

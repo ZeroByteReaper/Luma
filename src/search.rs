@@ -1,4 +1,7 @@
-use crate::catalog::Icon;
+use crate::{
+    catalog::Icon,
+    i18n::{apps, Language, Text},
+};
 use pinyin::ToPinyin;
 use std::sync::Arc;
 
@@ -12,6 +15,7 @@ pub struct App {
     initials: String,
     short: String,
     aliases: &'static str,
+    system_app: Option<Text>,
 }
 pub fn norm(s: &str) -> String {
     s.to_lowercase()
@@ -39,9 +43,10 @@ impl App {
                 begin = true;
             }
         }
-        let aliases = match name.as_str() {
+        let system_app = apps::identify(&id, &name);
+        let aliases = match system_app.map_or(name.as_str(), |t| t.in_language(Language::ZhCn)) {
             "文件资源管理器" => "explorer 文件夹 我的电脑 此电脑 文件管理器",
-            "计算器" => "calc calculator",
+            "计算器" => "calc calculator jsq jisuanqi",
             "记事本" => "notepad 文本",
             "设置" => "settings 控制台",
             "画图" => "paint mspaint",
@@ -67,7 +72,11 @@ impl App {
             py,
             initials,
             aliases,
+            system_app,
         }
+    }
+    pub fn is_named(&self, name: &str) -> bool {
+        self.name == name || self.system_app.is_some_and(|t| t.matches(name))
     }
     fn rank(&self, q: &str) -> Option<u8> {
         let mut best = None;
@@ -95,6 +104,18 @@ impl App {
                 continue;
             };
             best = Some(best.unwrap_or(u8::MAX).min(score));
+        }
+        // Also match the language selected in Luma when the Windows shell
+        // supplies the actual application name in another language.
+        if let Some(label) = self.system_app.map(Text::get).filter(|s| *s != self.name) {
+            let mut localized = label
+                .chars()
+                .flat_map(char::to_lowercase)
+                .filter(|c| c.is_alphanumeric());
+            if q.chars().all(|c| Some(c) == localized.next()) {
+                let score = if localized.next().is_none() { 2 } else { 7 };
+                best = Some(best.unwrap_or(u8::MAX).min(score));
+            }
         }
         best
     }
@@ -126,6 +147,21 @@ mod tests {
         }
         assert!(make("记事本").rank("jsb").is_some());
         assert!(make("文件资源管理器").rank("wjzyglq").is_some());
+    }
+    #[test]
+    fn selected_language_and_shell_name_both_find_the_same_app() {
+        let apps = [App::new(
+            "Calculatrice".into(),
+            "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App".into(),
+            None,
+        )];
+        for lang in Language::ALL {
+            crate::i18n::set_for_test(lang);
+            for query in [apps::CALCULATOR.get(), "Calculatrice", "jsq", "calc"] {
+                assert_eq!(find(&apps, query, &[]), vec![0], "{lang:?} {query}");
+            }
+        }
+        assert_eq!(apps[0].name, "Calculatrice");
     }
     #[test]
     fn ranking() {

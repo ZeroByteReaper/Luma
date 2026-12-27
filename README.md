@@ -14,7 +14,7 @@
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 2.99 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.09 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -50,6 +50,8 @@
 
 解压 Windows x64 便携包 `Luma-0.14.1-win64.zip`，将 `luma-start.exe` 和 `Luma.ico` 放在同一目录，双击 `luma-start.exe` 即可运行。也可以[从源码构建](#从源码构建)。
 
+Luma 支持上方列出的 10 种语言，默认选择「跟随系统」。若 Windows 显示语言不在其中，界面使用英语。点击引导页顶部的地球图标即可切换，选择立即生效并单独保存，无需更改启动设置。预览模式下不会保存。
+
 第一次打开时，在「启动设置」里选一种唤起方式，点击「开始使用」。建议先保留系统菜单，试试输入 `jsq` 再按 <kbd>Enter</kbd> 打开计算器。
 
 | 启动设置 | 如何打开或收起 Luma | 点击任务栏开始按钮 |
@@ -57,7 +59,7 @@
 | 保留 Windows 开始菜单（全新安装默认） | <kbd>Ctrl</kbd> + <kbd>Win</kbd> | 打开系统菜单 |
 | 替换原生开始菜单 | <kbd>Win</kbd> 或 <kbd>Ctrl</kbd> + <kbd>Esc</kbd> | 打开或收起 Luma |
 
-**选择替换后，单按 <kbd>Win</kbd> 即可。** 此时 <kbd>Ctrl</kbd> + <kbd>Win</kbd> 不再唤起 Luma。想换回来，点右上角的齿轮，进入「启动设置与使用指南」修改。选择「退出 Luma」也会立即恢复系统入口。
+**选择替换后，单按 <kbd>Win</kbd> 即可。** 此时 <kbd>Ctrl</kbd> + <kbd>Win</kbd> 不再唤起 Luma。要切换语言或改回系统菜单，点右上角的齿轮，进入「语言、启动设置与使用指南」修改。选择「退出 Luma」也会立即恢复系统入口。
 
 ## 为什么用 Luma
 
@@ -96,7 +98,7 @@
   </tr>
 </table>
 
-以上动图来自 Luma 的引导演示。从齿轮菜单进入「启动设置与使用指南 → 认识 Luma」可以随时重看。
+以上动图来自 Luma 的引导演示。从齿轮菜单进入「语言、启动设置与使用指南 → 认识 Luma」可以随时重看。
 
 ### 用 Arke 搜索文件
 
@@ -109,9 +111,20 @@
 ## 常见问题
 
 <details>
+<summary><strong>选错语言，看不懂菜单了怎么办？</strong></summary>
+
+在 Luma 所在文件夹打开 PowerShell，运行 `.\luma-start.exe --guide`。点击引导页左上方 Luma 旁边的地球图标，直接选择「简体中文」。列表第一项可以恢复「跟随系统」。
+
+应用名称由 Windows 提供。切换语言会更新默认磁贴分组的标题，保留你自己起的名字。
+
+<img src="docs/images/language-menu.png" width="720" alt="引导页顶部的地球图标展开了语言列表，第一项是跟随系统">
+
+</details>
+
+<details>
 <summary><strong>怎样恢复原生开始菜单，或退出 Luma？</strong></summary>
 
-在「启动设置与使用指南」中选择「保留 Windows 开始菜单」，点击「开始使用」。如果希望下次登录也不运行 Luma，先关闭「开机自启动」并保存，再从齿轮菜单选择「退出 Luma」。
+在「语言、启动设置与使用指南」中选择「保留 Windows 开始菜单」，点击「开始使用」。如果希望下次登录也不运行 Luma，先关闭「开机自启动」并保存，再从齿轮菜单选择「退出 Luma」。
 
 如果快捷键没有响应，可以重新运行 `luma-start.exe` 打开菜单，或在程序目录执行 `.\luma-start.exe --quit`。
 
@@ -141,7 +154,7 @@ Luma 在后台等待快捷键，保留应用索引和原始图标。连续收起
 <details>
 <summary><strong>布局和设置保存在哪里？</strong></summary>
 
-在资源管理器地址栏输入 `%LOCALAPPDATA%\LumaStart`。备份磁贴布局时复制 `layout-v2.json`。外观、唤起方式和最近添加记录也分别保存在这个目录。开机自启动由当前用户的 Windows 启动项管理。
+在资源管理器地址栏输入 `%LOCALAPPDATA%\LumaStart`。备份磁贴布局时复制 `layout-v2.json`。界面语言、外观、唤起方式和最近添加记录也分别保存在这个目录。开机自启动由当前用户的 Windows 启动项管理。
 
 </details>
 

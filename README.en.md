@@ -14,7 +14,7 @@
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 2.99 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.09 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -50,19 +50,21 @@
 
 Extract the portable Windows x64 package `Luma-0.14.1-win64.zip`. Keep `luma-start.exe` and `Luma.ico` in the same folder, then double-click `luma-start.exe`. You can also [build from source](#build-from-source).
 
-Luma’s interface is in Simplified Chinese. On first launch, choose how to open Luma under **启动设置** (Startup settings), then click **开始使用** (Get started). Try keeping the Windows Start menu first. On a system with Calculator listed as `计算器`, type `jsq` and press <kbd>Enter</kbd> to open it.
+Luma supports the 10 languages listed above. The default, **Use system language**, follows your Windows display language and falls back to English. Use the globe at the top of the guide to switch languages. The change takes effect immediately and is saved separately from startup settings. Preview mode skips saving.
+
+On first launch, choose how to open Luma under **Startup**, then click **Get started**. Try keeping the Windows Start menu first. Type an app name and press <kbd>Enter</kbd> to open it.
 
 | Startup setting | Open or hide Luma | Clicking Start on the taskbar |
 | --- | --- | --- |
 | Keep the Windows Start menu (default on a fresh install) | <kbd>Ctrl</kbd> + <kbd>Win</kbd> | Opens the Windows Start menu |
-| Replace the Windows Start menu | <kbd>Win</kbd> or <kbd>Ctrl</kbd> + <kbd>Esc</kbd> | Opens or hides Luma |
+| Replace the Start menu | <kbd>Win</kbd> or <kbd>Ctrl</kbd> + <kbd>Esc</kbd> | Opens or hides Luma |
 
-**Once you replace the Start menu, press <kbd>Win</kbd> alone.** In this mode, <kbd>Ctrl</kbd> + <kbd>Win</kbd> no longer opens Luma. To switch back, click the gear at the top right and choose **启动设置与使用指南** (Startup settings and guide). Choosing **退出 Luma** (Quit Luma) also restores the Windows Start menu immediately.
+**Once you replace the Start menu, press <kbd>Win</kbd> alone.** In this mode, <kbd>Ctrl</kbd> + <kbd>Win</kbd> no longer opens Luma. To change the language or switch back to Windows Start, click the gear at the top right and choose **Language, startup and guide**. Choosing **Quit Luma** also restores the Windows Start menu immediately.
 
 ## Why Luma
 
 - **Put each tile where you’ll remember it.** Group your terminal and editor, give the clock a wide tile and leave room for your next favorite tool. Your layout stays in place between visits.
-- **Start typing to find an app.** For Calculator listed as `计算器`, try `计算器`, `jisuanqi`, `jsq` or `calc`. Look under **最近添加** (Recently added) for new apps or click **A–Z** to jump to a letter.
+- **Start typing to find an app.** Try `Calculator` or `calc`. You can also use pinyin (`jisuanqi`) or initials (`jsq`). Look under **Recently added** for new apps or click **A–Z** to jump to a letter.
 - **Search apps and files from one box.** Press Enter to open the selected app or <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to send a file name to [Arke](https://github.com/Koimsurai/Arke). Luma uses Arke’s existing file index.
 - **Reclaim graphics memory when the menu is hidden.** The executable is about 3 MiB. Luma draws the interface in Rust using Direct2D and DirectWrite, with no WebView2 dependency. You can turn off Liquid Glass, pointer glow and elastic dragging individually.
 - **Reach everyday folders from the bottom bar.** Open Desktop, Downloads, Documents or Pictures in one click. The power menu includes Lock, Hibernate, Shut down and Restart.
@@ -74,7 +76,7 @@ Luma’s interface is in Simplified Chinese. On first launch, choose how to open
     <td width="50%" valign="top">
       <img src="docs/images/search.gif" width="100%" alt="Typing jsq finds Calculator, then Ctrl + Enter searches for 报告.pdf"><br>
       <strong>Search with pinyin or a file name</strong><br>
-      Type pinyin initials to filter apps. To find a file, click “Arke 搜文件” to see results in Arke.
+      Type pinyin initials to filter apps. To find a file, click “Search in Arke” to see results in Arke.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/tiles.gif" width="100%" alt="The Settings tile slides aside as the File Explorer tile moves"><br>
@@ -96,7 +98,7 @@ Luma’s interface is in Simplified Chinese. On first launch, choose how to open
   </tr>
 </table>
 
-These animations come from Luma’s built-in tour. To replay them, open the gear menu and choose **启动设置与使用指南 → 认识 Luma** (Startup settings and guide → Meet Luma).
+These animations come from Luma’s built-in tour. To replay them, open the gear menu and choose **Language, startup and guide → Meet Luma**.
 
 ### Find files with Arke
 
@@ -109,9 +111,20 @@ Luma passes your query to [Arke’s command-line interface](https://github.com/K
 ## Frequently asked questions
 
 <details>
+<summary><strong>How do I switch back if I can’t read the menu?</strong></summary>
+
+Open PowerShell in the Luma folder and run `.\luma-start.exe --guide`. Click the globe beside Luma at the top left and choose **English**. The first item in the list restores **Use system language**.
+
+Windows supplies app names. Luma translates the default tile group titles and keeps any names you’ve chosen.
+
+<img src="docs/images/language-menu.png" width="720" alt="The globe beside Luma opens the language list. The first option follows Windows.">
+
+</details>
+
+<details>
 <summary><strong>How do I restore the Windows Start menu or quit Luma?</strong></summary>
 
-Under **启动设置与使用指南**, choose **保留 Windows 开始菜单** (Keep the Windows Start menu), then click **开始使用**. To keep Luma from running the next time you sign in, turn off **开机自启动** and save before choosing **退出 Luma** from the gear menu.
+Under **Language, startup and guide**, choose **Keep the Windows Start menu**, then click **Get started**. To keep Luma from running the next time you sign in, turn off **Start with Windows** and save before choosing **Quit Luma** from the gear menu.
 
 If the shortcut stops responding, run `luma-start.exe` again to open the menu or run `.\luma-start.exe --quit` from its folder to quit.
 
@@ -120,12 +133,12 @@ If the shortcut stops responding, run `luma-start.exe` again to open the menu or
 <details>
 <summary><strong>Why is a newly installed app missing?</strong></summary>
 
-Luma monitors Start menu shortcuts and Windows app packages. The list updates automatically once Windows registers the app. You can also choose **刷新应用列表** (Refresh app list) from the gear menu. Portable apps without a Start menu entry may not appear.
+Luma monitors Start menu shortcuts and Windows app packages. The list updates automatically once Windows registers the app. You can also choose **Refresh app list** from the gear menu. Portable apps without a Start menu entry may not appear.
 
 </details>
 
 <details>
-<summary><strong>Why can’t I see the “Arke 搜文件” button?</strong></summary>
+<summary><strong>Why can’t I see the “Search in Arke” button?</strong></summary>
 
 Check that whole-PC search is on and at least one drive is selected in Arke. Clear Luma’s search box and type your query again. Luma checks Arke’s installation records and default folders. It may miss a portable copy in a custom location.
 
@@ -141,7 +154,7 @@ Luma listens for its shortcut in the background and keeps the app index and orig
 <details>
 <summary><strong>Where does Luma store my layout and settings?</strong></summary>
 
-Enter `%LOCALAPPDATA%\LumaStart` in the File Explorer address bar. Copy `layout-v2.json` to back up your tiles. Separate files in the same folder store appearance settings, your shortcut mode and recently added apps. Windows manages automatic startup for your user account.
+Enter `%LOCALAPPDATA%\LumaStart` in the File Explorer address bar. Copy `layout-v2.json` to back up your tiles. Separate files in the same folder store your language, appearance, shortcut mode and recently added apps. Windows manages automatic startup for your user account.
 
 </details>
 

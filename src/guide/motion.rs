@@ -1,6 +1,6 @@
 //! A playback clock for the illustration only. Hover paints reuse the last
 //! sample, so a pointer update can never partially advance an animation.
-use super::{Demo, Draft, Step};
+use super::{t, Demo, Draft, Step};
 use std::time::{Duration, Instant};
 
 #[derive(Default, Copy, Clone)]
@@ -60,6 +60,15 @@ fn hold(t: f32, a: f32, b: f32, c: f32, d: f32) -> f32 {
     ease(t, a, b) - ease(t, c, d)
 }
 
+// Keep intermediate frames on character boundaries, including for
+// localized file names. All tour examples use single-codepoint letters.
+fn typed_prefix(text: &str, progress: f32) -> &str {
+    let count = (progress * text.chars().count() as f32).round() as usize;
+    text.char_indices()
+        .nth(count)
+        .map_or(text, |(i, _)| &text[..i])
+}
+
 impl Draft {
     pub(super) fn advance(&mut self, now: Instant) -> bool {
         let Some(started) = self.motion.started else {
@@ -91,15 +100,14 @@ impl Draft {
                 let cycle = seconds % 5.6;
                 let file = cycle >= 2.8;
                 let t = cycle % 2.8;
-                let words: &[&str] = if file {
-                    &["", "报", "报告", "报告.", "报告.p", "报告.pd", "报告.pdf"]
+                let example = if file {
+                    t::SAMPLE_FILE.get()
                 } else {
-                    &["", "j", "js", "jsq"]
+                    t::SAMPLE_APP.get()
                 };
                 let typed = hold(t, 0., 0.94, 2.30, 2.78);
-                let index = (typed * (words.len() - 1) as f32).round() as usize;
                 Frame::Search {
-                    query: words[index],
+                    query: typed_prefix(example, typed),
                     file,
                     caret: !(1.24..1.70).contains(&t) && !(2.08..2.30).contains(&t),
                     reveal: hold(t, 0.28, 0.58, 2.39, 2.64),
@@ -142,7 +150,27 @@ mod tests {
         assert_eq!(draft.frame(), Draft::default().frame());
         draft.motion.play(false);
         assert!(!draft.advance(start + Duration::from_secs(30)));
-        assert!(matches!(draft.frame(), Frame::Search { query: "jsq", .. }));
+        assert!(
+            matches!(draft.frame(), Frame::Search { query, .. } if query == t::SAMPLE_APP.get())
+        );
+    }
+
+    #[test]
+    fn animated_queries_keep_whole_letters_in_every_language() {
+        for language in crate::i18n::Language::ALL {
+            for example in [
+                t::SAMPLE_FILE.in_language(language),
+                t::SAMPLE_APP.in_language(language),
+            ] {
+                assert_eq!(typed_prefix(example, 0.), "");
+                assert_eq!(typed_prefix(example, 1.), example);
+                for i in 0..example.chars().count() {
+                    let prefix = typed_prefix(example, i as f32 / example.chars().count() as f32);
+                    assert_eq!(prefix.chars().count(), i);
+                    assert!(example.starts_with(prefix));
+                }
+            }
+        }
     }
 
     #[test]

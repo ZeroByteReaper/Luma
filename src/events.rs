@@ -39,7 +39,7 @@ impl Host {
         self.preview_slider(action, value);
         if before != value && effects::save(self.ui.prefs).is_err() {
             self.preview_slider(action, before);
-            self.ui.note("玻璃设置未保存，已恢复原值");
+            self.ui.note(msg::GLASS_FAILED.get());
         }
     }
     pub fn cancel_slider(&mut self) {
@@ -61,7 +61,7 @@ impl Host {
         if let Pop::Name(idx) = next {
             u.name = idx
                 .and_then(|n| self.model.groups.get(n))
-                .map(|g| g.name.clone())
+                .map(|g| g.display_name().to_owned())
                 .unwrap_or_default();
             input::set(&u.name, true)
         }
@@ -104,13 +104,13 @@ impl Host {
     }
     fn commit(&mut self, groups: Option<Vec<Group>>) {
         let Some(g) = groups else {
-            self.ui.note("请拖到空位或相同大小的磁贴上");
+            self.ui.note(msg::DRAG_HINT.get());
             return;
         };
         if self.model.save(g) {
             self.ui.animate()
         } else {
-            self.ui.note("布局未保存，请重试")
+            self.ui.note(msg::LAYOUT_FAILED.get())
         }
     }
     pub unsafe fn action(&mut self, a: Act) {
@@ -173,7 +173,7 @@ impl Host {
             Act::Edit => {
                 self.ui.edit = !self.ui.edit;
                 if self.ui.edit {
-                    self.ui.note("点击固定或移除，拖动可调整位置，右键管理磁贴")
+                    self.ui.note(msg::EDIT_HINT.get())
                 }
             }
             Act::Power => return self.popup(Pop::Power),
@@ -187,7 +187,7 @@ impl Host {
                 {
                     match power::request(key) {
                         Ok(()) => self.hide(),
-                        Err(e) => self.ui.note(format!("无法执行电源操作 · {e}")),
+                        Err(e) => self.ui.note(format!("{} · {e}", msg::POWER_FAILED.get())),
                     }
                 }
             }
@@ -196,17 +196,17 @@ impl Host {
                 if catalog::shortcut(key) {
                     self.hide()
                 } else {
-                    self.ui.note("暂时无法打开此位置")
+                    self.ui.note(msg::LOCATION_FAILED.get())
                 }
             }
             Act::Refresh => {
                 self.model.scan(self.hwnd, Scan::Manual);
-                self.ui.note("正在刷新应用列表…")
+                self.ui.note(msg::REFRESHING.get())
             }
             Act::Effect(key) => {
                 if let Some(next) = self.ui.prefs.toggled(key) {
                     if effects::save(next).is_err() {
-                        self.ui.note("无法保存视觉效果设置");
+                        self.ui.note(msg::EFFECTS_FAILED.get());
                         return;
                     }
                     self.ui.prefs = next;
@@ -231,7 +231,7 @@ impl Host {
                     if catalog::open_app(app).is_ok() {
                         self.hide()
                     } else {
-                        self.ui.note("无法启动，请刷新应用列表后重试")
+                        self.ui.note(msg::APP_FAILED.get())
                     }
                 }
             }
@@ -260,19 +260,16 @@ impl Host {
                 let Pop::Name(idx) = pop else { return };
                 let name = self.ui.name.trim().to_string();
                 if name.is_empty() || name.chars().count() > 36 {
-                    self.ui.note("请输入 1 至 36 个字符");
+                    self.ui.note(msg::GROUP_LENGTH.get());
                     return;
                 }
                 let mut g = self.model.groups.clone();
                 if let Some(i) = idx {
                     if let Some(v) = g.get_mut(i) {
-                        v.name = name
+                        v.rename(name)
                     }
                 } else {
-                    g.push(Group {
-                        name,
-                        tiles: vec![],
-                    });
+                    g.push(Group::named(name));
                     self.ui.board_scroll = 1e6
                 }
                 changes = Some(Some(g))

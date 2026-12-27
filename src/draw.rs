@@ -68,6 +68,8 @@ pub struct TextCache {
     write: IDWriteFactory,
     fonts: HashMap<Font, IDWriteTextFormat>,
     layouts: HashMap<(Font, String, u32, u32), IDWriteTextLayout>,
+    widths: HashMap<(Font, String), f32>,
+    language: crate::i18n::Language,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -137,6 +139,8 @@ impl Draw {
                     write: DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED)?,
                     fonts: HashMap::new(),
                     layouts: HashMap::new(),
+                    widths: HashMap::new(),
+                    language: crate::i18n::current(),
                 },
             };
             target.SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
@@ -160,6 +164,13 @@ impl Draw {
         self.text_cache
     }
     pub fn begin(&mut self, scale: f32, dirty: Option<RECT>) {
+        let language = crate::i18n::current();
+        if self.text_cache.language != language {
+            self.text_cache.language = language;
+            self.text_cache.fonts.clear();
+            self.text_cache.layouts.clear();
+            self.text_cache.widths.clear();
+        }
         unsafe {
             if dirty.is_none() {
                 self.target.SetDpi(96. * scale, 96. * scale);
@@ -397,7 +408,7 @@ impl Draw {
                     DWRITE_FONT_STYLE_NORMAL,
                     DWRITE_FONT_STRETCH_NORMAL,
                     f32::from_bits(key.size),
-                    w!("zh-CN"),
+                    &windows::core::HSTRING::from(self.text_cache.language.tag()),
                 )?;
                 f.SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER)?;
                 if key.center {
@@ -418,15 +429,24 @@ impl Draw {
     }
     /// Keep trailing whitespace in caret measurements.
     pub fn width(&mut self, s: &str, size: f32) -> f32 {
+        self.measure(s, size, false)
+    }
+    fn measure(&mut self, s: &str, size: f32, bold: bool) -> f32 {
         if s.is_empty() {
             return 0.;
         }
         let key = Font {
             size: size.to_bits(),
-            bold: false,
+            bold,
             center: false,
             symbol: false,
         };
+        // Short labels recur on every hover. Keep the cache bounded, including
+        // when the user pastes a long search query or moves the text caret.
+        let id = (s.len() <= 160).then(|| (key, s.to_owned()));
+        if let Some(w) = id.as_ref().and_then(|k| self.text_cache.widths.get(k)) {
+            return *w;
+        }
         let Ok(font) = self.font(key).cloned() else {
             return 0.;
         };
@@ -441,8 +461,31 @@ impl Draw {
             };
             let mut metrics = DWRITE_TEXT_METRICS::default();
             let _ = layout.GetMetrics(&mut metrics);
+            if let Some(id) = id {
+                if self.text_cache.widths.len() >= 128 {
+                    self.text_cache.widths.clear();
+                }
+                self.text_cache
+                    .widths
+                    .insert(id, metrics.widthIncludingTrailingWhitespace);
+            }
             metrics.widthIncludingTrailingWhitespace
         }
+    }
+    /// Keep translated control captions readable in a single line. Use the same
+    /// DirectWrite weight as the final text, and retain ellipsis for outliers.
+    pub fn fit_text(&mut self, s: &str, r: Rect, size: f32, c: Color, bold: bool, center: bool) {
+        if !self.visible(r) || r[2] <= 0. {
+            return;
+        }
+        let width = self.measure(s, size, bold);
+        let size = if width > r[2] {
+            let fitted = (size * (r[2] - 1.) / width * 2.).floor() * 0.5;
+            fitted.max(10.5).min(size)
+        } else {
+            size
+        };
+        self.text(s, r, size, c, bold, center);
     }
     fn label(&mut self, s: &str, r: Rect, c: Color, key: Font) {
         if s.is_empty() || r[2] <= 0. || r[3] <= 0. || !self.visible(r) {
