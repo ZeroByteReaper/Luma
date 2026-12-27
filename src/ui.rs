@@ -104,6 +104,7 @@ pub struct Ui {
     pub prefs: effects::Effects,
     pub replace: bool,
     pub guide: guide::Draft,
+    pub guide_preview: Option<guide::Preview>,
     pub updates: crate::update::View,
     pub track: Rect,
     pub blur_track: Rect,
@@ -270,6 +271,7 @@ impl Ui {
         match action {
             Act::Transparency => Some((self.track, self.prefs.transparency)),
             Act::Blur => Some((self.blur_track, self.prefs.blur)),
+            Act::Guide(guide::Action::Speed) => Some((guide::SPEED_TRACK, self.prefs.genie_speed)),
             _ => None,
         }
     }

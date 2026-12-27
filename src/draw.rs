@@ -712,6 +712,12 @@ impl Draw {
                 self.paint_bitmap(b, r);
                 return;
             }
+        }
+        self.update_image(pixels, w, h, r);
+    }
+    // Unlike the glass tint, a guide illustration changes on partial paints.
+    pub fn update_image(&mut self, pixels: &[u8], w: u32, h: u32, r: Rect) {
+        if let Some(b) = &self.image_buffer {
             unsafe {
                 let size = b.GetPixelSize();
                 if size.width == w

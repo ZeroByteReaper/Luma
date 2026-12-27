@@ -283,6 +283,23 @@ translations! {
         "Ajuste a transparência e o desfoque em Configurações.", "Настройте прозрачность и размытие в параметрах.",
         "Réglez la transparence et le flou dans les paramètres.", "설정에서 투명도와 흐림 정도를 조절하세요.",
     ],
+    GENIE_SPEED => [
+        "动画速度", "動畫速度", "Animation speed", "アニメーション速度", "Tempo",
+        "Velocidad", "Velocidade", "Скорость", "Vitesse", "애니메이션 속도",
+    ],
+    RESET_SPEED => [
+        "恢复默认", "恢復預設", "Reset", "リセット", "Standard", "Restablecer",
+        "Redefinir", "Сбросить", "Réinitialiser", "초기화",
+    ],
+    PREVIEW_ONLY => [
+        "仅预览", "僅預覽", "Preview only", "プレビューのみ", "Nur Vorschau",
+        "Solo vista previa", "Só prévia", "Предпросмотр", "Aperçu seul", "미리 보기만",
+    ],
+    REDUCED_MOTION => [
+        "Windows 已关闭动画", "Windows 已關閉動畫", "Windows animations off", "Windows のアニメはオフ",
+        "Windows-Animationen aus", "Animación desactivada", "Animação desativada",
+        "Анимация отключена", "Animations désactivées", "Windows 애니메이션 꺼짐",
+    ],
     REPLACE_CAPTION => [
         "退出 Luma 后，系统开始菜单自动恢复", "結束 Luma 後，系統的開始功能表會自動恢復",
         "The Windows Start menu returns when you quit Luma.", "Luma を終了すると Windows のスタートメニューに戻ります",

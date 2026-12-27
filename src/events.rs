@@ -1,6 +1,18 @@
 use crate::{layout::Group, ui::*, *};
-fn slider_value_at(x: f32, track: draw::Rect) -> u8 {
-    (((x - track[0]) / track[2].max(1.)).clamp(0., 1.) * 100.).round() as u8
+const GENIE_SPEED: Act = Act::Guide(guide::Action::Speed);
+
+fn slider_range(action: Act) -> (u8, u8) {
+    if action == GENIE_SPEED {
+        (effects::SPEED_MIN, effects::SPEED_MAX)
+    } else {
+        (0, 100)
+    }
+}
+
+fn slider_value_at(action: Act, x: f32, track: draw::Rect) -> u8 {
+    let (min, max) = slider_range(action);
+    let fraction = ((x - track[0]) / track[2].max(1.)).clamp(0., 1.);
+    min + (fraction * f32::from(max - min)).round() as u8
 }
 
 impl Host {
@@ -9,7 +21,7 @@ impl Host {
     }
     fn focused_slider(&self) -> Option<(Act, u8)> {
         let u = &self.ui;
-        if u.popup != Pop::Settings || !u.glass {
+        if u.popup != Pop::Guide && (u.popup != Pop::Settings || !u.glass) {
             return None;
         }
         let action = u.hits.get(u.pop_index?)?.1;
@@ -18,6 +30,7 @@ impl Host {
     }
     fn preview_slider(&mut self, action: Act, value: u8) {
         match action {
+            GENIE_SPEED => self.ui.prefs.genie_speed = value,
             Act::Transparency if self.ui.prefs.transparency != value => {
                 self.ui.prefs.transparency = value;
                 if let Some(bg) = self.ui.bg.as_mut() {
@@ -31,15 +44,24 @@ impl Host {
             _ => (),
         }
     }
-    fn save_slider(&mut self, action: Act, value: u8) {
+    pub(super) fn save_slider(&mut self, action: Act, value: u8) {
         let Some((_, current)) = self.ui.slider(action) else {
             return;
         };
         let before = self.ui.slider_origin.take().unwrap_or(current);
         self.preview_slider(action, value);
-        if before != value && effects::save(self.ui.prefs).is_err() {
+        if action == GENIE_SPEED {
+            // Drag updates the current illustration in place. Start a full
+            // open/close cycle once on release, or on each keyboard step.
+            self.ui.guide.replay();
+        }
+        if before != value && !self.preview && effects::save(self.ui.prefs).is_err() {
             self.preview_slider(action, before);
-            self.ui.note(msg::GLASS_FAILED.get());
+            self.ui.note(if action == GENIE_SPEED {
+                msg::EFFECTS_FAILED.get()
+            } else {
+                msg::GLASS_FAILED.get()
+            });
         }
     }
     pub fn cancel_slider(&mut self) {
@@ -303,6 +325,26 @@ impl Host {
         self.popup(Pop::None)
     }
     pub unsafe fn keyboard(&mut self, v: VIRTUAL_KEY) {
+        if self.ui.slider_origin.is_some() {
+            if v == VK_ESCAPE {
+                self.cancel_slider();
+            }
+            return;
+        }
+        if let Some((action, old)) = self.focused_slider() {
+            let (min, max) = slider_range(action);
+            let value = match v {
+                VK_LEFT => Some(old.saturating_sub(1).max(min)),
+                VK_RIGHT => Some((old + 1).min(max)),
+                VK_HOME => Some(min),
+                VK_END => Some(max),
+                _ => None,
+            };
+            if let Some(value) = value {
+                self.save_slider(action, value);
+                return;
+            }
+        }
         if self.ui.popup == Pop::Guide {
             return self.guide_key(v);
         }
@@ -324,22 +366,6 @@ impl Host {
                     return;
                 }
                 _ => (),
-            }
-        }
-        if self.ui.slider_origin.is_some() && v != VK_ESCAPE {
-            return;
-        }
-        if let Some((action, old)) = self.focused_slider() {
-            let value = match v {
-                VK_LEFT => Some(old.saturating_sub(1)),
-                VK_RIGHT => Some((old + 1).min(100)),
-                VK_HOME => Some(0),
-                VK_END => Some(100),
-                _ => None,
-            };
-            if let Some(value) = value {
-                self.save_slider(action, value);
-                return;
             }
         }
         if v == VK_ESCAPE {
@@ -418,7 +444,7 @@ impl Host {
         // crosses the other slider or leaves the settings panel.
         if let Some((action, _)) = self.ui.down {
             if let Some((track, _)) = self.ui.slider(action) {
-                let value = slider_value_at(p[0], track);
+                let value = slider_value_at(action, p[0], track);
                 match msg {
                     WM_MOUSEMOVE => self.preview_slider(action, value),
                     WM_LBUTTONUP => {
@@ -469,7 +495,7 @@ impl Host {
                 let _ = SetCapture(self.hwnd);
                 if let Some((track, current)) = self.ui.slider(act) {
                     self.ui.slider_origin = Some(current);
-                    self.preview_slider(act, slider_value_at(p[0], track));
+                    self.preview_slider(act, slider_value_at(act, p[0], track));
                 }
             }
             WM_LBUTTONUP => {
@@ -506,7 +532,11 @@ impl Host {
             } else {
                 ticks
             };
-            self.save_slider(action, (i32::from(current) + step * 5).clamp(0, 100) as u8);
+            let (min, max) = slider_range(action);
+            let increment = if action == GENIE_SPEED { 1 } else { 5 };
+            let next =
+                (i32::from(current) + step * increment).clamp(i32::from(min), i32::from(max));
+            self.save_slider(action, next as u8);
             return;
         }
         let u = &mut self.ui;
@@ -534,7 +564,7 @@ mod tests {
                 (width, 100),
                 (width + 8., 100),
             ] {
-                assert_eq!(slider_value_at(17. + offset, r), value);
+                assert_eq!(slider_value_at(Act::Blur, 17. + offset, r), value);
             }
         }
     }

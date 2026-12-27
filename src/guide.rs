@@ -10,6 +10,8 @@ use serde::{Deserialize, Serialize};
 use std::{fs, path::Path};
 mod art;
 mod motion;
+mod preview;
+pub use preview::Preview;
 
 #[derive(Default, Clone, Copy, Debug, PartialEq)]
 pub enum Step {
@@ -24,6 +26,7 @@ pub enum Demo {
     Search,
     Tiles,
     Effects,
+    Genie,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -33,6 +36,8 @@ pub enum Action {
     SelectLanguage(Option<Language>),
     Page(Step),
     Demo(Demo),
+    Speed,
+    ResetSpeed,
     Replace(bool),
     Login,
     AutoUpdates,
@@ -53,6 +58,14 @@ pub struct Draft {
     motion: motion::Motion,
 }
 impl Draft {
+    pub(super) fn replay(&mut self) {
+        self.motion.restart();
+    }
+
+    fn genie_demo(self) -> bool {
+        self.step == Step::Intro && self.demo == Demo::Genie
+    }
+
     pub fn new(step: Step, replace: bool, auto_updates: bool) -> Self {
         let state = startup::enabled();
         let login = state.unwrap_or(false);
@@ -119,12 +132,16 @@ pub fn save(dir: &Path, replace_start: bool, auto_updates: bool) -> std::io::Res
 
 impl Host {
     pub(super) unsafe fn play_guide(&mut self, enabled: bool) {
+        let interval = if self.ui.guide.genie_demo() { 15 } else { 33 };
         let play = enabled
             && !self.export
             && self.ui.popup == Pop::Guide
-            && SetTimer(Some(self.hwnd), GUIDE_FRAME, 33, None) != 0;
+            && !(self.ui.guide.genie_demo() && self.ui.guide.motion.still_genie)
+            && !self.hwnd.is_invalid()
+            && SetTimer(Some(self.hwnd), GUIDE_FRAME, interval, None) != 0;
         if !play {
             let _ = KillTimer(Some(self.hwnd), GUIDE_FRAME);
+            self.ui.guide_preview = None;
         }
         self.ui.guide.motion.play(play);
     }
@@ -134,7 +151,11 @@ impl Host {
             self.play_guide(false);
             return;
         }
-        if !self.ui.guide.advance(Instant::now()) {
+        if !self
+            .ui
+            .guide
+            .advance(Instant::now(), self.ui.prefs.genie_speed)
+        {
             return;
         }
         if let Err(err) = self.paint_demo() {
@@ -153,7 +174,7 @@ impl Host {
         let b = self.bounds;
         let damage = Some(art::damage(&self.ui.guide, b.scale));
         draw.begin(b.scale, damage);
-        art::paint(&self.ui, draw, &self.model);
+        art::paint(&mut self.ui, draw, &self.model);
         draw.end(target)?;
         target.present(self.hwnd, b.at, 0., damage)
     }
@@ -215,13 +236,20 @@ impl Host {
             }
             Action::Page(step) => {
                 self.ui.guide.step = step;
-                self.ui.guide.motion.restart();
+                self.play_guide(true);
+                self.ui.guide_preview = None;
                 self.ui.pop_index = None;
                 self.ui.toast = None;
             }
             Action::Demo(demo) => {
                 self.ui.guide.demo = demo;
-                self.ui.guide.motion.restart();
+                self.ui.guide.motion.still_genie = demo == Demo::Genie && !genie::enabled();
+                self.play_guide(true);
+                self.ui.guide_preview = None;
+            }
+            Action::Speed => self.ui.guide.replay(),
+            Action::ResetSpeed => {
+                self.save_slider(Act::Guide(Action::Speed), effects::SPEED_DEFAULT);
             }
             Action::Replace(value) => {
                 self.ui.guide.replace = value;
@@ -404,7 +432,13 @@ fn option(u: &mut Ui, d: &mut Draw, y: f32, action: Action, icon: char, label: &
         Action::Replace(on) => state.replace == on,
         _ => false,
     };
-    let r = [32., y, 350., 76.];
+    let height = if matches!(action, Action::Demo(_)) {
+        68.
+    } else {
+        76.
+    };
+    let r = [32., y, 350., height];
+    let y = y + (height - 76.) * 0.5;
     let hot = target(u, d, r, action, 14.);
     if active {
         d.fill(r, 14., if u.dark { 0xff20385a } else { 0xffecf3ff });
@@ -529,6 +563,84 @@ fn launch(u: &mut Ui, d: &mut Draw) {
     }
 }
 
+pub(super) const SPEED_TRACK: Rect = [490., 426., 306., 5.];
+
+fn speed_control(u: &mut Ui, d: &mut Draw) {
+    let panel = [428., 380., 431., 67.];
+    let white = 0xffffffff;
+    let muted = 0xffd2e4ff;
+    d.fill(panel, 15., 0xad10234c);
+    d.stroke(panel, 15., 0x43ffffff, 1.);
+    let label = t::GENIE_SPEED.get();
+    let width = (d.width(label, 14.) + 7.).min(135.);
+    d.fit_text(label, [444., 384., width, 26.], 14., white, true, false);
+    let speed = u.prefs.genie_speed;
+    let value = format!(
+        "{}.{}×",
+        speed / effects::SPEED_UNIT,
+        speed % effects::SPEED_UNIT
+    );
+    let badge = [450. + width, 387., 49., 21.];
+    d.fill(badge, 7., 0xffdeecff);
+    d.text(&value, badge, 13., 0xff154893, true, true);
+    let note = if u.guide.motion.still_genie {
+        Some(t::REDUCED_MOTION.get())
+    } else if !u.prefs.genie {
+        Some(t::PREVIEW_ONLY.get())
+    } else {
+        None
+    };
+    if let Some(note) = note {
+        d.fit_text(
+            note,
+            [506. + width, 384., 238. - width, 26.],
+            12.,
+            muted,
+            false,
+            false,
+        );
+    }
+
+    let hit = [438., 412., 410., 31.];
+    let hot = target(u, d, hit, Action::Speed, 10.);
+    let [x, y, w, h] = SPEED_TRACK;
+    let offset = |n| {
+        w * f32::from(n - effects::SPEED_MIN) / f32::from(effects::SPEED_MAX - effects::SPEED_MIN)
+    };
+    let fill = offset(speed);
+    let cx = x + fill;
+    let cy = y + h * 0.5;
+    d.text("0.5×", [440., 412., 40., 31.], 12., muted, false, true);
+    d.text("2.0×", [806., 412., 40., 31.], 12., muted, false, true);
+    d.fill(SPEED_TRACK, h * 0.5, 0x48ffffff);
+    if fill > 0. {
+        d.fill([x, y, fill, h], h * 0.5, 0xff75d9ff);
+    }
+    d.fill(
+        [x + offset(effects::SPEED_DEFAULT) - 1., y - 2., 2., 9.],
+        1.,
+        0xcbffffff,
+    );
+    if hot {
+        d.fill([cx - 14., cy - 14., 28., 28.], 14., 0x4e78ceff);
+    }
+    d.fill([cx - 8., cy - 8., 16., 16.], 8., white);
+    d.fill([cx - 4.5, cy - 4.5, 9., 9.], 4.5, 0xff2c78eb);
+
+    let reset = [750., 385., 98., 25.];
+    let hover = target(u, d, reset, Action::ResetSpeed, 8.);
+    d.fill(reset, 8., if hover { 0x48ffffff } else { 0x1cffffff });
+    d.glyph('\u{e72c}', [753., 385., 23., 25.], 12., white);
+    d.fit_text(
+        t::RESET_SPEED.get(),
+        [775., 385., 68., 25.],
+        12.,
+        white,
+        false,
+        true,
+    );
+}
+
 fn footer(u: &mut Ui, d: &mut Draw) {
     let intro = u.guide.step == Step::Intro;
     d.line(0., 479.5, u.w, 479.5, u.line_color(), 1.);
@@ -628,7 +740,7 @@ fn page(u: &mut Ui, d: &mut Draw) {
         option(
             u,
             d,
-            177.,
+            167.,
             Action::Demo(Demo::Search),
             '\u{e721}',
             t::SEARCH.get(),
@@ -637,7 +749,7 @@ fn page(u: &mut Ui, d: &mut Draw) {
         option(
             u,
             d,
-            263.,
+            242.,
             Action::Demo(Demo::Tiles),
             '\u{e8a9}',
             t::TILES.get(),
@@ -646,11 +758,20 @@ fn page(u: &mut Ui, d: &mut Draw) {
         option(
             u,
             d,
-            349.,
+            317.,
             Action::Demo(Demo::Effects),
             '\u{e790}',
             t::APPEARANCE.get(),
             t::APPEARANCE_HINT.get(),
+        );
+        option(
+            u,
+            d,
+            392.,
+            Action::Demo(Demo::Genie),
+            '\u{e8a7}',
+            i18n::menus::GENIE.get(),
+            i18n::menus::GENIE_HINT.get(),
         );
     } else {
         launch(u, d);
@@ -672,6 +793,9 @@ pub fn paint(u: &mut Ui, d: &mut Draw, m: &Model) {
     if d.visible(art::SKY) {
         art::paint(u, d, m);
     }
+    if u.guide.genie_demo() {
+        speed_control(u, d);
+    }
     footer(u, d);
     let close = [837., 36., 30., 30.];
     let hot = target(u, d, close, Action::Dismiss, 15.);
@@ -683,6 +807,87 @@ pub fn paint(u: &mut Ui, d: &mut Draw, m: &Model) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn speed_input_stays_in_the_demo_and_respects_cancel_and_reset() {
+        let mut host = Host::new(HWND::default()).unwrap();
+        host.preview = true;
+        host.ui.popup = Pop::Guide;
+        host.ui.guide.demo = Demo::Genie;
+        host.ui.prefs.genie = false;
+        host.ui.prefs.genie_speed = effects::SPEED_DEFAULT;
+        let original = host.ui.prefs;
+        let action = Act::Guide(Action::Speed);
+        host.ui.hits.push(([438., 412., 410., 31.], action));
+        host.ui.pop_index = Some(0);
+        // No live HWND or preferences file. Exercise the same paths as
+        // keyboard focus, a wheel notch and an in-progress captured drag.
+        unsafe {
+            host.keyboard(VK_LEFT);
+            assert_eq!(host.ui.prefs.genie_speed, 5);
+            host.keyboard(VK_END);
+            host.keyboard(VK_RIGHT);
+            assert_eq!(host.ui.prefs.genie_speed, 20);
+            host.keyboard(VK_HOME);
+            host.keyboard(VK_LEFT);
+            assert_eq!(host.ui.prefs.genie_speed, 5);
+            host.wheel([580., 425.], 96.);
+            assert_eq!(host.ui.prefs.genie_speed, 6);
+            host.ui.down = Some((action, [580., 425.]));
+            host.ui.slider_origin = Some(6);
+            host.pointer(WM_MOUSEMOVE, [1000., 120.]);
+            assert_eq!(host.ui.prefs.genie_speed, 20);
+            host.keyboard(VK_ESCAPE);
+            assert_eq!(host.ui.prefs.genie_speed, 6);
+            assert_eq!(host.ui.popup, Pop::Guide);
+            assert!(host.ui.slider_origin.is_none() && host.ui.down.is_none());
+            host.wheel([580., 425.], 96.);
+            assert_eq!(host.ui.prefs.genie_speed, 7);
+            host.guide_action(Action::ResetSpeed);
+            assert_eq!(host.ui.prefs.genie_speed, 6);
+        }
+        assert_eq!(host.ui.guide.step, Step::Intro);
+        assert_eq!(host.ui.guide.demo, Demo::Genie);
+        assert_eq!(host.ui.prefs, original);
+    }
+
+    #[test]
+    fn genie_is_a_separate_demo_and_never_changes_the_effect_setting() -> windows::core::Result<()>
+    {
+        let mut host = Host::new(HWND::default()).unwrap();
+        host.preview = true;
+        host.ui.popup = Pop::Guide;
+        host.ui.w = 896.;
+        host.ui.h = 560.;
+        host.ui.scale = 1.;
+        host.ui.prefs.genie = false;
+        host.ui.mouse = [-500.; 2];
+        let mut surface = panel::Surface::new(896, 560)?;
+        let mut d = Draw::new(&surface, None, draw::Backend::Dc)?;
+        for language in Language::ALL {
+            i18n::set_for_test(language);
+            d.begin(1., None);
+            host.ui.paint(&mut d, &host.model);
+            d.end(&mut surface)?;
+            let hit = host.ui.hit([120., 426.]);
+            assert_eq!(hit, Act::Guide(Action::Demo(Demo::Genie)));
+            let Act::Guide(action) = hit else {
+                unreachable!()
+            };
+            // These two actions only change the in-memory demo selection.
+            unsafe { host.guide_action(action) };
+            d.begin(1., None);
+            host.ui.paint(&mut d, &host.model);
+            d.end(&mut surface)?;
+            assert!(host.ui.guide_preview.is_some());
+            assert_eq!(host.ui.hit([600., 428.]), Act::Guide(Action::Speed));
+            assert_eq!(host.ui.hit([800., 396.]), Act::Guide(Action::ResetSpeed));
+            unsafe { host.guide_action(Action::Demo(Demo::Search)) };
+            assert!(host.ui.guide_preview.is_none());
+            assert!(!host.ui.prefs.genie);
+        }
+        Ok(())
+    }
 
     #[test]
     fn language_picker_keeps_pending_startup_choices() {

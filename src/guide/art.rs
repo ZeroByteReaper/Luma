@@ -22,6 +22,7 @@ pub(super) fn damage(g: &Draft, scale: f32) -> RECT {
         (Step::Intro, Demo::Search) => [486., 144., 801., 335.],
         (Step::Intro, Demo::Tiles) => [579., 197., 807., 358.],
         (Step::Intro, Demo::Effects) => [493., 126., 794., 353.],
+        (Step::Intro, Demo::Genie) => [443., 100., 845., 376.],
         (Step::Launch, _) => [450., 101., 837., 342.],
     };
     RECT {
@@ -213,7 +214,7 @@ fn frosted(d: &mut Draw, r: Rect) {
     d.stroke(ui::inset(r, 0.75), 21.5, 0xddffffff, 1.5);
 }
 
-fn icon(u: &Ui, d: &mut Draw, m: &Model, name: &str, r: Rect, ch: char) {
+pub(super) fn icon(u: &Ui, d: &mut Draw, m: &Model, name: &str, r: Rect, ch: char) {
     if let Some(app) = m.apps.iter().find(|a| a.is_named(name) && a.icon.is_some()) {
         u.app_icon(d, app, r);
     } else {
@@ -471,9 +472,9 @@ fn keyboard(d: &mut Draw, replace: bool, ctrl: f32, win: f32, ripple: f32) {
     d.fit_text(text, [420., 301., 447., 46.], 22., WHITE, true, true);
 }
 
-pub(super) fn paint(u: &Ui, d: &mut Draw, m: &Model) {
+pub(super) fn paint(u: &mut Ui, d: &mut Draw, m: &Model) {
     landscape(d, u.dark);
-    let caption = match u.guide.frame() {
+    let caption = match u.guide.frame(u.prefs.genie_speed) {
         Frame::Search {
             query,
             file,
@@ -495,6 +496,16 @@ pub(super) fn paint(u: &Ui, d: &mut Draw, m: &Model) {
         } => {
             effects(d, transparency, blur, active);
             t::GLASS_CAPTION.get()
+        }
+        Frame::Genie {
+            progress,
+            align,
+            press,
+        } => {
+            preview::paint(u, d, m, progress, align, press);
+            // The interactive speed control is painted with the other hit
+            // targets, outside the area repainted on each animation tick.
+            return;
         }
         Frame::Keys { ctrl, win, ripple } => {
             keyboard(d, u.guide.replace, ctrl, win, ripple);

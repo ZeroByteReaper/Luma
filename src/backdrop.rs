@@ -7,7 +7,10 @@ use windows::{
     System::{DispatcherQueue, DispatcherQueueController},
     Win32::{
         Foundation::*,
-        Graphics::Dwm::*,
+        Graphics::{
+            Dwm::*,
+            Gdi::{CreatePolygonRgn, DeleteObject, SetWindowRgn, WINDING},
+        },
         System::{
             LibraryLoader::GetModuleHandleW,
             WinRT::{Composition::ICompositorDesktopInterop, *},
@@ -144,6 +147,7 @@ pub struct Backdrop {
     comp: Option<Compositor>,
     queue: Option<DispatcherQueueController>,
     pending: bool,
+    clipped: bool,
 }
 
 impl Backdrop {
@@ -172,7 +176,7 @@ impl Backdrop {
         Ok(())
     }
     pub fn place(&mut self, menu: HWND, b: Bounds) -> Result<()> {
-        if !self.pending {
+        if !self.pending && !self.clipped {
             return Ok(());
         }
         let Some(layer) = self.layer.as_ref() else {
@@ -181,6 +185,17 @@ impl Backdrop {
         // Place the surface immediately under the menu in the topmost band.
         // Never make it the active window, even on first open.
         unsafe {
+            if self.clipped {
+                frame(layer.window.0);
+                layer.sprite.SetSize(Vector2 {
+                    X: b.w as f32,
+                    Y: b.h as f32,
+                })?;
+                if SetWindowRgn(layer.window.0, None, false) == 0 {
+                    return Err(windows::core::Error::from_win32());
+                }
+                self.clipped = false;
+            }
             SetWindowPos(
                 layer.window.0,
                 Some(menu),
@@ -194,6 +209,48 @@ impl Backdrop {
         self.pending = false;
         Ok(())
     }
+    // The live blur has its own HWND. Clip it to the same silhouette as
+    // the warped pixels, otherwise a full, empty rectangle flashes behind them.
+    pub fn warp(&mut self, overlay: HWND, frame: RECT, outline: &[POINT]) -> Result<()> {
+        let Some(layer) = &self.layer else {
+            return Ok(());
+        };
+        let hwnd = layer.window.0;
+        unsafe {
+            let region = CreatePolygonRgn(outline, WINDING);
+            if region.is_invalid() {
+                return Err(windows::core::Error::from_win32());
+            }
+            // Windows owns the HRGN only after a successful SetWindowRgn.
+            if SetWindowRgn(hwnd, Some(region), false) == 0 {
+                let _ = DeleteObject(region.into());
+                return Err(windows::core::Error::from_win32());
+            }
+            let first = !self.clipped || self.pending;
+            self.clipped = true;
+            if first {
+                // Forced rounding also casts a shadow around the whole HWND,
+                // including the transparent area outside the shrinking path.
+                let _ = attribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DONOTROUND);
+                let (w, h) = (frame.right - frame.left, frame.bottom - frame.top);
+                layer.sprite.SetSize(Vector2 {
+                    X: w as f32,
+                    Y: h as f32,
+                })?;
+                SetWindowPos(
+                    hwnd,
+                    Some(overlay),
+                    frame.left,
+                    frame.top,
+                    w,
+                    h,
+                    SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_SHOWWINDOW,
+                )?;
+                self.pending = false;
+            }
+        }
+        Ok(())
+    }
     pub fn adjust(&self, value: u8, scale: f32) -> Result<()> {
         if let Some(layer) = &self.layer {
             layer.adjust(value, scale)?;
@@ -205,11 +262,19 @@ impl Backdrop {
         if let Some(layer) = &self.layer {
             unsafe {
                 let _ = ShowWindow(layer.window.0, SW_HIDE);
+                if self.clipped {
+                    frame(layer.window.0);
+                    if SetWindowRgn(layer.window.0, None, false) == 0 {
+                        self.release();
+                    }
+                }
+                self.clipped = false;
             }
         }
     }
     pub fn release(&mut self) {
         self.pending = false;
+        self.clipped = false;
         self.layer = None;
     }
 }

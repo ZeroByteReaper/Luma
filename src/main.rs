@@ -8,6 +8,7 @@ mod draw;
 mod effects;
 mod events;
 mod gaussian;
+mod genie;
 mod guide;
 mod i18n;
 mod input;
@@ -193,6 +194,7 @@ struct Host {
     backdrop: backdrop::Backdrop,
     surface: Option<panel::Surface>,
     bounds: panel::Bounds,
+    transition: Option<genie::Transition>,
     frame: bool,
     hover_frame: bool,
     painted: Option<[f32; 2]>,
@@ -241,6 +243,7 @@ impl Host {
             backdrop: backdrop::Backdrop::default(),
             surface: None,
             bounds: panel::Bounds::default(),
+            transition: None,
             frame: false,
             hover_frame: false,
             painted: None,
@@ -327,8 +330,17 @@ impl Host {
         } else {
             self.ui.outer_radius() * b.scale
         };
-        target.present(self.hwnd, b.at, mask, damage)?;
         self.painted = Some(self.ui.mouse);
+        if self.transition.is_some() {
+            target.mask(mask, damage);
+            // Keep keyboard focus, hit testing and IME at their final position
+            // while the separate, input-transparent window shows the funnel.
+            if !unsafe { IsWindowVisible(self.hwnd) }.as_bool() {
+                target.upload(self.hwnd, b.at, 1)?;
+            }
+            return Ok(());
+        }
+        target.present(self.hwnd, b.at, mask, damage)?;
         if let Err(error) = self.backdrop.place(self.hwnd, b) {
             trace(&format!("glass placement failed {error}"));
             self.static_glass(b);
@@ -427,6 +439,9 @@ impl Host {
         }
         let (dark, enabled) = effects::theme();
         let glass = step.is_none() && enabled && self.ui.prefs.acrylic;
+        if self.transition.is_some() {
+            self.backdrop.hide();
+        }
         self.configure_glass(b, dark, glass);
         let bg = self.ui.bg.take();
         let prepared = start.elapsed();
@@ -465,7 +480,9 @@ impl Host {
             self.popup(Pop::Guide);
             self.play_guide(true);
         }
+        self.begin_transition(true);
         self.render()?;
+        self.tick_transition();
         panel::activate(hwnd, step.is_none());
         trace(&format!(
             "present {:?} (prepare {:?}), foreground {}",
@@ -481,12 +498,19 @@ impl Host {
         Ok(())
     }
     unsafe fn hide(&mut self) {
+        if !IsWindowVisible(self.hwnd).as_bool() {
+            return;
+        }
         if self.ui.popup == Pop::Guide {
             self.play_guide(false);
         }
         self.cancel_slider();
         input::cancel_composition();
-        self.clear_glass();
+        self.begin_transition(false);
+        self.tick_transition();
+        if self.transition.is_none() {
+            self.clear_glass();
+        }
         let _ = ShowWindow(self.hwnd, SW_HIDE);
         self.ui.motion = None;
         self.ui.drag = None;
@@ -530,6 +554,17 @@ impl Host {
         };
         SetTimer(Some(self.hwnd), RELEASE, deadline - elapsed, None);
     }
+    unsafe fn recover_start(&mut self) {
+        // The regular hook may already have opened the menu. Restore focus
+        // without toggling it closed or clearing search input.
+        if IsWindowVisible(self.hwnd).as_bool() {
+            if GetForegroundWindow() != self.hwnd {
+                panel::activate(self.hwnd, self.ui.popup != Pop::Guide);
+            }
+        } else if let Err(e) = self.show() {
+            trace(&format!("Start recovery failed {e}"));
+        }
+    }
     unsafe fn timer(&mut self, id: usize) {
         let hwnd = self.hwnd;
         match id {
@@ -543,6 +578,12 @@ impl Host {
                 self.repaint_frame(self.hover_frame)
             }
             GUIDE_FRAME => self.tick_guide(),
+            trigger::recovery::TIMER => {
+                if trigger::recovery::ready() {
+                    self.recover_start();
+                }
+            }
+            genie::TIMER => self.tick_transition(),
             update::DUE => self.update_due(),
             CLOCK => self.repaint(),
             RELEASE => self.release_idle(),
@@ -564,6 +605,22 @@ impl Host {
     }
     unsafe fn event(&mut self, msg: u32, w: WPARAM, l: LPARAM) {
         let hwnd = self.hwnd;
+        if self.transition.is_some() && IsWindowVisible(hwnd).as_bool() {
+            match msg {
+                // A real interaction takes priority over the entrance. Leave
+                // Esc/Start free to reverse it from the current frame.
+                WM_KEYDOWN if w.0 as u16 != VK_ESCAPE.0 => self.finish_transition(),
+                WM_COMMAND
+                | WM_LBUTTONDOWN
+                | WM_RBUTTONUP
+                | WM_MOUSEWHEEL
+                | WM_SETTINGCHANGE
+                | WM_THEMECHANGED
+                | WM_DWMCOMPOSITIONCHANGED => self.finish_transition(),
+                REDRAW if input::composing() => self.finish_transition(),
+                _ => (),
+            }
+        }
         let point = || {
             [
                 (l.0 as i16) as f32 / self.bounds.scale,
@@ -579,11 +636,17 @@ impl Host {
                 }
             }
             SHOW | START => {
+                trigger::recovery::cancel_pending();
                 if msg != SHOW && IsWindowVisible(hwnd).as_bool() {
                     self.hide()
                 } else if let Err(e) = self.show() {
                     trace(&format!("show failed {e}"));
                     PostQuitMessage(1);
+                }
+            }
+            trigger::recovery::RECOVER => {
+                if ACTIVE.get() && trigger::recovery::recover(w.0 as u32, HWND(l.0 as _)) {
+                    self.recover_start();
                 }
             }
             FOCUS_SEARCH => {
@@ -699,7 +762,14 @@ impl Host {
                 }
             }
             REDRAW => self.schedule(),
-            WM_SETTINGCHANGE | WM_THEMECHANGED | WM_DWMCOMPOSITIONCHANGED => {
+            WM_DISPLAYCHANGE | WM_SETTINGCHANGE | WM_THEMECHANGED | WM_DWMCOMPOSITIONCHANGED => {
+                if matches!(msg, WM_DISPLAYCHANGE | WM_SETTINGCHANGE) {
+                    trigger::refresh_taskbar();
+                }
+                if msg == WM_DISPLAYCHANGE {
+                    self.finish_transition();
+                    return;
+                }
                 if msg == WM_SETTINGCHANGE && i18n::refresh_system() {
                     self.language_changed();
                 }
@@ -784,6 +854,7 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> 
         GUIDE
         | update::DONE
         | START
+        | trigger::recovery::RECOVER
         | SHOW
         | INDEX
         | BLUR
@@ -799,6 +870,7 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> 
         | WM_CAPTURECHANGED
         | WM_CANCELMODE
         | WM_MOUSEWHEEL
+        | WM_DISPLAYCHANGE
         | WM_SETTINGCHANGE
         | WM_THEMECHANGED
         | WM_DWMCOMPOSITIONCHANGED

@@ -56,8 +56,16 @@ impl Surface {
             })
         }
     }
-    fn pixels(&mut self) -> &mut [u8] {
+    pub(crate) fn pixels(&mut self) -> &mut [u8] {
         unsafe { std::slice::from_raw_parts_mut(self.data, self.w as usize * self.h as usize * 4) }
+    }
+    pub fn argb(&mut self) -> &mut [u32] {
+        // 32-bit top-down DIB rows are DWORD aligned with no padding. The
+        // exclusive borrow prevents a simultaneous GDI upload from this DC.
+        unsafe {
+            let _ = GdiFlush();
+            std::slice::from_raw_parts_mut(self.data.cast(), self.w as usize * self.h as usize)
+        }
     }
     pub fn copy_bitmap(
         &mut self,
@@ -101,6 +109,10 @@ impl Surface {
         mask_radius_px: f32,
         damage: Option<RECT>,
     ) -> windows::core::Result<()> {
+        self.mask(mask_radius_px, damage);
+        self.upload(hwnd, p, 255)
+    }
+    pub fn mask(&mut self, mask_radius_px: f32, damage: Option<RECT>) {
         unsafe {
             let _ = GdiFlush();
             let (w, h) = (self.w as usize, self.h as usize);
@@ -138,10 +150,14 @@ impl Surface {
                     }
                 }
             }
+        }
+    }
+    pub fn upload(&self, hwnd: HWND, p: POINT, alpha: u8) -> windows::core::Result<()> {
+        unsafe {
             let blend = BLENDFUNCTION {
                 BlendOp: AC_SRC_OVER as _,
                 BlendFlags: 0,
-                SourceConstantAlpha: 255,
+                SourceConstantAlpha: alpha,
                 AlphaFormat: AC_SRC_ALPHA as _,
             };
             // Keep the dirty clip in Direct2D, but present the complete retained
@@ -199,12 +215,29 @@ pub struct Bounds {
     pub w: i32,
     pub h: i32,
     pub scale: f32,
+    pub anchor: Option<trigger::Anchor>,
 }
 pub unsafe fn bounds() -> Option<Bounds> {
     window_bounds(false)
 }
 pub unsafe fn guide_bounds() -> Option<Bounds> {
     window_bounds(true)
+}
+pub unsafe fn menu_anchor(b: Bounds) -> Option<trigger::Anchor> {
+    // A launched app can change the centered group, or the pointer can
+    // move to another display before dismissal. Stay on the menu's monitor.
+    let center = POINT {
+        x: b.at.x + b.w / 2,
+        y: b.at.y + b.h / 2,
+    };
+    let mon = MonitorFromPoint(center, MONITOR_DEFAULTTONULL);
+    let mut info = MONITORINFO {
+        cbSize: size_of::<MONITORINFO>() as _,
+        ..Default::default()
+    };
+    GetMonitorInfoW(mon, &mut info)
+        .as_bool()
+        .then(|| trigger::anchor(info.rcMonitor, info.rcWork))
 }
 unsafe fn window_bounds(guide: bool) -> Option<Bounds> {
     let mut pt = POINT::default();
@@ -235,8 +268,11 @@ unsafe fn window_bounds(guide: bool) -> Option<Bounds> {
             w,
             h,
             scale,
+            anchor: None,
         });
     }
+    let anchor = trigger::anchor(info.rcMonitor, r);
+    let r = trigger::available(anchor, r);
     let scale = (dpi as f32 / 96.)
         .min((r.right - r.left) as f32 / 720.)
         .min((r.bottom - r.top) as f32 / 528.)
@@ -245,14 +281,15 @@ unsafe fn window_bounds(guide: bool) -> Option<Bounds> {
     let gap = px(12.);
     let w = px(962.).min(r.right - r.left - 2 * gap);
     let h = px(674.).min(r.bottom - r.top - 2 * gap);
+    if w <= 0 || h <= 0 {
+        return None;
+    }
     Some(Bounds {
-        at: POINT {
-            x: r.left + gap,
-            y: r.bottom - gap - h,
-        },
+        at: trigger::place(anchor, r, w, h, gap),
         w,
         h,
         scale,
+        anchor: Some(anchor),
     })
 }
 pub unsafe fn activate(hwnd: HWND, search: bool) {

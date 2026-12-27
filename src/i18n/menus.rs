@@ -98,6 +98,17 @@ translations! {
         "Соседние плитки плавно раздвигаются", "Les tuiles s’écartent pendant le déplacement",
         "끌 때 주변 타일이 부드럽게 자리를 비킵니다",
     ],
+    GENIE => [
+        "神灯动画", "神燈動畫", "Genie animation", "ジニーアニメーション", "Genie-Effekt",
+        "Efecto genio", "Efeito gênio", "Эффект джинна", "Effet Génie", "지니 효과",
+    ],
+    GENIE_HINT => [
+        "菜单从开始按钮展开，收回原处", "功能表從開始按鈕展開並收回", "Expand from and shrink to Start",
+        "スタートボタンを起点に開閉します", "Menü an der Starttaste ein- und ausblenden",
+        "El menú se abre y se recoge en Inicio", "O menu se expande e volta para Iniciar",
+        "Меню раскрывается от кнопки «Пуск»", "Le menu se déploie depuis Démarrer",
+        "시작 버튼에서 메뉴가 펼쳐지고 접힙니다",
+    ],
     GUIDE => [
         "语言、启动设置与使用指南", "語言、啟動設定與使用指南", "Language, startup and guide", "言語・起動設定・使い方",
         "Sprache, Start und Anleitung", "Idioma, inicio y guía", "Idioma, inicialização e guia",

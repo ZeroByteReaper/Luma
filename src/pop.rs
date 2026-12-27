@@ -204,11 +204,14 @@ fn settings(u: &mut Ui, d: &mut Draw) {
     let fixed = 44. + 20. + footer + 8.;
     // Reserve room for the expanded panel before toggling, so the switches
     // don't jump between compact and regular layouts under the pointer.
-    let compact = u.h < 74. + fixed + 3. * 55. + 4. * 37. + 2. * 52. + 8.;
-    let row = if compact { 42. } else { 55. };
-    let action = if compact { 31. } else { 37. };
-    let slider_h = if compact { 32. } else { 52. };
-    let expanded = fixed + 3. * row + 4. * action + 2. * slider_h;
+    let full_height = |row, action, slider| fixed + 4. * row + 4. * action + 2. * slider;
+    let compact = u.h < 74. + full_height(48., 36., 50.) + 8.;
+    let (row, action, slider_h) = if compact {
+        (36., 29., 30.)
+    } else {
+        (48., 36., 50.)
+    };
+    let expanded = full_height(row, action, slider_h);
     let height = if u.glass {
         expanded
     } else {
@@ -220,6 +223,7 @@ fn settings(u: &mut Ui, d: &mut Draw) {
         &[
             t::GLOW_HINT,
             t::ELASTIC_HINT,
+            t::GENIE_HINT,
             t::SOLID,
             t::RAISE_TRANSPARENCY,
             t::CLEAR,
@@ -232,7 +236,7 @@ fn settings(u: &mut Ui, d: &mut Draw) {
     let boxx = panel(u, d, u.w, 74_f32.min(u.h - expanded - 8.), width, height);
     let [x, y, w, _] = boxx;
     let p = u.prefs;
-    let all = if p.acrylic || p.light || p.elastic {
+    let all = if p.any() {
         t::ALL_OFF.get()
     } else {
         t::ALL_ON.get()
@@ -279,13 +283,20 @@ fn settings(u: &mut Ui, d: &mut Draw) {
             t::ELASTIC.get(),
             t::ELASTIC_HINT.get(),
         ),
+        (
+            "genie",
+            p.genie,
+            '\u{e740}',
+            t::GENIE.get(),
+            t::GENIE_HINT.get(),
+        ),
     ] {
         let cy = top + row / 2.;
         hover(u, d, [x + 7., top, w - 14., row], Act::Effect(key));
         d.glyph(ch, [x + 14., top, 25., row], 17., u.blue());
         d.fit_text(
             label,
-            [x + 46., cy - 20., w - 111., 21.],
+            [x + 46., cy - 18., w - 111., 18.],
             13.5,
             u.fg(),
             false,
@@ -293,7 +304,7 @@ fn settings(u: &mut Ui, d: &mut Draw) {
         );
         d.fit_text(
             desc,
-            [x + 46., cy, w - 111., 19.],
+            [x + 46., cy, w - 111., 18.],
             12.,
             u.muted(),
             false,
@@ -690,5 +701,45 @@ pub fn paint(u: &mut Ui, m: &Model, d: &mut Draw) {
         Pop::Context(index) => context(u, m, d, index),
         Pop::ToGroup(index) => groups(u, m, d, index),
         Pop::Name(index) => name(u, m, d, index),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{draw::Backend, i18n, panel::Surface};
+
+    #[test]
+    fn genie_row_fits_all_languages_and_both_settings_layouts() -> windows::core::Result<()> {
+        let mut surface = Surface::new(962, 674)?;
+        let mut d = Draw::new(&surface, None, Backend::Dc)?;
+        for language in i18n::Language::ALL {
+            i18n::set_for_test(language);
+            for (w, h, glass) in [(696., 504., true), (962., 674., false)] {
+                let mut u = Ui {
+                    w,
+                    h,
+                    scale: 1.,
+                    in_pop: true,
+                    glass,
+                    popup: Pop::Settings,
+                    ..Default::default()
+                };
+                d.begin(1., None);
+                settings(&mut u, &mut d);
+                d.end(&mut surface)?;
+                let [_, y, width, height] = u.pop_box;
+                assert!(y >= 56. && y + height <= h - 8.);
+                for text in [t::GENIE, t::GENIE_HINT] {
+                    assert!(d.width(text.get(), 10.5) <= width - 111., "{language:?}");
+                }
+                for action in [Act::Effect("genie"), Act::Quit, Act::CheckUpdate] {
+                    let [x, top, w, h] = u.hits.iter().find(|(_, a)| *a == action).unwrap().0;
+                    assert!(top >= y && top + h <= y + height);
+                    assert_eq!(u.hit([x + 0.5 * w, top + 0.5 * h]), action);
+                }
+            }
+        }
+        Ok(())
     }
 }

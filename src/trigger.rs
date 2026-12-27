@@ -11,9 +11,14 @@ use std::{
 };
 use windows::Win32::System::{Threading::GetCurrentThreadId, Variant::VARIANT};
 
+mod position;
+pub mod recovery;
+use position::Taskbar;
+pub use position::{anchor, available, place, Anchor, Edge};
+
 const MARK: usize = 0x4c554d413032;
 static REPLACE: AtomicBool = AtomicBool::new(false);
-static TASKBAR: Mutex<Option<mpsc::Sender<bool>>> = Mutex::new(None);
+static TASKBAR: Mutex<Option<mpsc::SyncSender<()>>> = Mutex::new(None);
 
 #[derive(Copy, Clone, PartialEq, Eq)]
 enum Chord {
@@ -101,7 +106,7 @@ thread_local! {
     static TARGET:Cell<HWND>=Cell::new(HWND::default());
     static CLICK:Cell<bool>=const{Cell::new(false)};
 }
-static BUTTONS: RwLock<Vec<(usize, RECT)>> = RwLock::new(Vec::new());
+static BUTTONS: RwLock<Vec<Taskbar>> = RwLock::new(Vec::new());
 fn inside(r: RECT, p: POINT) -> bool {
     p.x >= r.left && p.x < r.right && p.y >= r.top && p.y < r.bottom
 }
@@ -109,11 +114,9 @@ unsafe fn start_at(p: POINT) -> bool {
     let Ok(buttons) = BUTTONS.try_read() else {
         return false;
     };
-    buttons.iter().any(|(bar, r)| {
-        inside(*r, p) && GetAncestor(WindowFromPoint(p), GA_ROOT).0 as usize == *bar
-    })
+    buttons.iter().any(|bar| bar.hit(p))
 }
-unsafe fn locate(uia: &IUIAutomation, bar: HWND) -> Option<RECT> {
+unsafe fn locate(uia: Option<&IUIAutomation>, bar: HWND) -> Option<RECT> {
     if let Ok(child) = FindWindowExW(Some(bar), None, w!("Start"), None) {
         let mut r = RECT::default();
         if IsWindowVisible(child).as_bool()
@@ -123,6 +126,7 @@ unsafe fn locate(uia: &IUIAutomation, bar: HWND) -> Option<RECT> {
             return Some(r);
         }
     }
+    let uia = uia?;
     let taskbar = uia.ElementFromHandle(bar).ok()?;
     for (prop, value) in [
         (UIA_AutomationIdPropertyId, "StartButton"),
@@ -142,55 +146,63 @@ unsafe fn locate(uia: &IUIAutomation, bar: HWND) -> Option<RECT> {
     }
     None
 }
-unsafe fn regions(uia: &IUIAutomation) -> Vec<(usize, RECT)> {
+unsafe fn regions(uia: Option<&IUIAutomation>) -> Vec<Taskbar> {
     let mut found = vec![];
     for class in [w!("Shell_TrayWnd"), w!("Shell_SecondaryTrayWnd")] {
         let mut prev = None;
         while let Ok(bar) = FindWindowExW(None, prev, class, None) {
             prev = Some(bar);
-            if let Some(r) = locate(uia, bar) {
-                found.push((bar.0 as usize, r))
+            if let Some(region) = Taskbar::read(bar, locate(uia, bar)) {
+                found.push(region);
             }
         }
     }
     found
 }
-unsafe fn watch_taskbar(changes: mpsc::Receiver<bool>) {
-    // Block without polling or retaining UI Automation while Windows owns Start.
-    while let Ok(enabled) = changes.recv() {
-        if !enabled || CoInitializeEx(None, COINIT_MULTITHREADED).is_err() {
-            continue;
-        }
-        if let Ok(uia) =
-            CoCreateInstance::<_, IUIAutomation>(&CUIAutomation, None, CLSCTX_INPROC_SERVER)
-        {
-            loop {
-                let next = regions(&uia);
-                if let Ok(mut regions) = BUTTONS.write() {
-                    if *regions != next {
-                        *regions = next;
-                        drop(regions);
-                        trace(&format!("Start bounds {:?}", BUTTONS.read().ok()));
-                    }
-                }
-                match changes.recv_timeout(Duration::from_secs(3)) {
-                    Ok(false) | Err(mpsc::RecvTimeoutError::Disconnected) => break,
-                    _ => (),
+unsafe fn watch_taskbar(changes: mpsc::Receiver<()>) {
+    // Ctrl+Win needs the same geometry but no polling or retained COM client.
+    while changes.recv().is_ok() {
+        position::read_alignment();
+        let initialized = CoInitializeEx(None, COINIT_MULTITHREADED).is_ok();
+        let uia = if initialized {
+            CoCreateInstance::<_, IUIAutomation>(&CUIAutomation, None, CLSCTX_INPROC_SERVER).ok()
+        } else {
+            None
+        };
+        loop {
+            let next = regions(uia.as_ref());
+            if let Ok(mut regions) = BUTTONS.write() {
+                if *regions != next {
+                    *regions = next;
+                    drop(regions);
+                    trace(&format!("Start bounds {:?}", BUTTONS.read().ok()));
                 }
             }
+            if !REPLACE.load(Ordering::Relaxed) {
+                break;
+            }
+            match changes.recv_timeout(Duration::from_secs(3)) {
+                Ok(()) => position::read_alignment(),
+                Err(mpsc::RecvTimeoutError::Disconnected) => break,
+                Err(mpsc::RecvTimeoutError::Timeout) => (),
+            }
         }
-        CoUninitialize();
-        if let Ok(mut regions) = BUTTONS.write() {
-            regions.clear();
+        drop(uia);
+        if initialized {
+            CoUninitialize();
         }
     }
 }
-pub fn set_replacement(enabled: bool) {
+pub fn refresh_taskbar() {
     if let Some(changes) = TASKBAR.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
-        if REPLACE.swap(enabled, Ordering::Relaxed) != enabled {
-            let _ = changes.send(enabled);
-        }
+        // A pending refresh will read the latest mode and geometry.
+        let _ = changes.try_send(());
     }
+}
+pub fn set_replacement(enabled: bool) {
+    REPLACE.store(enabled, Ordering::Relaxed);
+    recovery::set_enabled(enabled);
+    refresh_taskbar();
 }
 unsafe fn toggle() {
     let _ = PostMessageW(Some(TARGET.get()), START, WPARAM(0), LPARAM(0));
@@ -198,6 +210,24 @@ unsafe fn toggle() {
 unsafe fn held(v: VIRTUAL_KEY) -> bool {
     GetAsyncKeyState(v.0 as i32) < 0
 }
+
+// Unassigned key used to mask a standalone Win tap without typing text.
+const MASK: u16 = 0xe8;
+
+fn stroke(vk: u16, flags: KEYBD_EVENT_FLAGS) -> INPUT {
+    INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT {
+                wVk: VIRTUAL_KEY(vk),
+                dwFlags: flags,
+                dwExtraInfo: MARK,
+                ..Default::default()
+            },
+        },
+    }
+}
+
 unsafe extern "system" fn keyboard(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
     if code == HC_ACTION as i32 {
         let k = &*(l.0 as *const KBDLLHOOKSTRUCT);
@@ -230,27 +260,24 @@ unsafe extern "system" fn keyboard(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
                 // Win-down reached Windows so combinations remain native. Mask the
                 // shell menu and replace Win-up once. If injection fails, pass
                 // through the original release so the modifier is never stuck.
-                let stroke = |vk, flags| INPUT {
-                    r#type: INPUT_KEYBOARD,
-                    Anonymous: INPUT_0 {
-                        ki: KEYBDINPUT {
-                            wVk: VIRTUAL_KEY(vk),
-                            dwFlags: flags,
-                            dwExtraInfo: MARK,
-                            ..Default::default()
-                        },
-                    },
-                };
                 let batch = [
-                    stroke(0xe8, KEYBD_EVENT_FLAGS(0)),
-                    stroke(0xe8, KEYEVENTF_KEYUP),
+                    stroke(MASK, KEYBD_EVENT_FLAGS(0)),
+                    stroke(MASK, KEYEVENTF_KEYUP),
                     stroke(key.0, KEYEVENTF_KEYUP | KEYEVENTF_EXTENDEDKEY),
                 ];
-                if SendInput(&batch, size_of::<INPUT>() as _) == 3 {
+                let sent = SendInput(&batch, size_of::<INPUT>() as _);
+                if sent == batch.len() as u32 {
                     if action == Action::ToggleWin {
                         toggle();
                     }
                     return LRESULT(1);
+                }
+                // An elevated foreground can reject the mask. Win-down has
+                // already passed, so let the physical release reach Windows.
+                // Only recover in replacement mode. Ctrl+Win in coexistence
+                // mode must not start watching or dismissing the system menu.
+                if action == Action::ToggleWin && REPLACE.load(Ordering::Relaxed) {
+                    recovery::unmasked_tap();
                 }
             }
         }
@@ -285,6 +312,8 @@ impl Drop for Hooks {
     fn drop(&mut self) {
         TASKBAR.lock().unwrap_or_else(|e| e.into_inner()).take();
         REPLACE.store(false, Ordering::Relaxed);
+        recovery::set_enabled(false);
+        TARGET.set(HWND::default());
         unsafe {
             let _ = PostThreadMessageW(self.0, WM_QUIT, WPARAM(0), LPARAM(0));
         }
@@ -313,7 +342,9 @@ pub fn install(hwnd: HWND, replace: bool) -> Option<Hooks> {
         }
     });
     let id = rx.recv().ok()?;
-    let (changes, notifications) = mpsc::channel();
+    // WinEvents belong to this UI thread, separate from the input hooks.
+    TARGET.set(hwnd);
+    let (changes, notifications) = mpsc::sync_channel(1);
     *TASKBAR.lock().unwrap_or_else(|e| e.into_inner()) = Some(changes);
     std::thread::spawn(move || unsafe { watch_taskbar(notifications) });
     set_replacement(replace);
@@ -399,7 +430,7 @@ mod tests {
         for replace in [true, false] {
             for mods in [PLAIN, CTRL] {
                 for k in [
-                    VK_E, VK_D, VK_L, VK_TAB, VK_SHIFT, VK_LEFT, VK_RIGHT, VK_ESCAPE,
+                    VK_E, VK_D, VK_L, VK_R, VK_S, VK_TAB, VK_SHIFT, VK_LEFT, VK_RIGHT, VK_ESCAPE,
                 ] {
                     let mut s = Gesture::default();
                     assert_eq!(s.key(VK_LWIN, true, mods, replace), Pass);
