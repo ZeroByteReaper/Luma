@@ -4,6 +4,10 @@ version = "0.15.1"
 edition = "2021"
 license = "AGPL-3.0-only"
 
+[[bin]]
+name = "Luma"
+path = "src/main.rs"
+
 [lints.clippy]
 dbg_macro = "warn"
 todo = "warn"

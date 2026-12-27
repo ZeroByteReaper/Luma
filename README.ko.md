@@ -48,9 +48,9 @@
 
 ## 시작하기
 
-**[luma-start.exe 다운로드 · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
+**[Luma.exe 다운로드 · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
 
-다운로드한 `luma-start.exe`를 두 번 클릭하면 Luma가 실행됩니다. 아이콘은 실행 파일에 포함되어 있습니다. 별도 설치나 추가 파일은 필요하지 않습니다. [소스에서 직접 빌드](#소스에서-빌드하기)할 수도 있습니다.
+다운로드한 `Luma.exe`를 두 번 클릭하면 Luma가 실행됩니다. 아이콘은 실행 파일에 포함되어 있습니다. 별도 설치나 추가 파일은 필요하지 않습니다. [소스에서 직접 빌드](#소스에서-빌드하기)할 수도 있습니다.
 
 Luma는 위에 나열된 10개 언어를 지원합니다. 기본값인 ‘시스템 언어 사용’을 선택하면 Windows 표시 언어를 따르며, 지원하지 않는 언어인 경우 영어로 표시됩니다. 가이드 상단의 지구본 아이콘을 눌러 언어를 바꾸세요. 변경 사항은 즉시 적용되고 시작 설정과 별도로 저장됩니다. 미리 보기 모드에서는 저장되지 않습니다.
 
@@ -115,7 +115,7 @@ Luma는 사용자가 직접 파일 검색을 요청할 때만 [Arke 명령줄 �
 <details>
 <summary><strong>메뉴를 읽을 수 없을 때 한국어로 돌아가려면 어떻게 하나요?</strong></summary>
 
-Luma 폴더에서 PowerShell을 열고 `.\luma-start.exe --guide`를 실행하세요. 가이드 왼쪽 위 Luma 옆의 지구본 아이콘을 클릭하고 **한국어**를 선택하세요. 목록의 첫 번째 항목을 선택하면 **시스템 언어 사용**으로 돌아갑니다.
+Luma 폴더에서 PowerShell을 열고 `.\Luma.exe --guide`를 실행하세요. 가이드 왼쪽 위 Luma 옆의 지구본 아이콘을 클릭하고 **한국어**를 선택하세요. 목록의 첫 번째 항목을 선택하면 **시스템 언어 사용**으로 돌아갑니다.
 
 앱 이름은 Windows에서 가져옵니다. 기본 타일 그룹 이름은 선택한 언어로 바뀌며 직접 지정한 그룹 이름은 그대로 유지됩니다.
 
@@ -139,7 +139,7 @@ GitHub 릴리스 페이지는 버튼을 누를 때만 열립니다. Luma는 업�
 
 ‘언어, 시작 설정 및 사용 가이드’에서 ‘Windows 시작 메뉴 유지’를 선택하고 ‘시작하기’를 클릭하세요. 다음 로그인 때도 Luma가 실행되지 않도록 하려면 먼저 ‘Windows 시작 시 실행’을 끄고 저장한 다음 톱니바퀴 메뉴에서 ‘Luma 종료’를 선택하세요.
 
-단축키가 작동하지 않으면 `luma-start.exe`를 다시 실행해 메뉴를 열거나 프로그램 폴더에서 `.\luma-start.exe --quit`를 실행해 종료할 수 있습니다.
+단축키가 작동하지 않으면 `Luma.exe`를 다시 실행해 메뉴를 열거나 프로그램 폴더에서 `.\Luma.exe --quit`를 실행해 종료할 수 있습니다.
 
 </details>
 
@@ -178,7 +178,7 @@ Windows 11 x64에 Rust 안정 버전(MSVC)과 Visual Studio C++ Build Tools(Wind
 ```powershell
 cargo test --release --locked
 cargo build --release --locked
-.\target\release\luma-start.exe --guide
+.\target\release\Luma.exe --guide
 ```
 
 ## 문서와 피드백

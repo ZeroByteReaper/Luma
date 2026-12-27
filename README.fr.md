@@ -48,9 +48,9 @@
 
 ## Premiers pas
 
-**[Télécharger luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
+**[Télécharger Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
 
-Double-cliquez sur `luma-start.exe` pour lancer Luma. L’icône est intégrée au fichier EXE. Aucune installation ni aucun fichier supplémentaire ne sont nécessaires. Vous pouvez aussi [compiler Luma à partir des sources](#compiler-à-partir-des-sources).
+Double-cliquez sur `Luma.exe` pour lancer Luma. L’icône est intégrée au fichier EXE. Aucune installation ni aucun fichier supplémentaire ne sont nécessaires. Vous pouvez aussi [compiler Luma à partir des sources](#compiler-à-partir-des-sources).
 
 Luma prend en charge les 10 langues indiquées ci-dessus. L’option par défaut **Utiliser la langue du système** reprend la langue d’affichage de Windows ou utilise l’anglais si cette langue n’est pas disponible. Pour en changer, cliquez sur le globe en haut du guide. Le choix s’applique immédiatement et s’enregistre indépendamment des options de démarrage. Le mode aperçu ne l’enregistre pas.
 
@@ -115,7 +115,7 @@ Luma ne transmet votre requête à [l’interface en ligne de commande d’Arke]
 <details>
 <summary><strong>Comment revenir à ma langue si je ne comprends plus le menu ?</strong></summary>
 
-Ouvrez PowerShell dans le dossier de Luma et exécutez `.\luma-start.exe --guide`. Cliquez sur le globe à côté de Luma, en haut à gauche, puis choisissez **Français**. La première option réactive **Utiliser la langue du système**.
+Ouvrez PowerShell dans le dossier de Luma et exécutez `.\Luma.exe --guide`. Cliquez sur le globe à côté de Luma, en haut à gauche, puis choisissez **Français**. La première option réactive **Utiliser la langue du système**.
 
 Windows fournit les noms des applications. Luma traduit les noms par défaut des groupes de tuiles et conserve ceux que vous avez choisis.
 
@@ -139,7 +139,7 @@ La page de la version sur GitHub s’ouvre uniquement quand vous cliquez sur le 
 
 Dans **Langue, démarrage et guide**, sélectionnez **Garder le menu Démarrer de Windows**, puis cliquez sur **Commencer**. Pour empêcher Luma de se lancer à la prochaine ouverture de session, désactivez **Démarrer avec Windows** et enregistrez ce choix avant de sélectionner **Quitter Luma** dans le menu de la roue dentée.
 
-Si le raccourci ne répond plus, relancez `luma-start.exe` pour ouvrir le menu ou exécutez `.\luma-start.exe --quit` depuis le dossier du programme pour quitter Luma.
+Si le raccourci ne répond plus, relancez `Luma.exe` pour ouvrir le menu ou exécutez `.\Luma.exe --quit` depuis le dossier du programme pour quitter Luma.
 
 </details>
 
@@ -178,7 +178,7 @@ Sous Windows 11 x64, installez la version stable de Rust avec la chaîne d’out
 ```powershell
 cargo test --release --locked
 cargo build --release --locked
-.\target\release\luma-start.exe --guide
+.\target\release\Luma.exe --guide
 ```
 
 ## Documentation et retours

@@ -48,9 +48,9 @@
 
 ## はじめに
 
-**[luma-start.exe をダウンロード · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
+**[Luma.exe をダウンロード · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
 
-ダウンロードした `luma-start.exe` をダブルクリックすると Luma が起動します。アイコンは実行ファイルに組み込まれています。インストールや追加ファイルは不要です。[ソースからビルド](#ソースからビルド)することもできます。
+ダウンロードした `Luma.exe` をダブルクリックすると Luma が起動します。アイコンは実行ファイルに組み込まれています。インストールや追加ファイルは不要です。[ソースからビルド](#ソースからビルド)することもできます。
 
 Luma は上記の 10 言語に対応しています。既定の「システム言語に合わせる」では Windows の表示言語を使用し、未対応の場合は英語で表示します。ガイド上部の地球アイコンで変更すると、すぐに反映され、起動設定とは別に保存されます。プレビュー時は保存されません。
 
@@ -115,7 +115,7 @@ Luma が [Arke のコマンドラインインターフェイス](https://github.
 <details>
 <summary><strong>メニューが読めない言語になったときは？</strong></summary>
 
-Luma のフォルダーで PowerShell を開き、`.\luma-start.exe --guide` を実行します。ガイド左上の Luma の横にある地球アイコンをクリックし、「日本語」を選びます。一覧の先頭を選ぶと「システム言語に合わせる」に戻ります。
+Luma のフォルダーで PowerShell を開き、`.\Luma.exe --guide` を実行します。ガイド左上の Luma の横にある地球アイコンをクリックし、「日本語」を選びます。一覧の先頭を選ぶと「システム言語に合わせる」に戻ります。
 
 アプリ名は Windows の表示に従います。既定のタイルグループ名は言語に合わせて変わりますが、自分で付けた名前はそのままです。
 
@@ -139,7 +139,7 @@ GitHub のリリースページはボタンを押したときだけ開きます�
 
 「言語・起動設定・使い方」で「Windows のスタートを維持」を選び、「始める」をクリックします。次回のサインイン時にも Luma を起動したくない場合は、「Windows と同時に起動」をオフにして保存してから、歯車メニューで「Luma を終了」を選びます。
 
-ショートカットキーが反応しないときは、`luma-start.exe` をもう一度実行してメニューを開くか、プログラムのフォルダーで `.\luma-start.exe --quit` を実行して終了できます。
+ショートカットキーが反応しないときは、`Luma.exe` をもう一度実行してメニューを開くか、プログラムのフォルダーで `.\Luma.exe --quit` を実行して終了できます。
 
 </details>
 
@@ -178,7 +178,7 @@ Windows 11 x64 に Rust 安定版（MSVC）と Visual Studio C++ Build Tools（W
 ```powershell
 cargo test --release --locked
 cargo build --release --locked
-.\target\release\luma-start.exe --guide
+.\target\release\Luma.exe --guide
 ```
 
 ## ドキュメントとフィードバック

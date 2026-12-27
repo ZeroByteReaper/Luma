@@ -48,9 +48,9 @@
 
 ## Quick start
 
-**[Download luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
+**[Download Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
 
-Double-click `luma-start.exe` to run Luma. The app icon is built in. No installation or extra files are needed. You can also [build from source](#build-from-source).
+Double-click `Luma.exe` to run Luma. The app icon is built in. No installation or extra files are needed. You can also [build from source](#build-from-source).
 
 Luma supports the 10 languages listed above. The default, **Use system language**, follows your Windows display language and falls back to English. Use the globe at the top of the guide to switch languages. The change takes effect immediately and is saved separately from startup settings. Preview mode skips saving.
 
@@ -115,7 +115,7 @@ Luma passes your query to [Arke’s command-line interface](https://github.com/K
 <details>
 <summary><strong>How do I switch back if I can’t read the menu?</strong></summary>
 
-Open PowerShell in the Luma folder and run `.\luma-start.exe --guide`. Click the globe beside Luma at the top left and choose **English**. The first item in the list restores **Use system language**.
+Open PowerShell in the Luma folder and run `.\Luma.exe --guide`. Click the globe beside Luma at the top left and choose **English**. The first item in the list restores **Use system language**.
 
 Windows supplies app names. Luma translates the default tile group titles and keeps any names you’ve chosen.
 
@@ -139,7 +139,7 @@ Luma opens the GitHub release page only when you click its button. It never down
 
 Under **Language, startup and guide**, choose **Keep the Windows Start menu**, then click **Get started**. To keep Luma from running the next time you sign in, turn off **Start with Windows** and save before choosing **Quit Luma** from the gear menu.
 
-If the shortcut stops responding, run `luma-start.exe` again to open the menu or run `.\luma-start.exe --quit` from its folder to quit.
+If the shortcut stops responding, run `Luma.exe` again to open the menu or run `.\Luma.exe --quit` from its folder to quit.
 
 </details>
 
@@ -178,7 +178,7 @@ On Windows 11 x64, install stable Rust with the MSVC toolchain and Visual Studio
 ```powershell
 cargo test --release --locked
 cargo build --release --locked
-.\target\release\luma-start.exe --guide
+.\target\release\Luma.exe --guide
 ```
 
 ## Documentation and feedback

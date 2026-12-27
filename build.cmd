@@ -18,7 +18,7 @@ cargo test --locked --release || exit /b 1
 cargo build --locked --release || exit /b 1
 if /I "%~1"=="--check" goto done
 if not exist dist mkdir dist
-copy /Y "%CARGO_TARGET_DIR%\release\luma-start.exe" dist\ || exit /b 1
+copy /Y "%CARGO_TARGET_DIR%\release\Luma.exe" dist\ || exit /b 1
 :done
 popd
 echo Build complete.

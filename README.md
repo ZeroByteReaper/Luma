@@ -48,9 +48,9 @@
 
 ## 快速开始
 
-**[下载 luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
+**[下载 Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
 
-双击下载的 `luma-start.exe` 即可运行。图标已内置，无需安装或下载其他文件。也可以[从源码构建](#从源码构建)。
+双击下载的 `Luma.exe` 即可运行。图标已内置，无需安装或下载其他文件。也可以[从源码构建](#从源码构建)。
 
 Luma 支持上方列出的 10 种语言，默认选择「跟随系统」。若 Windows 显示语言不在其中，界面使用英语。点击引导页顶部的地球图标即可切换，选择立即生效并单独保存，无需更改启动设置。预览模式下不会保存。
 
@@ -115,7 +115,7 @@ Luma 支持上方列出的 10 种语言，默认选择「跟随系统」。若 W
 <details>
 <summary><strong>选错语言，看不懂菜单了怎么办？</strong></summary>
 
-在 Luma 所在文件夹打开 PowerShell，运行 `.\luma-start.exe --guide`。点击引导页左上方 Luma 旁边的地球图标，直接选择「简体中文」。列表第一项可以恢复「跟随系统」。
+在 Luma 所在文件夹打开 PowerShell，运行 `.\Luma.exe --guide`。点击引导页左上方 Luma 旁边的地球图标，直接选择「简体中文」。列表第一项可以恢复「跟随系统」。
 
 应用名称由 Windows 提供。切换语言会更新默认磁贴分组的标题，保留你自己起的名字。
 
@@ -139,7 +139,7 @@ Luma 支持上方列出的 10 种语言，默认选择「跟随系统」。若 W
 
 在「语言、启动设置与使用指南」中选择「保留 Windows 开始菜单」，点击「开始使用」。如果希望下次登录也不运行 Luma，先关闭「开机自启动」并保存，再从齿轮菜单选择「退出 Luma」。
 
-如果快捷键没有响应，可以重新运行 `luma-start.exe` 打开菜单，或在程序目录执行 `.\luma-start.exe --quit`。
+如果快捷键没有响应，可以重新运行 `Luma.exe` 打开菜单，或在程序目录执行 `.\Luma.exe --quit`。
 
 </details>
 
@@ -178,7 +178,7 @@ Luma 在后台等待快捷键，保留应用索引和原始图标。连续收起
 ```powershell
 cargo test --release --locked
 cargo build --release --locked
-.\target\release\luma-start.exe --guide
+.\target\release\Luma.exe --guide
 ```
 
 ## 文档与反馈

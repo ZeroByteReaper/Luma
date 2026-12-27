@@ -11,7 +11,7 @@ rustup component add rustfmt clippy
 cargo build --release --locked
 ```
 
-构建脚本将源码根目录下的 `Luma.ico` 嵌入 `target\release\luma-start.exe`。MSVC 构建使用 Windows SDK 的 `rc.exe`，GNU 构建使用 `windres`。运行时只需 EXE。
+构建脚本将源码根目录下的 `Luma.ico` 嵌入 `target\release\Luma.exe`。MSVC 构建使用 Windows SDK 的 `rc.exe`，GNU 构建使用 `windres`。运行时只需 EXE。
 
 使用自定义 `CARGO_TARGET_DIR` 时请相应调整输出路径。仓库中的 `build.cmd` 面向配置了项目专用 GNU 工具链的工作区，普通源码检出可以直接用 Cargo。
 
@@ -20,8 +20,8 @@ cargo build --release --locked
 先退出已运行的 Luma。程序采用单实例模式，重复启动可能唤起原有实例。以下两条命令任选一条运行。
 
 ```powershell
-.\target\release\luma-start.exe --preview
-.\target\release\luma-start.exe --preview --guide
+.\target\release\Luma.exe --preview
+.\target\release\Luma.exe --preview --guide
 ```
 
 预览模式关闭开始手势接管和真实电源操作，引导页不会写入启动设置或语言偏好。磁贴布局和外观仍可能使用当前账户的配置。需要重置数据或验证升级时，建议使用独立的 Windows 测试账户。[使用手册](docs/guide.md)介绍了配置文件和诊断选项。

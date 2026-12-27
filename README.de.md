@@ -48,9 +48,9 @@
 
 ## Schnellstart
 
-**[luma-start.exe herunterladen · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
+**[Luma.exe herunterladen · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
 
-Starte Luma mit einem Doppelklick auf `luma-start.exe`. Das Programmsymbol ist in der EXE enthalten. Du brauchst weder eine Installation noch zusätzliche Dateien. Du kannst Luma auch [aus dem Quellcode kompilieren](#aus-dem-quellcode-kompilieren).
+Starte Luma mit einem Doppelklick auf `Luma.exe`. Das Programmsymbol ist in der EXE enthalten. Du brauchst weder eine Installation noch zusätzliche Dateien. Du kannst Luma auch [aus dem Quellcode kompilieren](#aus-dem-quellcode-kompilieren).
 
 Luma unterstützt die 10 oben aufgeführten Sprachen. Die Voreinstellung **Systemsprache verwenden** übernimmt die Windows-Anzeigesprache. Ist sie nicht verfügbar, erscheint Luma auf Englisch. Über die Weltkugel oben in der Einführung wechselst du die Sprache. Die Änderung gilt sofort und wird unabhängig von den Startoptionen gespeichert. In der Vorschau wird sie nicht gespeichert.
 
@@ -115,7 +115,7 @@ Erst wenn du eine Dateisuche abschickst, übergibt Luma den Suchbegriff an die [
 <details>
 <summary><strong>Wie wechsle ich zurück, wenn ich das Menü nicht lesen kann?</strong></summary>
 
-Öffne PowerShell im Luma-Ordner und führe `.\luma-start.exe --guide` aus. Klicke oben links neben Luma auf die Weltkugel und wähle **Deutsch**. Der erste Eintrag aktiviert wieder **Systemsprache verwenden**.
+Öffne PowerShell im Luma-Ordner und führe `.\Luma.exe --guide` aus. Klicke oben links neben Luma auf die Weltkugel und wähle **Deutsch**. Der erste Eintrag aktiviert wieder **Systemsprache verwenden**.
 
 Die Namen der Apps kommen von Windows. Luma übersetzt die Standardnamen der Kachelgruppen und behält deine eigenen Gruppennamen bei.
 
@@ -139,7 +139,7 @@ Die GitHub-Seite öffnet sich nur auf Klick. Luma lädt Updates weder automatisc
 
 Wähle unter **Sprache, Start und Anleitung** die Option **Windows-Startmenü behalten** und klicke auf **Los geht’s**. Soll Luma auch bei der nächsten Anmeldung geschlossen bleiben, schalte zuerst **Mit Windows starten** aus und speichere die Einstellung. Wähle dann im Zahnradmenü **Luma beenden**.
 
-Falls die Tastenkombination nicht reagiert, öffne das Menü durch erneutes Ausführen von `luma-start.exe` oder beende Luma im Programmordner mit `.\luma-start.exe --quit`.
+Falls die Tastenkombination nicht reagiert, öffne das Menü durch erneutes Ausführen von `Luma.exe` oder beende Luma im Programmordner mit `.\Luma.exe --quit`.
 
 </details>
 
@@ -178,7 +178,7 @@ Installiere unter Windows 11 x64 die stabile Rust-Version mit der MSVC-Toolchain
 ```powershell
 cargo test --release --locked
 cargo build --release --locked
-.\target\release\luma-start.exe --guide
+.\target\release\Luma.exe --guide
 ```
 
 ## Dokumentation und Feedback

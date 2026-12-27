@@ -14,8 +14,8 @@ BEGIN
         BEGIN
             VALUE "FileDescription", "Luma Start Menu\0"
             VALUE "FileVersion", "@VERSION@\0"
-            VALUE "InternalName", "luma-start\0"
-            VALUE "OriginalFilename", "luma-start.exe\0"
+            VALUE "InternalName", "Luma\0"
+            VALUE "OriginalFilename", "Luma.exe\0"
             VALUE "ProductName", "Luma\0"
             VALUE "ProductVersion", "@VERSION@\0"
         END

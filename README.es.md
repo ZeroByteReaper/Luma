@@ -48,9 +48,9 @@
 
 ## Primeros pasos
 
-**[Descargar luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
+**[Descargar Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
 
-Haz doble clic en `luma-start.exe` para abrir Luma. El icono está integrado en el ejecutable. No hace falta instalar nada ni descargar otros archivos. También puedes [compilar Luma desde el código fuente](#compilar-desde-el-código-fuente).
+Haz doble clic en `Luma.exe` para abrir Luma. El icono está integrado en el ejecutable. No hace falta instalar nada ni descargar otros archivos. También puedes [compilar Luma desde el código fuente](#compilar-desde-el-código-fuente).
 
 Luma admite los 10 idiomas indicados arriba. La opción predeterminada **Usar el idioma del sistema** usa el idioma de pantalla de Windows o el inglés si ese idioma no está disponible. Para cambiarlo, pulsa el globo terráqueo de la parte superior de la guía. El cambio se aplica de inmediato y se guarda por separado de los ajustes de inicio. En la vista previa no se guarda.
 
@@ -115,7 +115,7 @@ Luma solo envía la consulta a través de la [interfaz de línea de comandos de 
 <details>
 <summary><strong>¿Cómo vuelvo a mi idioma si no entiendo el menú?</strong></summary>
 
-Abre PowerShell en la carpeta de Luma y ejecuta `.\luma-start.exe --guide`. Haz clic en el globo junto a Luma, arriba a la izquierda, y elige **Español**. La primera opción de la lista restablece **Usar el idioma del sistema**.
+Abre PowerShell en la carpeta de Luma y ejecuta `.\Luma.exe --guide`. Haz clic en el globo junto a Luma, arriba a la izquierda, y elige **Español**. La primera opción de la lista restablece **Usar el idioma del sistema**.
 
 Windows proporciona los nombres de las aplicaciones. Luma traduce los nombres predeterminados de los grupos de mosaicos y conserva los que elegiste.
 
@@ -139,7 +139,7 @@ La página de GitHub solo se abre al pulsar el botón. Luma no descarga ni insta
 
 En «Idioma, inicio y guía», elige «Mantener el menú Inicio de Windows» y pulsa «Empezar». Si tampoco quieres que Luma se ejecute al iniciar sesión, desactiva «Iniciar con Windows», guarda los cambios y selecciona «Salir de Luma» en el menú del engranaje.
 
-Si el atajo no responde, vuelve a ejecutar `luma-start.exe` para abrir el menú o ejecuta `.\luma-start.exe --quit` desde la carpeta del programa para salir.
+Si el atajo no responde, vuelve a ejecutar `Luma.exe` para abrir el menú o ejecuta `.\Luma.exe --quit` desde la carpeta del programa para salir.
 
 </details>
 
@@ -178,7 +178,7 @@ En Windows 11 x64, instala la versión estable de Rust (MSVC) y Visual Studio C+
 ```powershell
 cargo test --release --locked
 cargo build --release --locked
-.\target\release\luma-start.exe --guide
+.\target\release\Luma.exe --guide
 ```
 
 ## Documentación y comentarios

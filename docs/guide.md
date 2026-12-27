@@ -1,21 +1,21 @@
 # Luma 使用手册 · 0.15.1
 
-**[下载 luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
+**[下载 Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
 
-双击下载的 `luma-start.exe` 即可运行。图标已内置，无需安装或下载其他文件。Luma 用 Rust 编写，通过 Win32 管理窗口、输入和启动手势，使用 Direct2D 和 DirectWrite 绘制界面，无需 WebView2。
+双击下载的 `Luma.exe` 即可运行。图标已内置，无需安装或下载其他文件。Luma 用 Rust 编写，通过 Win32 管理窗口、输入和启动手势，使用 Direct2D 和 DirectWrite 绘制界面，无需 WebView2。
 
 ## 打开和退出
 
 引导页右侧会自动循环演示拼音和文件搜索、拖动磁贴、调节玻璃和按键唤起。切换功能或唤起方式时会从头播放，离开引导页后自动停止。演示不会搜索真实文件、移动磁贴或更改设置。
 
-首次使用或从没有保存过唤起方式的旧版升级时会打开引导。点击左侧功能可预览搜索、磁贴和外观。进入“启动设置”，选择唤起方式和开机自启动，然后点击“开始使用”。跳过或关闭引导会保留之前的启动设置。以后可以从右上角的齿轮 → 语言、启动设置与使用指南重新打开，也可以运行 `luma-start.exe --guide`。引导页支持 Tab 选择、空格切换、左右方向键翻页和回车确认。
+首次使用或从没有保存过唤起方式的旧版升级时会打开引导。点击左侧功能可预览搜索、磁贴和外观。进入“启动设置”，选择唤起方式和开机自启动，然后点击“开始使用”。跳过或关闭引导会保留之前的启动设置。以后可以从右上角的齿轮 → 语言、启动设置与使用指南重新打开，也可以运行 `Luma.exe --guide`。引导页支持 Tab 选择、空格切换、左右方向键翻页和回车确认。
 
 - **保留 Windows 开始菜单**　按 Ctrl + Win 打开或收起 Luma。单按 Win 或点击开始按钮仍打开原生菜单。全新安装默认使用此模式。
 - **替换原生开始菜单**　单按 Win、按 Ctrl + Esc 或左键点击任务栏开始按钮打开或收起 Luma。此时 Ctrl + Win 不再唤起 Luma。旧版用户升级时保留原有的接管方式。
 - **开机自启动**　默认关闭。启用后，当前账户登录 Windows 时自动在后台运行 Luma，不弹出菜单。关闭该选项可移除这份程序的启动项。移动程序目录前请先关闭自启，移动后再打开。
 - 唤起方式保存在 `%LOCALAPPDATA%\LumaStart\launch-v1.json`。自启使用当前用户的 Windows 启动项 LumaStart，命令包含 `--autostart`。重复手动运行程序可唤起菜单。
 - 点击窗口外部可收起。Esc 可以取消拖拽、关闭弹出框、清空搜索、退出编辑或收起菜单。
-- 点击右上角齿轮，选择“退出 Luma”，即可恢复系统开始入口。也可以执行 `luma-start.exe --quit`。退出不改变下次登录时的启动设置。
+- 点击右上角齿轮，选择“退出 Luma”，即可恢复系统开始入口。也可以执行 `Luma.exe --quit`。退出不改变下次登录时的启动设置。
 - “锁定”会立即锁屏。“休眠”会保存当前会话，系统不支持时显示为灰色。休眠、关机、重启均需再次确认。请在关机或重启前保存文件。
 
 ## Luma 更新提醒
@@ -54,7 +54,7 @@ Luma 按需创建绘图资源。鼠标移动时，只重画上次和本次光晕
 
 点击右上角齿轮 → **语言、启动设置与使用指南**，再点击引导页顶部的地球图标。引导页的两步都能选择语言。用键盘操作时，按 Tab 选中语言按钮，按 Enter 展开，用 ↑ / ↓ 选择，再按 Enter 确认。按 Esc 可取消本次选择。
 
-**如果看不懂当前菜单**，在 Luma 所在文件夹打开 PowerShell，运行 `.\luma-start.exe --guide`。点击左上方 Luma 旁的地球图标，每种语言都用自己的名称显示。直接选择「简体中文」即可切回中文，或选择列表第一项恢复自动跟随 Windows。
+**如果看不懂当前菜单**，在 Luma 所在文件夹打开 PowerShell，运行 `.\Luma.exe --guide`。点击左上方 Luma 旁的地球图标，每种语言都用自己的名称显示。直接选择「简体中文」即可切回中文，或选择列表第一项恢复自动跟随 Windows。
 
 默认的“跟随系统”读取 Windows 显示语言。Luma 支持简体中文、繁體中文、English、日本語、Deutsch、Español、Português (Brasil)、Русский、Français 和 한국어。系统语言不在支持范围内时使用英语。
 
@@ -99,15 +99,15 @@ Luma 在应用列表更新后读取 Arke 的设置以显示搜索提示，开始
 
 启动预览或诊断前先退出已有实例。测试模式禁止真实电源操作。
 
-- `luma-start.exe --preview` 仅预览界面，不接管 Win 键和开始按钮。加上 `--guide` 可预览引导页，预览和诊断模式不会保存启动设置。
-- `luma-start.exe --preview --diagnose` 在本机数据目录写入 debug.txt，包括索引数量和显示耗时。只用 `--diagnose` 时也会启用开始手势并记录任务栏位置。
-- `luma-start.exe --snapshot` 用模拟冷色背景导出界面到本机数据目录的 preview.png。可以加 `--warm` 切换为模拟暖色。使用 `--preview-power` 可以导出电源面板。导出的界面含当前用户的应用及磁贴名称，分享前请检查内容。
+- `Luma.exe --preview` 仅预览界面，不接管 Win 键和开始按钮。加上 `--guide` 可预览引导页，预览和诊断模式不会保存启动设置。
+- `Luma.exe --preview --diagnose` 在本机数据目录写入 debug.txt，包括索引数量和显示耗时。只用 `--diagnose` 时也会启用开始手势并记录任务栏位置。
+- `Luma.exe --snapshot` 用模拟冷色背景导出界面到本机数据目录的 preview.png。可以加 `--warm` 切换为模拟暖色。使用 `--preview-power` 可以导出电源面板。导出的界面含当前用户的应用及磁贴名称，分享前请检查内容。
 
 ## 开发
 
 在已解锁的 Windows 桌面上运行 `cargo test --release --locked hover_reaches_display -- --ignored` 可验证光晕是否实际显示并在移出后消失。测试会短暂显示一个 80 × 64 像素的小窗口，读取其中一个像素做前后比较。
 
-在 Windows 11 x64 上安装 Rust stable（MSVC）和 Visual Studio C++ Build Tools（含 Windows SDK），在源码根目录执行 `cargo test --release --locked` 和 `cargo build --release --locked`。双击 `target\release\luma-start.exe` 即可运行。
+在 Windows 11 x64 上安装 Rust stable（MSVC）和 Visual Studio C++ Build Tools（含 Windows SDK），在源码根目录执行 `cargo test --release --locked` 和 `cargo build --release --locked`。双击 `target\release\Luma.exe` 即可运行。
 
 `build.cmd` 仅供已配置项目专用 GNU 工具链的环境使用。运行 `build.cmd --check` 编译和测试，退出程序后运行 `build.cmd` 发布到 `dist`。源码压缩包不含这套本地工具链。
 
