@@ -48,7 +48,9 @@
 
 ## はじめに
 
-Windows x64 向けのポータブル版 [`Luma-0.15.0-win64.zip`](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/Luma-0.15.0-win64.zip) を展開します。`luma-start.exe` と `Luma.ico` を同じフォルダーに置いたまま、`luma-start.exe` をダブルクリックしてください。[ソースからビルド](#ソースからビルド)することもできます。
+**[luma-start.exe をダウンロード · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/luma-start.exe)**
+
+ダウンロードした `luma-start.exe` をダブルクリックすると Luma が起動します。インストールや追加ファイルは不要です。[ソースからビルド](#ソースからビルド)することもできます。
 
 Luma は上記の 10 言語に対応しています。既定の「システム言語に合わせる」では Windows の表示言語を使用し、未対応の場合は英語で表示します。ガイド上部の地球アイコンで変更すると、すぐに反映され、起動設定とは別に保存されます。プレビュー時は保存されません。
 
@@ -176,7 +178,6 @@ Windows 11 x64 に Rust 安定版（MSVC）と Visual Studio C++ Build Tools を
 ```powershell
 cargo test --release --locked
 cargo build --release --locked
-Copy-Item .\Luma.ico .\target\release\
 .\target\release\luma-start.exe --guide
 ```
 

@@ -1,6 +1,8 @@
 # Luma 使用手册 · 0.15.0
 
-适用于 Windows 11 x64。解压后保留同一目录中的 Luma.ico，双击 luma-start.exe。Rust 通过 Win32 管理窗口、输入和启动手势，使用 Direct2D 和 DirectWrite 绘制界面，无需 WebView2。
+**[下载 luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/luma-start.exe)**
+
+双击下载的 `luma-start.exe` 即可运行，无需安装或下载其他文件。Luma 用 Rust 编写，通过 Win32 管理窗口、输入和启动手势，使用 Direct2D 和 DirectWrite 绘制界面，无需 WebView2。
 
 ## 打开和退出
 
@@ -105,10 +107,10 @@ Luma 在应用列表更新后读取 Arke 的设置以显示搜索提示，开始
 
 在已解锁的 Windows 桌面上运行 `cargo test --release --locked hover_reaches_display -- --ignored` 可验证光晕是否实际显示并在移出后消失。测试会短暂显示一个 80 × 64 像素的小窗口，读取其中一个像素做前后比较。
 
-在 Windows x64 上安装 Rust stable（MSVC）和 Visual Studio C++ Build Tools，在源码根目录执行 `cargo test --release --locked` 和 `cargo build --release --locked`，然后把 `Luma.ico` 复制到 `target\release`。
+在 Windows 11 x64 上安装 Rust stable（MSVC）和 Visual Studio C++ Build Tools，在源码根目录执行 `cargo test --release --locked` 和 `cargo build --release --locked`。双击 `target\release\luma-start.exe` 即可运行。若要自定义窗口图标，可将 `Luma.ico` 放在 EXE 旁。
 
 `build.cmd` 仅供已配置项目专用 GNU 工具链的环境使用。运行 `build.cmd --check` 编译和测试，退出程序后运行 `build.cmd` 发布到 `dist`。源码压缩包不含这套本地工具链。
 
 ## 许可证
 
-Luma 采用 GNU Affero 通用公共许可证第 3 版（`AGPL-3.0-only`）。便携包和源码根目录中的 `LICENSE` 包含许可全文，`THIRD-PARTY.txt` 包含第三方依赖的许可声明。
+Luma 采用 GNU Affero 通用公共许可证第 3 版（`AGPL-3.0-only`）。[LICENSE](https://github.com/ZeroByteReaper/Luma/blob/v0.15.0/LICENSE) 包含许可全文，[THIRD-PARTY.txt](https://github.com/ZeroByteReaper/Luma/blob/v0.15.0/THIRD-PARTY.txt) 包含第三方依赖的许可声明。

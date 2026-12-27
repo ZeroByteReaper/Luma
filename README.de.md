@@ -48,7 +48,9 @@
 
 ## Schnellstart
 
-Entpacke die portable Version für Windows x64 aus [`Luma-0.15.0-win64.zip`](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/Luma-0.15.0-win64.zip). Lass `luma-start.exe` und `Luma.ico` im selben Ordner und starte `luma-start.exe` mit einem Doppelklick. Du kannst Luma auch [aus dem Quellcode kompilieren](#aus-dem-quellcode-kompilieren).
+**[luma-start.exe herunterladen · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/luma-start.exe)**
+
+Starte Luma mit einem Doppelklick auf `luma-start.exe`. Du brauchst weder eine Installation noch zusätzliche Dateien. Du kannst Luma auch [aus dem Quellcode kompilieren](#aus-dem-quellcode-kompilieren).
 
 Luma unterstützt die 10 oben aufgeführten Sprachen. Die Voreinstellung **Systemsprache verwenden** übernimmt die Windows-Anzeigesprache. Ist sie nicht verfügbar, erscheint Luma auf Englisch. Über die Weltkugel oben in der Einführung wechselst du die Sprache. Die Änderung gilt sofort und wird unabhängig von den Startoptionen gespeichert. In der Vorschau wird sie nicht gespeichert.
 
@@ -176,7 +178,6 @@ Installiere unter Windows 11 x64 die stabile Rust-Version mit der MSVC-Toolchain
 ```powershell
 cargo test --release --locked
 cargo build --release --locked
-Copy-Item .\Luma.ico .\target\release\
 .\target\release\luma-start.exe --guide
 ```
 

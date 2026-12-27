@@ -48,7 +48,9 @@
 
 ## Quick start
 
-Extract the portable Windows x64 package [`Luma-0.15.0-win64.zip`](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/Luma-0.15.0-win64.zip). Keep `luma-start.exe` and `Luma.ico` in the same folder, then double-click `luma-start.exe`. You can also [build from source](#build-from-source).
+**[Download luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/luma-start.exe)**
+
+Double-click `luma-start.exe` to run Luma. No installation or extra files are needed. You can also [build from source](#build-from-source).
 
 Luma supports the 10 languages listed above. The default, **Use system language**, follows your Windows display language and falls back to English. Use the globe at the top of the guide to switch languages. The change takes effect immediately and is saved separately from startup settings. Preview mode skips saving.
 
@@ -176,7 +178,6 @@ On Windows 11 x64, install stable Rust with the MSVC toolchain and Visual Studio
 ```powershell
 cargo test --release --locked
 cargo build --release --locked
-Copy-Item .\Luma.ico .\target\release\
 .\target\release\luma-start.exe --guide
 ```
 

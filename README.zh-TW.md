@@ -48,7 +48,9 @@
 
 ## 快速入門
 
-解壓縮 Windows x64 免安裝版 [`Luma-0.15.0-win64.zip`](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/Luma-0.15.0-win64.zip)，讓 `luma-start.exe` 和 `Luma.ico` 留在同一個資料夾。按兩下 `luma-start.exe` 即可執行。你也可以[從原始碼建置](#從原始碼建置)。
+**[下載 luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/luma-start.exe)**
+
+按兩下下載的 `luma-start.exe` 即可執行，無須安裝或下載其他檔案。你也可以[從原始碼建置](#從原始碼建置)。
 
 Luma 支援上方列出的 10 種語言，預設選取「跟隨系統」。若 Windows 顯示語言不在其中，介面會使用英文。點選引導頁頂端的地球圖示即可切換，選擇立即生效並單獨儲存，不必變更啟動設定。預覽模式不會儲存選擇。
 
@@ -176,7 +178,6 @@ Luma 會在背景等候快速鍵，並保留程式索引和原始圖示。持續
 ```powershell
 cargo test --release --locked
 cargo build --release --locked
-Copy-Item .\Luma.ico .\target\release\
 .\target\release\luma-start.exe --guide
 ```
 

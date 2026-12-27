@@ -48,7 +48,9 @@
 
 ## Быстрый старт
 
-Распакуйте архив портативной версии для Windows x64 [`Luma-0.15.0-win64.zip`](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/Luma-0.15.0-win64.zip). Оставьте `luma-start.exe` и `Luma.ico` в одной папке и дважды щёлкните по `luma-start.exe`. Также можно [собрать Luma из исходного кода](#сборка-из-исходного-кода).
+**[Скачать luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/luma-start.exe)**
+
+Чтобы запустить Luma, дважды щёлкните по файлу `luma-start.exe`. Установка и дополнительные файлы не нужны. Также можно [собрать Luma из исходного кода](#сборка-из-исходного-кода).
 
 Luma поддерживает 10 языков, перечисленных выше. По умолчанию выбран вариант «Использовать язык системы». Если язык интерфейса Windows не поддерживается, Luma использует английский. Чтобы сменить язык, нажмите на значок глобуса вверху руководства. Выбор применяется сразу и сохраняется отдельно от параметров запуска. В режиме предварительного просмотра выбор не сохраняется.
 
@@ -176,7 +178,6 @@ Luma в фоновом режиме ждёт нажатия клавиш и хр
 ```powershell
 cargo test --release --locked
 cargo build --release --locked
-Copy-Item .\Luma.ico .\target\release\
 .\target\release\luma-start.exe --guide
 ```
 

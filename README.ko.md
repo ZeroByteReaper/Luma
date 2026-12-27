@@ -48,7 +48,9 @@
 
 ## 시작하기
 
-Windows x64용 포터블 패키지 [`Luma-0.15.0-win64.zip`](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/Luma-0.15.0-win64.zip)의 압축을 풉니다. `luma-start.exe`와 `Luma.ico`를 같은 폴더에 두고 `luma-start.exe`를 두 번 클릭하세요. [소스에서 직접 빌드](#소스에서-빌드하기)할 수도 있습니다.
+**[luma-start.exe 다운로드 · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/luma-start.exe)**
+
+다운로드한 `luma-start.exe`를 두 번 클릭하면 Luma가 실행됩니다. 별도 설치나 추가 파일은 필요하지 않습니다. [소스에서 직접 빌드](#소스에서-빌드하기)할 수도 있습니다.
 
 Luma는 위에 나열된 10개 언어를 지원합니다. 기본값인 ‘시스템 언어 사용’을 선택하면 Windows 표시 언어를 따르며, 지원하지 않는 언어인 경우 영어로 표시됩니다. 가이드 상단의 지구본 아이콘을 눌러 언어를 바꾸세요. 변경 사항은 즉시 적용되고 시작 설정과 별도로 저장됩니다. 미리 보기 모드에서는 저장되지 않습니다.
 
@@ -176,7 +178,6 @@ Windows 11 x64에 Rust 안정 버전(MSVC)과 Visual Studio C++ Build Tools를 �
 ```powershell
 cargo test --release --locked
 cargo build --release --locked
-Copy-Item .\Luma.ico .\target\release\
 .\target\release\luma-start.exe --guide
 ```
 
