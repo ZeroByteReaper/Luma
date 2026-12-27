@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="20" viewBox="0 0 110 20" role="img" aria-label="Windows 11 x64">
+  <title>Windows 11 x64</title>
+  <defs>
+    <linearGradient id="shine" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".09"/>
+    </linearGradient>
+    <clipPath id="caps"><rect width="110" height="20" rx="3"/></clipPath>
+  </defs>
+  <g clip-path="url(#caps)">
+    <rect width="110" height="20" fill="#505155"/>
+    <rect x="62" width="48" height="20" fill="#ba440d"/>
+    <rect width="110" height="20" fill="url(#shine)"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11">
+    <text x="31" y="14">Windows</text>
+    <text x="86" y="14">11 x64</text>
+  </g>
+</svg>

@@ -1,0 +1,164 @@
+<p align="center">
+  <img src="docs/images/luma.png" width="74" height="74" alt="">
+</p>
+
+<h1 align="center">Luma</h1>
+
+<p align="center">
+  <strong>Bring customizable Start menu tiles back to Windows 11.</strong><br>
+  Find apps by typing pinyin and keep your favorite tools right where you want them.
+</p>
+
+<p align="center">
+  <img src="docs/badges/version.svg" alt="version v0.14.1">
+  <img src="docs/badges/windows.svg" alt="Windows 11 x64">
+  <img src="docs/badges/rust.svg" alt="built with Rust">
+  <img src="docs/badges/render.svg" alt="UI Direct2D">
+  <img src="docs/badges/size.svg" alt="exe 2.99 MiB">
+</p>
+
+<p align="center">
+  <strong>English</strong> ·
+  <a href="README.md">简体中文</a> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+  <a href="README.ru.md">Русский</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <a href="README.ko.md">한국어</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-dark.gif">
+    <img src="docs/images/menu-light.gif" width="860" alt="Luma Start menu with recent additions and an alphabetical app list on the left, a clock and four groups of tiles on the right.">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#features-in-action">Features in action</a> ·
+  <a href="#frequently-asked-questions">Frequently asked questions</a> ·
+  <a href="#build-from-source">Build from source</a> ·
+  <a href="docs/guide.md">User guide (Simplified Chinese)</a>
+</p>
+
+## Quick start
+
+Extract the portable Windows x64 package `Luma-0.14.1-win64.zip`. Keep `luma-start.exe` and `Luma.ico` in the same folder, then double-click `luma-start.exe`. You can also [build from source](#build-from-source).
+
+Luma’s interface is in Simplified Chinese. On first launch, choose how to open Luma under **启动设置** (Startup settings), then click **开始使用** (Get started). Try keeping the Windows Start menu first. On a system with Calculator listed as `计算器`, type `jsq` and press <kbd>Enter</kbd> to open it.
+
+| Startup setting | Open or hide Luma | Clicking Start on the taskbar |
+| --- | --- | --- |
+| Keep the Windows Start menu (default on a fresh install) | <kbd>Ctrl</kbd> + <kbd>Win</kbd> | Opens the Windows Start menu |
+| Replace the Windows Start menu | <kbd>Win</kbd> or <kbd>Ctrl</kbd> + <kbd>Esc</kbd> | Opens or hides Luma |
+
+**Once you replace the Start menu, press <kbd>Win</kbd> alone.** In this mode, <kbd>Ctrl</kbd> + <kbd>Win</kbd> no longer opens Luma. To switch back, click the gear at the top right and choose **启动设置与使用指南** (Startup settings and guide). Choosing **退出 Luma** (Quit Luma) also restores the Windows Start menu immediately.
+
+## Why Luma
+
+- **Put each tile where you’ll remember it.** Group your terminal and editor, give the clock a wide tile and leave room for your next favorite tool. Your layout stays in place between visits.
+- **Start typing to find an app.** For Calculator listed as `计算器`, try `计算器`, `jisuanqi`, `jsq` or `calc`. Look under **最近添加** (Recently added) for new apps or click **A–Z** to jump to a letter.
+- **Search apps and files from one box.** Press Enter to open the selected app or <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to send a file name to [Arke](https://github.com/Koimsurai/Arke). Luma uses Arke’s existing file index.
+- **Reclaim graphics memory when the menu is hidden.** The executable is about 3 MiB. Luma draws the interface in Rust using Direct2D and DirectWrite, with no WebView2 dependency. You can turn off Liquid Glass, pointer glow and elastic dragging individually.
+- **Reach everyday folders from the bottom bar.** Open Desktop, Downloads, Documents or Pictures in one click. The power menu includes Lock, Hibernate, Shut down and Restart.
+
+## Features in action
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/search.gif" width="100%" alt="Typing jsq finds Calculator, then Ctrl + Enter searches for 报告.pdf"><br>
+      <strong>Search with pinyin or a file name</strong><br>
+      Type pinyin initials to filter apps. To find a file, click “Arke 搜文件” to see results in Arke.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/tiles.gif" width="100%" alt="The Settings tile slides aside as the File Explorer tile moves"><br>
+      <strong>Tiles move out of your way</strong><br>
+      Drag an app from the left into a group. Right-click for small, medium, wide or large tiles. Release to save or press Esc to cancel.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/glass.gif" width="100%" alt="The mountain scene changes as the transparency and blur sliders move"><br>
+      <strong>Tune the glass effect</strong><br>
+      Adjust background transparency and blur with separate sliders. The menu follows the Windows light or dark theme.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/keys.gif" width="100%" alt="Ctrl and Win pressed together in the default mode, then Win alone in replacement mode"><br>
+      <strong>Choose how to open Luma</strong><br>
+      Try Ctrl + Win before deciding whether to use Luma for the Start button. You can set launch at sign-in separately.
+    </td>
+  </tr>
+</table>
+
+These animations come from Luma’s built-in tour. To replay them, open the gear menu and choose **启动设置与使用指南 → 认识 Luma** (Startup settings and guide → Meet Luma).
+
+### Find files with Arke
+
+1. Install the [Arke file manager](https://github.com/Koimsurai/Arke) and open its search settings. These steps apply to Arke 0.15.1.
+2. Enable whole-PC search and select at least one local fixed drive to include.
+3. In Luma, type a file name or keyword such as `报告.pdf` and press <kbd>Ctrl</kbd> + <kbd>Enter</kbd>.
+
+Luma passes your query to [Arke’s command-line interface](https://github.com/Koimsurai/Arke/blob/v0.15.1/docs/integration.md) only when you submit a file search. Arke manages the file index and displays the results. App search works without Arke.
+
+## Frequently asked questions
+
+<details>
+<summary><strong>How do I restore the Windows Start menu or quit Luma?</strong></summary>
+
+Under **启动设置与使用指南**, choose **保留 Windows 开始菜单** (Keep the Windows Start menu), then click **开始使用**. To keep Luma from running the next time you sign in, turn off **开机自启动** and save before choosing **退出 Luma** from the gear menu.
+
+If the shortcut stops responding, run `luma-start.exe` again to open the menu or run `.\luma-start.exe --quit` from its folder to quit.
+
+</details>
+
+<details>
+<summary><strong>Why is a newly installed app missing?</strong></summary>
+
+Luma monitors Start menu shortcuts and Windows app packages. The list updates automatically once Windows registers the app. You can also choose **刷新应用列表** (Refresh app list) from the gear menu. Portable apps without a Start menu entry may not appear.
+
+</details>
+
+<details>
+<summary><strong>Why can’t I see the “Arke 搜文件” button?</strong></summary>
+
+Check that whole-PC search is on and at least one drive is selected in Arke. Clear Luma’s search box and type your query again. Luma checks Arke’s installation records and default folders. It may miss a portable copy in a custom location.
+
+</details>
+
+<details>
+<summary><strong>Why does Luma stay in Task Manager after I hide the menu?</strong></summary>
+
+Luma listens for its shortcut in the background and keeps the app index and original icons in memory. After the menu has been hidden for 3 seconds, Luma releases large bitmaps. At 15 seconds it also releases cached text layouts and glass layers. Reopening the menu sooner lets it reuse those resources.
+
+</details>
+
+<details>
+<summary><strong>Where does Luma store my layout and settings?</strong></summary>
+
+Enter `%LOCALAPPDATA%\LumaStart` in the File Explorer address bar. Copy `layout-v2.json` to back up your tiles. Separate files in the same folder store appearance settings, your shortcut mode and recently added apps. Windows manages automatic startup for your user account.
+
+</details>
+
+## Build from source
+
+On Windows 11 x64, install stable Rust with the MSVC toolchain and Visual Studio C++ Build Tools. Run the following commands in PowerShell from the project root.
+
+```powershell
+cargo test --release --locked
+cargo build --release --locked
+Copy-Item .\Luma.ico .\target\release\
+.\target\release\luma-start.exe --guide
+```
+
+## Documentation and feedback
+
+<a href="docs/images/menu-light.png">Light mode</a> · <a href="docs/images/menu-dark.png">Dark mode</a>
+
+[User guide (Simplified Chinese)](docs/guide.md) · [Compatibility and diagnostics (Simplified Chinese)](docs/guide.md#兼容性与诊断) · [Third-party notices](THIRD-PARTY.txt)
+
+When reporting an issue, include your Luma and Windows versions, how you open the menu and the steps to reproduce the problem. For display issues, include your display scaling and enabled visual effects. Check screenshots and diagnostic logs for personal information before sharing them.

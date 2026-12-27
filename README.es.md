@@ -1,0 +1,164 @@
+<p align="center">
+  <img src="docs/images/luma.png" width="74" height="74" alt="">
+</p>
+
+<h1 align="center">Luma</h1>
+
+<p align="center">
+  <strong>Recupera el menú Inicio con mosaicos que puedes organizar a tu gusto en Windows 11.</strong><br>
+  Busca aplicaciones por su nombre o en pinyin y deja tus herramientas favoritas a mano.
+</p>
+
+<p align="center">
+  <img src="docs/badges/version.svg" alt="version v0.14.1">
+  <img src="docs/badges/windows.svg" alt="Windows 11 x64">
+  <img src="docs/badges/rust.svg" alt="built with Rust">
+  <img src="docs/badges/render.svg" alt="UI Direct2D">
+  <img src="docs/badges/size.svg" alt="exe 2.99 MiB">
+</p>
+
+<p align="center">
+  <a href="README.en.md">English</a> ·
+  <a href="README.md">简体中文</a> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <strong>Español</strong> ·
+  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+  <a href="README.ru.md">Русский</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <a href="README.ko.md">한국어</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-dark.gif">
+    <img src="docs/images/menu-light.gif" width="860" alt="Menú Inicio de Luma con las aplicaciones recién añadidas y la lista alfabética a la izquierda, y el reloj y cuatro grupos de mosaicos de distintos tamaños a la derecha.">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="#primeros-pasos">Primeros pasos</a> ·
+  <a href="#funciones-en-acción">Funciones en acción</a> ·
+  <a href="#preguntas-frecuentes">Preguntas frecuentes</a> ·
+  <a href="#compilar-desde-el-código-fuente">Compilar desde el código fuente</a> ·
+  <a href="docs/guide.md">Manual (chino simplificado)</a>
+</p>
+
+## Primeros pasos
+
+Descomprime el paquete portátil para Windows x64 `Luma-0.14.1-win64.zip`. Deja `luma-start.exe` y `Luma.ico` en la misma carpeta y haz doble clic en `luma-start.exe`. También puedes [compilar Luma desde el código fuente](#compilar-desde-el-código-fuente).
+
+La interfaz está en chino simplificado. La primera vez, elige cómo abrir Luma en los ajustes de inicio (启动设置) y pulsa «Empezar» (开始使用). Para probarlo, conserva el menú de Windows, escribe `jsq` y pulsa <kbd>Enter</kbd> para abrir la calculadora con su nombre en chino.
+
+| Opción de inicio | Abrir u ocultar Luma | Al hacer clic en Inicio en la barra de tareas |
+| --- | --- | --- |
+| Conservar el menú de Windows (opción predeterminada en instalaciones nuevas) | <kbd>Ctrl</kbd> + <kbd>Win</kbd> | Se abre el menú de Windows |
+| Sustituir el menú de Windows | <kbd>Win</kbd> o <kbd>Ctrl</kbd> + <kbd>Esc</kbd> | Se abre o se oculta Luma |
+
+**Si sustituyes el menú, basta con pulsar <kbd>Win</kbd>.** En este modo, <kbd>Ctrl</kbd> + <kbd>Win</kbd> deja de abrir Luma. Para cambiar de modo, haz clic en el engranaje de la esquina superior derecha y selecciona «Ajustes de inicio y guía» (启动设置与使用指南). Al salir de Luma (退出 Luma), el menú de Windows vuelve a estar disponible de inmediato.
+
+## Por qué usar Luma
+
+- **Deja cada mosaico en su sitio.** Pon el terminal junto al editor, elige el formato ancho para el reloj y deja un hueco para tu próxima herramienta. Luma recuerda la distribución.
+- **Escribe lo que recuerdes del nombre.** Para encontrar la calculadora en un sistema en chino sirven `计算器`, `jisuanqi`, `jsq` y `calc`. Las aplicaciones nuevas aparecen en «Agregadas recientemente» (最近添加). Haz clic en «A–Z» para saltar a una letra.
+- **Busca aplicaciones y archivos en el mismo cuadro.** Pulsa <kbd>Enter</kbd> para abrir la aplicación seleccionada o <kbd>Ctrl</kbd> + <kbd>Enter</kbd> para enviar el nombre del archivo a [Arke](https://github.com/Koimsurai/Arke). Luma aprovecha el índice de archivos de Arke.
+- **Luma libera recursos gráficos al ocultarse.** El ejecutable ocupa unos 3 MiB. La interfaz usa Rust, Direct2D y DirectWrite y funciona sin WebView2. Puedes desactivar por separado el efecto de cristal líquido, el halo que sigue al puntero y el arrastre elástico.
+- **Accede a tus carpetas desde la barra inferior.** Abre el escritorio, las descargas, los documentos o las imágenes con un clic. El menú de energía permite bloquear, hibernar, apagar y reiniciar el equipo.
+
+## Funciones en acción
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/search.gif" width="100%" alt="Se escribe jsq para encontrar la calculadora y luego 报告.pdf para buscar el archivo con Ctrl + Enter"><br>
+      <strong>Búsqueda en pinyin y búsqueda de archivos</strong><br>
+      Filtra las aplicaciones con las iniciales en pinyin. Para buscar un archivo, pulsa «Arke 搜文件» y consulta los resultados en Arke.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/tiles.gif" width="100%" alt="Al arrastrar el mosaico del Explorador de archivos, el de Configuración se desliza al hueco libre"><br>
+      <strong>Mosaicos que dejan espacio al arrastrar</strong><br>
+      Arrastra una aplicación desde la izquierda a un grupo. Con el botón derecho puedes elegir el tamaño pequeño, mediano, ancho o grande. Suelta para guardar o pulsa Esc para cancelar.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/glass.gif" width="100%" alt="Las montañas tras el cristal cambian al ajustar la transparencia y el desenfoque"><br>
+      <strong>Ajusta el cristal a tu escritorio</strong><br>
+      Dos controles independientes regulan la transparencia y el desenfoque del fondo. El menú sigue el tema claro u oscuro de Windows.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/keys.gif" width="100%" alt="Ctrl + Win abre Luma si conservas el menú de Windows. Al sustituirlo, basta con Win"><br>
+      <strong>Elige cómo abrir Luma</strong><br>
+      Prueba Ctrl + Win antes de decidir si quieres que el botón Inicio abra Luma. Puedes configurar el inicio automático por separado.
+    </td>
+  </tr>
+</table>
+
+Estas animaciones forman parte de la guía de Luma. Para volver a verlas, abre el menú del engranaje y elige «启动设置与使用指南 → 认识 Luma».
+
+### Buscar archivos con Arke
+
+1. Instala el [gestor de archivos Arke](https://github.com/Koimsurai/Arke) y abre Ajustes → Búsqueda. Las opciones descritas corresponden a Arke 0.15.1.
+2. Activa la búsqueda en todo el equipo y selecciona al menos una unidad fija local entre las unidades de búsqueda.
+3. En Luma, escribe un nombre de archivo o una palabra clave, por ejemplo `报告.pdf`, y pulsa <kbd>Ctrl</kbd> + <kbd>Enter</kbd>.
+
+Luma solo envía la consulta a través de la [interfaz de línea de comandos de Arke](https://github.com/Koimsurai/Arke/blob/v0.15.1/docs/integration.md) cuando solicitas una búsqueda de archivos. Arke gestiona el índice y los resultados. La búsqueda de aplicaciones funciona aunque no tengas Arke instalado.
+
+## Preguntas frecuentes
+
+<details>
+<summary><strong>¿Cómo recupero el menú Inicio de Windows o salgo de Luma?</strong></summary>
+
+En «启动设置与使用指南», elige «Conservar el menú de Windows» (保留 Windows 开始菜单) y pulsa «开始使用». Si tampoco quieres que Luma se ejecute al iniciar sesión, desactiva el inicio automático (开机自启动), guarda los cambios y selecciona «退出 Luma» en el menú del engranaje.
+
+Si el atajo no responde, vuelve a ejecutar `luma-start.exe` para abrir el menú o ejecuta `.\luma-start.exe --quit` desde la carpeta del programa para salir.
+
+</details>
+
+<details>
+<summary><strong>¿Por qué no aparece una aplicación recién instalada?</strong></summary>
+
+Luma detecta cambios en los accesos directos del menú Inicio y en los paquetes de aplicaciones de Windows. La lista se actualiza cuando Windows termina de registrar la aplicación. También puedes actualizarla desde el engranaje con «刷新应用列表». Los programas portátiles sin una entrada en el menú Inicio podrían no aparecer.
+
+</details>
+
+<details>
+<summary><strong>¿Por qué no veo el botón «Arke 搜文件»?</strong></summary>
+
+Comprueba que la búsqueda en todo el equipo esté activada en Arke y que hayas seleccionado una unidad. Borra el contenido del cuadro de búsqueda de Luma y vuelve a escribir la consulta. Luma comprueba el registro de instalación y las carpetas predeterminadas de Arke. Puede que no detecte la versión portátil en otra carpeta.
+
+</details>
+
+<details>
+<summary><strong>¿Por qué sigue apareciendo Luma en el Administrador de tareas al ocultar el menú?</strong></summary>
+
+Luma espera el atajo de teclado en segundo plano y conserva el índice de aplicaciones y los iconos originales. Tras 3 segundos con el menú oculto, libera los mapas de bits grandes. A los 15 segundos libera también la caché de composición de texto y las capas de cristal. Si vuelves a abrir el menú antes, Luma puede reutilizar esos recursos.
+
+</details>
+
+<details>
+<summary><strong>¿Dónde se guardan la distribución y los ajustes?</strong></summary>
+
+Escribe `%LOCALAPPDATA%\LumaStart` en la barra de direcciones del Explorador de archivos. Copia `layout-v2.json` para guardar la distribución de los mosaicos. La apariencia, el modo de apertura y la lista de aplicaciones recién añadidas se guardan en archivos independientes de esa carpeta. Windows gestiona el inicio automático para la cuenta actual.
+
+</details>
+
+## Compilar desde el código fuente
+
+En Windows 11 x64, instala la versión estable de Rust (MSVC) y Visual Studio C++ Build Tools. Ejecuta estos comandos en PowerShell desde la raíz del proyecto.
+
+```powershell
+cargo test --release --locked
+cargo build --release --locked
+Copy-Item .\Luma.ico .\target\release\
+.\target\release\luma-start.exe --guide
+```
+
+## Documentación y comentarios
+
+<a href="docs/images/menu-light.png">Tema claro</a> · <a href="docs/images/menu-dark.png">Tema oscuro</a>
+
+[Manual en chino simplificado](docs/guide.md) · [Compatibilidad y diagnóstico](docs/guide.md#兼容性与诊断) · [Licencias de terceros](THIRD-PARTY.txt)
+
+Al informar de un problema, incluye las versiones de Luma y Windows, el modo de apertura y los pasos para reproducirlo. Si es un problema visual, indica también la escala de la pantalla y los efectos activados. Antes de compartir capturas o registros de diagnóstico, comprueba si contienen datos personales.

@@ -1,0 +1,164 @@
+<p align="center">
+  <img src="docs/images/luma.png" width="74" height="74" alt="">
+</p>
+
+<h1 align="center">Luma</h1>
+
+<p align="center">
+  <strong>在 Windows 11 上，找回能自由排列動態磚的「開始」功能表。</strong><br>
+  用拼音找應用程式，把常用工具排在最順手的位置。
+</p>
+
+<p align="center">
+  <img src="docs/badges/version.svg" alt="version v0.14.1">
+  <img src="docs/badges/windows.svg" alt="Windows 11 x64">
+  <img src="docs/badges/rust.svg" alt="built with Rust">
+  <img src="docs/badges/render.svg" alt="UI Direct2D">
+  <img src="docs/badges/size.svg" alt="exe 2.99 MiB">
+</p>
+
+<p align="center">
+  <a href="README.en.md">English</a> ·
+  <a href="README.md">简体中文</a> ·
+  <strong>繁體中文</strong> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+  <a href="README.ru.md">Русский</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <a href="README.ko.md">한국어</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-dark.gif">
+    <img src="docs/images/menu-light.gif" width="860" alt="Luma 的「開始」功能表，左側列出最近新增的應用程式與依字母排序的清單，右側是時鐘及四組大小不同的動態磚。">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="#快速入門">快速入門</a> ·
+  <a href="#功能示範">功能示範</a> ·
+  <a href="#常見問題">常見問題</a> ·
+  <a href="#從原始碼建置">從原始碼建置</a> ·
+  <a href="docs/guide.md">使用手冊（簡體中文）</a>
+</p>
+
+## 快速入門
+
+解壓縮 Windows x64 免安裝版 `Luma-0.14.1-win64.zip`，讓 `luma-start.exe` 和 `Luma.ico` 留在同一個資料夾。按兩下 `luma-start.exe` 即可執行。你也可以[從原始碼建置](#從原始碼建置)。
+
+Luma 的介面目前使用簡體中文。第一次開啟時，在「启动设置」選擇開啟方式，再按「开始使用」。建議先保留系統的「開始」功能表。若計算機在系統中顯示為「计算器」，可試著輸入 `jsq`，再按 <kbd>Enter</kbd> 開啟。
+
+| 啟動設定 | 開啟或收合 Luma | 按一下工作列的「開始」按鈕 |
+| --- | --- | --- |
+| 保留 Windows 的「開始」功能表（全新安裝時的預設值） | <kbd>Ctrl</kbd> + <kbd>Win</kbd> | 開啟系統功能表 |
+| 取代原有的「開始」功能表 | <kbd>Win</kbd> 或 <kbd>Ctrl</kbd> + <kbd>Esc</kbd> | 開啟或收合 Luma |
+
+**選擇取代後，單按 <kbd>Win</kbd> 即可。** 此時 <kbd>Ctrl</kbd> + <kbd>Win</kbd> 不再開啟 Luma。若要改回來，按右上角的齒輪，選擇「启动设置与使用指南」。選擇「退出 Luma」也會立即恢復系統功能表。
+
+## 為什麼選擇 Luma
+
+- **記得位置，就點動態磚。** 把終端機和編輯器放在一起，將時鐘設為寬磚，再預留一格給下一款常用工具。下次開啟時，每一塊磚都還在原位。
+- **記得名稱，就直接輸入。** 以簡體中文的「计算器」為例，輸入 `计算器`、`jisuanqi`、`jsq` 或 `calc` 都能找到它。剛安裝的程式會顯示在「最近添加」，也能點選「A–Z」跳到指定的字母。
+- **用同一個搜尋框找程式和檔案。** 按 <kbd>Enter</kbd> 開啟選取的程式，按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 將檔名交給 [Arke](https://github.com/Koimsurai/Arke)。Luma 無須另外建立檔案索引。
+- **收合後自動釋放繪圖資源。** 主程式檔案約 3 MiB。介面使用 Rust、Direct2D 和 DirectWrite 繪製，無須 WebView2。液態玻璃、游標靠近時的光暈和彈性拖曳都能個別關閉。
+- **常用功能就在底部。** 一鍵開啟桌面、下載、文件或圖片資料夾。電源選單提供鎖定、休眠、關機和重新啟動。
+
+## 功能示範
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/search.gif" width="100%" alt="輸入 jsq 找到計算機，再輸入报告.pdf 並按 Ctrl + Enter 搜尋檔案"><br>
+      <strong>拼音搜尋與檔案搜尋</strong><br>
+      輸入拼音首字母即可篩選程式。要找檔案時，點選「Arke 搜文件」就能在 Arke 查看結果。
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/tiles.gif" width="100%" alt="拖曳檔案總管的動態磚，旁邊的設定磚滑到空位"><br>
+      <strong>拖曳時，相鄰的磚會自動讓位</strong><br>
+      從左側把程式拖進群組，按右鍵可選小、中、寬、大四種尺寸。放開滑鼠即儲存，按 Esc 取消。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/glass.gif" width="100%" alt="調整透明度和模糊程度，玻璃後方的山景隨之改變"><br>
+      <strong>調出適合桌面的玻璃效果</strong><br>
+      用兩個滑桿分別控制背景透明度和模糊程度。功能表會跟著 Windows 切換淺色或深色主題。
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/keys.gif" width="100%" alt="保留系統功能表時按 Ctrl 加 Win，取代後單按 Win"><br>
+      <strong>選擇慣用的快速鍵</strong><br>
+      先用 Ctrl + Win 試試看，再決定是否讓「開始」按鈕開啟 Luma。登入時自動啟動可另行設定。
+    </td>
+  </tr>
+</table>
+
+以上動畫來自 Luma 的使用指南。隨時都能從齒輪選單進入「启动设置与使用指南 → 认识 Luma」重看。
+
+### 用 Arke 搜尋檔案
+
+1. 安裝 [Arke 檔案管理員](https://github.com/Koimsurai/Arke)，進入「設定 → 搜尋」。下列選項以 Arke 0.15.1 的簡體中文介面為例。
+2. 開啟「搜索整台电脑」，在「要搜索的驱动器」下勾選至少一個本機固定式磁碟。
+3. 在 Luma 輸入檔名或關鍵字，例如 `报告.pdf`，再按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd>。
+
+只有在你主動送出檔案搜尋時，Luma 才會透過 [Arke 的命令列介面](https://github.com/Koimsurai/Arke/blob/v0.15.1/docs/integration.md) 傳送關鍵字。檔案索引和搜尋結果由 Arke 管理。即使沒有安裝 Arke，也能照常搜尋應用程式。
+
+## 常見問題
+
+<details>
+<summary><strong>如何恢復原有的「開始」功能表，或結束 Luma？</strong></summary>
+
+在「启动设置与使用指南」中選取「保留 Windows 开始菜单」，再按「开始使用」。如果下次登入時也不想執行 Luma，請先關閉「开机自启动」並儲存，再從齒輪選單選擇「退出 Luma」。
+
+若快速鍵沒有反應，可以重新執行 `luma-start.exe` 開啟功能表，或在程式所在的資料夾執行 `.\luma-start.exe --quit`。
+
+</details>
+
+<details>
+<summary><strong>為什麼剛安裝的程式還沒出現？</strong></summary>
+
+Luma 會監控「開始」功能表的捷徑和 Windows 應用程式套件的變動。Windows 完成註冊後，清單就會自動更新。你也可以在齒輪選單中選擇「刷新应用列表」。未在「開始」功能表註冊的免安裝程式可能不會出現。
+
+</details>
+
+<details>
+<summary><strong>為什麼看不到「Arke 搜文件」按鈕？</strong></summary>
+
+確認 Arke 已開啟全機搜尋並選取磁碟，再清空 Luma 的搜尋框，重新輸入關鍵字。Luma 會檢查 Arke 的安裝記錄和預設資料夾，可能找不到放在自訂路徑的免安裝版。
+
+</details>
+
+<details>
+<summary><strong>收合功能表後，為什麼工作管理員裡還有 Luma？</strong></summary>
+
+Luma 會在背景等候快速鍵，並保留程式索引和原始圖示。持續收合滿 3 秒後會釋放大型點陣圖，滿 15 秒後再釋放文字排版快取和玻璃圖層。短時間內重新開啟時，就能沿用現有資源。
+
+</details>
+
+<details>
+<summary><strong>版面配置和設定存在哪裡？</strong></summary>
+
+在檔案總管的網址列輸入 `%LOCALAPPDATA%\LumaStart`。若要備份動態磚配置，請複製 `layout-v2.json`。外觀、開啟方式和最近新增的記錄也分別存放在這個資料夾。登入時自動啟動的設定由目前使用者的 Windows 啟動項目管理。
+
+</details>
+
+## 從原始碼建置
+
+在 Windows 11 x64 上安裝 Rust 穩定版（MSVC）與 Visual Studio C++ Build Tools，然後在專案根目錄執行以下 PowerShell 命令。
+
+```powershell
+cargo test --release --locked
+cargo build --release --locked
+Copy-Item .\Luma.ico .\target\release\
+.\target\release\luma-start.exe --guide
+```
+
+## 文件與意見回饋
+
+<a href="docs/images/menu-light.png">淺色介面</a> · <a href="docs/images/menu-dark.png">深色介面</a>
+
+[使用手冊（簡體中文）](docs/guide.md) · [相容性與診斷](docs/guide.md#兼容性与诊断) · [第三方授權聲明](THIRD-PARTY.txt)
+
+回報問題時，請附上 Luma 版本、Windows 版本、開啟方式和重現步驟。若畫面顯示異常，也請說明螢幕縮放比例和已開啟的視覺效果。分享螢幕擷取畫面或診斷記錄前，請先檢查是否包含個人資訊。

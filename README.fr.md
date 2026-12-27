@@ -1,0 +1,164 @@
+<p align="center">
+  <img src="docs/images/luma.png" width="74" height="74" alt="">
+</p>
+
+<h1 align="center">Luma</h1>
+
+<p align="center">
+  <strong>Retrouvez sous Windows 11 un menu Démarrer où vous disposez librement vos vignettes.</strong><br>
+  Recherchez vos applications en pinyin et gardez vos outils préférés à portée de main.
+</p>
+
+<p align="center">
+  <img src="docs/badges/version.svg" alt="version v0.14.1">
+  <img src="docs/badges/windows.svg" alt="Windows 11 x64">
+  <img src="docs/badges/rust.svg" alt="built with Rust">
+  <img src="docs/badges/render.svg" alt="UI Direct2D">
+  <img src="docs/badges/size.svg" alt="exe 2.99 MiB">
+</p>
+
+<p align="center">
+  <a href="README.en.md">English</a> ·
+  <a href="README.md">简体中文</a> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+  <a href="README.ru.md">Русский</a> ·
+  <strong>Français</strong> ·
+  <a href="README.ko.md">한국어</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-dark.gif">
+    <img src="docs/images/menu-light.gif" width="860" alt="Menu Démarrer de Luma avec les ajouts récents et la liste alphabétique des applications à gauche, une horloge et quatre groupes de vignettes à droite.">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="#premiers-pas">Premiers pas</a> ·
+  <a href="#démonstrations">Démonstrations</a> ·
+  <a href="#questions-fréquentes">Questions fréquentes</a> ·
+  <a href="#compiler-à-partir-des-sources">Compiler à partir des sources</a> ·
+  <a href="docs/guide.md">Guide en chinois simplifié</a>
+</p>
+
+## Premiers pas
+
+Décompressez l’archive portable `Luma-0.14.1-win64.zip` pour Windows x64. Gardez `luma-start.exe` et `Luma.ico` dans le même dossier, puis double-cliquez sur `luma-start.exe`. Vous pouvez aussi [compiler Luma à partir des sources](#compiler-à-partir-des-sources).
+
+L’interface de Luma est en chinois simplifié. Au premier lancement, choisissez comment ouvrir Luma dans **启动设置** (Paramètres de démarrage), puis cliquez sur **开始使用** (Commencer). Pour un premier essai, gardez le menu Démarrer de Windows. Si la Calculatrice apparaît sous le nom `计算器`, tapez `jsq` et appuyez sur <kbd>Entrée</kbd> pour l’ouvrir.
+
+| Option de démarrage | Afficher ou masquer Luma | Clic sur le bouton Démarrer |
+| --- | --- | --- |
+| Conserver le menu Démarrer de Windows (par défaut à la première installation) | <kbd>Ctrl</kbd> + <kbd>Win</kbd> | Ouvre le menu de Windows |
+| Remplacer le menu Démarrer de Windows | <kbd>Win</kbd> ou <kbd>Ctrl</kbd> + <kbd>Échap</kbd> | Affiche ou masque Luma |
+
+**Une fois le menu remplacé, la touche <kbd>Win</kbd> suffit.** Dans ce mode, <kbd>Ctrl</kbd> + <kbd>Win</kbd> n’ouvre plus Luma. Pour changer de mode, cliquez sur la roue dentée en haut à droite et choisissez **启动设置与使用指南** (Paramètres de démarrage et guide). L’option **退出 Luma** (Quitter Luma) rétablit immédiatement le menu de Windows.
+
+## Pourquoi choisir Luma
+
+- **Chaque vignette garde sa place.** Regroupez le terminal et l’éditeur, donnez une vignette large à l’horloge et réservez un emplacement à votre prochain outil. Vous retrouverez cette disposition à chaque ouverture.
+- **Tapez le nom de l’application.** Pour trouver la Calculatrice en chinois, saisissez `计算器`, `jisuanqi`, `jsq` ou `calc`. Retrouvez les nouveautés dans **最近添加** (Ajouts récents) ou cliquez sur **A–Z** pour aller directement à une lettre.
+- **Un seul champ pour les applications et les fichiers.** Entrée ouvre l’application sélectionnée. Avec <kbd>Ctrl</kbd> + <kbd>Entrée</kbd>, vous transmettez un nom de fichier à [Arke](https://github.com/Koimsurai/Arke). Luma réutilise l’index de fichiers d’Arke.
+- **Luma libère les ressources graphiques une fois le menu masqué.** L’exécutable pèse environ 3 Mio. L’interface est dessinée en Rust avec Direct2D et DirectWrite, sans WebView2. Vous pouvez désactiver séparément l’effet de verre, le halo autour du pointeur et le déplacement élastique des vignettes.
+- **Vos dossiers sont accessibles depuis la barre du bas.** Ouvrez le Bureau, les Téléchargements, les Documents ou les Images en un clic. Le menu d’alimentation permet de verrouiller le PC, de le mettre en veille prolongée, de l’arrêter ou de le redémarrer.
+
+## Démonstrations
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/search.gif" width="100%" alt="La saisie de jsq trouve la Calculatrice, puis Ctrl + Entrée lance la recherche de 报告.pdf"><br>
+      <strong>Recherche en pinyin et par nom de fichier</strong><br>
+      Les initiales en pinyin suffisent pour filtrer les applications. Cliquez sur « Arke 搜文件 » pour consulter les résultats d’une recherche de fichiers dans Arke.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/tiles.gif" width="100%" alt="La vignette Paramètres glisse sur le côté au déplacement de la vignette de l’Explorateur de fichiers"><br>
+      <strong>Les vignettes font de la place</strong><br>
+      Faites glisser une application de la liste de gauche vers un groupe. Un clic droit propose quatre tailles. Relâchez pour enregistrer ou appuyez sur Échap pour annuler.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/glass.gif" width="100%" alt="Le paysage de montagne change quand les curseurs de transparence et de flou se déplacent"><br>
+      <strong>Adaptez l’effet de verre à votre bureau</strong><br>
+      Deux curseurs règlent séparément la transparence et le flou de l’arrière-plan. Le menu suit le thème clair ou sombre de Windows.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/keys.gif" width="100%" alt="Ctrl et Win sont enfoncées ensemble, puis Win seule une fois le menu remplacé"><br>
+      <strong>Choisissez votre raccourci</strong><br>
+      Essayez Ctrl + Win avant de décider si le bouton Démarrer doit ouvrir Luma. Le lancement à l’ouverture de session se règle séparément.
+    </td>
+  </tr>
+</table>
+
+Ces animations proviennent de la visite guidée de Luma. Pour les revoir, cliquez sur la roue dentée, puis sur **启动设置与使用指南 → 认识 Luma** (Paramètres de démarrage et guide → Découvrir Luma).
+
+### Rechercher des fichiers avec Arke
+
+1. Installez le [gestionnaire de fichiers Arke](https://github.com/Koimsurai/Arke) et ouvrez les paramètres de recherche. Ces instructions correspondent à Arke 0.15.1.
+2. Activez la recherche sur tout le PC et sélectionnez au moins un disque local fixe à inclure dans la recherche.
+3. Dans Luma, saisissez un nom de fichier ou un mot-clé, par exemple `rapport.pdf`, puis appuyez sur <kbd>Ctrl</kbd> + <kbd>Entrée</kbd>.
+
+Luma ne transmet votre requête à [l’interface en ligne de commande d’Arke](https://github.com/Koimsurai/Arke/blob/v0.15.1/docs/integration.md) que lorsque vous lancez une recherche de fichiers. Arke gère l’index des fichiers et affiche les résultats. La recherche d’applications fonctionne aussi sans Arke.
+
+## Questions fréquentes
+
+<details>
+<summary><strong>Comment rétablir le menu Démarrer de Windows ou quitter Luma ?</strong></summary>
+
+Dans **启动设置与使用指南**, sélectionnez **保留 Windows 开始菜单** (Conserver le menu Démarrer de Windows), puis cliquez sur **开始使用**. Pour empêcher Luma de se lancer à la prochaine ouverture de session, désactivez **开机自启动** (Démarrage automatique) et enregistrez ce choix avant de sélectionner **退出 Luma** dans le menu de la roue dentée.
+
+Si le raccourci ne répond plus, relancez `luma-start.exe` pour ouvrir le menu ou exécutez `.\luma-start.exe --quit` depuis le dossier du programme pour quitter Luma.
+
+</details>
+
+<details>
+<summary><strong>Pourquoi l’application que je viens d’installer n’apparaît-elle pas ?</strong></summary>
+
+Luma suit les modifications des raccourcis du menu Démarrer et des paquets d’applications Windows. La liste se met à jour dès que Windows a enregistré l’application. Vous pouvez aussi cliquer sur la roue dentée et choisir **刷新应用列表** (Actualiser la liste). Certains logiciels portables sans entrée dans le menu Démarrer peuvent être absents.
+
+</details>
+
+<details>
+<summary><strong>Pourquoi le bouton « Arke 搜文件 » est-il absent ?</strong></summary>
+
+Vérifiez dans Arke que la recherche sur tout le PC est activée et qu’au moins un disque est sélectionné. Videz le champ de recherche de Luma, puis ressaisissez votre requête. Luma vérifie les informations d’installation et les dossiers par défaut d’Arke. Une version portable placée ailleurs peut passer inaperçue.
+
+</details>
+
+<details>
+<summary><strong>Pourquoi Luma reste-t-il dans le Gestionnaire des tâches une fois le menu masqué ?</strong></summary>
+
+Luma reste à l’écoute du raccourci en arrière-plan et garde en mémoire l’index des applications et les icônes d’origine. Après 3 secondes avec le menu masqué, Luma libère les grandes images bitmap. Au bout de 15 secondes, il libère aussi le cache de mise en page du texte et les calques de l’effet de verre. Une réouverture rapide permet de réutiliser ces ressources.
+
+</details>
+
+<details>
+<summary><strong>Où sont enregistrés mes réglages et la disposition des vignettes ?</strong></summary>
+
+Saisissez `%LOCALAPPDATA%\LumaStart` dans la barre d’adresse de l’Explorateur de fichiers. Copiez `layout-v2.json` pour sauvegarder la disposition des vignettes. Des fichiers distincts du même dossier conservent les réglages d’apparence, le mode d’ouverture et les ajouts récents. Windows gère le démarrage automatique pour votre compte.
+
+</details>
+
+## Compiler à partir des sources
+
+Sous Windows 11 x64, installez la version stable de Rust avec la chaîne d’outils MSVC et les outils de compilation Visual Studio C++ Build Tools. Exécutez les commandes suivantes dans PowerShell à la racine du projet.
+
+```powershell
+cargo test --release --locked
+cargo build --release --locked
+Copy-Item .\Luma.ico .\target\release\
+.\target\release\luma-start.exe --guide
+```
+
+## Documentation et retours
+
+<a href="docs/images/menu-light.png">Thème clair</a> · <a href="docs/images/menu-dark.png">Thème sombre</a>
+
+[Guide en chinois simplifié](docs/guide.md) · [Compatibilité et diagnostic en chinois simplifié](docs/guide.md#兼容性与诊断) · [Licences des composants tiers](THIRD-PARTY.txt)
+
+Pour signaler un problème, précisez les versions de Luma et de Windows, votre mode d’ouverture et les étapes pour reproduire le problème. En cas de défaut d’affichage, indiquez aussi le facteur de mise à l’échelle et les effets visuels activés. Vérifiez que vos captures d’écran et journaux de diagnostic ne contiennent aucune donnée personnelle avant de les partager.

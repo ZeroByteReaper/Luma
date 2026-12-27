@@ -1,0 +1,635 @@
+//! Popup content shares the panel's render target, pixel scale and hit testing.
+use crate::{
+    draw::{Color, Draw, Rect},
+    guide, layout,
+    ui::*,
+    Model, ACTIVE,
+};
+
+fn panel(u: &mut Ui, d: &mut Draw, x: f32, y: f32, w: f32, h: f32) -> Rect {
+    let w = w.min(u.w - 16.);
+    let h = h.min(u.h - 16.);
+    let x = x.max(8.).min(u.w - 8. - w);
+    let y = y.max(8.).min(u.h - 8. - h);
+    let r = [x, y, w, h];
+    u.pop_box = r;
+    let radius = if u.glass { 20. } else { 12. };
+    for (offset, weight, alpha) in [
+        (5., 14., 0x08),
+        (4., 9., 0x0a),
+        (3., 5., 0x0e),
+        (2., 2., 0x10),
+    ] {
+        d.stroke(
+            [x, y + offset, w, h],
+            radius,
+            alpha << 24 | 0x00091c35,
+            weight,
+        );
+    }
+    if u.glass {
+        u.popup_lens(d, r)
+    } else {
+        d.fill(r, radius, if u.dark { 0xff242d3a } else { 0xffffffff });
+        d.stroke(r, radius, u.line_color(), 1.);
+    }
+    u.proximity(d, r, radius, Light::Panel);
+    r
+}
+
+fn hover(u: &mut Ui, d: &mut Draw, r: Rect, a: Act) -> bool {
+    let hot = u.add(r, a);
+    if hot && u.glass {
+        let (top, bottom, edge) = if u.dark {
+            (0x25dcefff, 0x12b3dbff, 0x2cffffff)
+        } else {
+            (0xaaffffff, 0x60e5f3ff, 0xc0ffffff)
+        };
+        d.grad(r, 11., top, bottom);
+        d.stroke(r, 11., edge, 1.);
+    } else if hot {
+        d.fill(r, 7., u.hover_color());
+    }
+    u.proximity(d, inset(r, 1.), if u.glass { 11. } else { 7. }, Light::Row);
+    hot
+}
+fn rule(u: &Ui, d: &mut Draw, r: Rect, y: f32) {
+    d.line(r[0] + 15., y, r[0] + r[2] - 15., y, u.line_color(), 1.);
+}
+fn danger(u: &Ui) -> Color {
+    if u.dark {
+        0xffffa29f
+    } else {
+        0xffba353b
+    }
+}
+fn item(u: &mut Ui, d: &mut Draw, r: Rect, label: &str, icon: char, a: Act) {
+    let [x, y, w, h] = r;
+    let red = matches!(a,Act::DeleteGroup(_)|Act::PowerOp("off"|"restart") if matches!(u.popup, Pop::Confirm(_)|Pop::Name(_)));
+    let hot = hover(u, d, r, a);
+    let ink = if red { danger(u) } else { u.fg() };
+    let glyph = if red {
+        ink
+    } else if hot {
+        u.blue()
+    } else {
+        u.muted()
+    };
+    d.glyph(icon, [x + 8., y, 24., h], 16., glyph);
+    d.text(label, [x + 40., y, w - 48., h], 13.5, ink, false, false);
+}
+
+fn slider(u: &mut Ui, d: &mut Draw, [x, top, w, h]: Rect, compact: bool, action: Act) {
+    // In the short layout, keep the caption, slider and value on one line.
+    let cy = top + if compact { h * 0.5 } else { 35. };
+    let label_y = if compact { cy } else { top + 10. };
+    let left = x + if compact { 102. } else { 55. };
+    let right = x + w - if compact { 71. } else { 27. };
+    let span = (right - left).max(1.);
+    // The usable endpoints are thumb centers, independent of the hit padding.
+    let track = [left, cy - 2., span, 4.];
+    let (label, value) = match action {
+        Act::Transparency => {
+            u.track = track;
+            (
+                if compact {
+                    "透明度"
+                } else {
+                    "背景透明度"
+                },
+                u.prefs.transparency,
+            )
+        }
+        Act::Blur => {
+            u.blur_track = track;
+            (
+                if compact {
+                    "模糊度"
+                } else {
+                    "背景模糊度"
+                },
+                u.prefs.blur,
+            )
+        }
+        _ => return,
+    };
+    let progress = span * f32::from(value) / 100.;
+    let cx = left + progress;
+    let hit = [left - 12., cy - 15., span + 24., 30.];
+    let hot = u.add(hit, action);
+    let focused = hot && u.pop_index.is_some();
+    let held = u.down.is_some_and(|(a, _)| a == action);
+    let accent = u.blue();
+    d.text(
+        label,
+        [
+            x + 46.,
+            label_y - 10.,
+            if compact { 44. } else { 130. },
+            20.,
+        ],
+        12.5,
+        u.fg(),
+        false,
+        false,
+    );
+    d.text(
+        &format!("{value}%"),
+        [x + w - 60., label_y - 10., 48., 20.],
+        12.5,
+        accent,
+        true,
+        true,
+    );
+    u.proximity(d, hit, 15., Light::Row);
+    d.fill(track, 2., if u.dark { 0x50c9dcf7 } else { 0x42324c71 });
+    if progress > 0. {
+        d.fill([left, cy - 2., progress, 4.], 2., accent);
+    }
+    let circle = |r: f32| [cx - r, cy - r, r * 2., r * 2.];
+    if held || hot {
+        d.fill(circle(12.), 12., u.hover_color());
+    }
+    if focused {
+        d.stroke(circle(11.5), 11.5, accent, 1.5);
+    }
+    d.fill([cx - 9., cy - 7.5, 18., 18.], 9., 0x28102542);
+    d.fill(
+        circle(8.5),
+        8.5,
+        if u.dark { 0xff243a54 } else { 0xffffffff },
+    );
+    d.stroke(
+        circle(8.),
+        8.,
+        if u.dark { 0x80e4f3ff } else { 0x536080a0 },
+        1.,
+    );
+    let dot = if held {
+        3.5
+    } else if hot {
+        6.
+    } else {
+        5.
+    };
+    d.fill(circle(dot), dot, accent);
+}
+
+fn settings(u: &mut Ui, d: &mut Draw) {
+    let footer = 30.;
+    let fixed = 44. + 20. + footer + 8.;
+    // Reserve room for the expanded panel before toggling, so the switches
+    // don't jump between compact and regular layouts under the pointer.
+    let compact = u.h < 74. + fixed + 3. * 55. + 4. * 37. + 2. * 52. + 8.;
+    let row = if compact { 44. } else { 55. };
+    let action = if compact { 32. } else { 37. };
+    let slider_h = if compact { 34. } else { 52. };
+    let expanded = fixed + 3. * row + 4. * action + 2. * slider_h;
+    let height = if u.glass {
+        expanded
+    } else {
+        expanded - 2. * slider_h
+    };
+    let boxx = panel(u, d, u.w, 74_f32.min(u.h - expanded - 8.), 316., height);
+    let [x, y, w, _] = boxx;
+    let p = u.prefs;
+    let all = if p.acrylic || p.light || p.elastic {
+        "全部关闭"
+    } else {
+        "全部开启"
+    };
+    d.text(
+        "视觉效果",
+        [x + 18., y + 5., 120., 35.],
+        15.,
+        u.fg(),
+        true,
+        false,
+    );
+    let button = [x + w - 84., y + 8., 74., 30.];
+    hover(u, d, button, Act::Effect("all"));
+    d.text(all, button, 12.5, u.blue(), false, true);
+    let glass = if p.acrylic && !u.glass {
+        "系统透明效果不可用，暂用纯色"
+    } else if u.glass && p.transparency == 0 {
+        "调高透明度即可看到背景"
+    } else if u.glass && p.blur == 0 {
+        "透出背景，保留画面细节"
+    } else if u.bg.as_ref().is_some_and(|g| g.is_live()) {
+        "实时透出并模糊背后的画面"
+    } else if u.glass {
+        "兼容模式，打开时更新背景色"
+    } else {
+        "让菜单随背后的画面变化"
+    };
+    let mut top = y + 44.;
+    for (key, on, ch, label, desc) in [
+        ("acrylic", p.acrylic, '\u{e790}', "液态玻璃", glass),
+        (
+            "light",
+            p.light,
+            '\u{e706}',
+            "贴近光晕",
+            "鼠标靠近时，列表、磁贴和按钮亮起",
+        ),
+        (
+            "elastic",
+            p.elastic,
+            '\u{e7c2}',
+            "弹性拖拽",
+            "拖动时让周围的磁贴平滑让位",
+        ),
+    ] {
+        let cy = top + row / 2.;
+        hover(u, d, [x + 7., top, w - 14., row], Act::Effect(key));
+        d.glyph(ch, [x + 14., top, 25., row], 17., u.blue());
+        d.text(
+            label,
+            [x + 46., cy - 20., w - 111., 21.],
+            13.5,
+            u.fg(),
+            false,
+            false,
+        );
+        d.text(
+            desc,
+            [x + 46., cy, w - 111., 19.],
+            12.,
+            u.muted(),
+            false,
+            false,
+        );
+        let left = x + w - 54.;
+        let r = [left, cy - 10., 36., 20.];
+        if on {
+            d.fill(r, 10., u.blue());
+            if u.glass {
+                d.grad(r, 10., 0x33ffffff, 0x01ffffff)
+            }
+        } else {
+            d.stroke(r, 10., u.muted(), 1.);
+        }
+        let knob = if !on {
+            u.muted()
+        } else if u.dark {
+            0xff132a43
+        } else {
+            0xffffffff
+        };
+        d.fill(
+            [left + if on { 19.5 } else { 3.5 }, cy - 6.5, 13., 13.],
+            6.5,
+            knob,
+        );
+        top += row;
+        if key == "acrylic" && u.glass {
+            for action in [Act::Transparency, Act::Blur] {
+                slider(u, d, [x, top, w, slider_h], compact, action);
+                top += slider_h;
+            }
+        }
+    }
+    rule(u, d, boxx, top + 5.);
+    top += 10.;
+    for (label, icon, a) in [
+        (
+            "启动设置与使用指南",
+            '\u{e74c}',
+            Act::Guide(guide::Action::Open),
+        ),
+        ("Windows 设置", '\u{e713}', Act::Link("settings")),
+        ("刷新应用列表", '\u{e72c}', Act::Refresh),
+        ("退出 Luma", '\u{e8bb}', Act::Quit),
+    ] {
+        item(u, d, [x + 7., top, w - 14., action], label, icon, a);
+        top += action;
+    }
+    rule(u, d, boxx, top + 5.);
+    top += 13.;
+    let mode = if !ACTIVE.get() {
+        "快捷键未启用"
+    } else if u.replace {
+        "Win 键或开始按钮唤起"
+    } else {
+        "Ctrl + Win 唤起"
+    };
+    let version = env!("CARGO_PKG_VERSION").trim_end_matches(".0");
+    d.text(
+        &format!("Luma {version}    ·    {mode}"),
+        [x + 18., top, w - 36., 20.],
+        12.,
+        u.muted(),
+        false,
+        false,
+    );
+}
+
+fn power(u: &mut Ui, d: &mut Draw) {
+    let h = 182.;
+    let boxx = panel(u, d, u.w - 209., u.h - 54. - h, 192., h);
+    let [x, y, w, _] = boxx;
+    let mut top = y + 8.;
+    for (key, icon, label) in [
+        ("lock", '\u{e72e}', "锁定"),
+        ("hibernate", '\u{e708}', "休眠"),
+        ("off", '\u{e7e8}', "关机"),
+        ("restart", '\u{e72c}', "重启"),
+    ] {
+        if key == "off" {
+            rule(u, d, boxx, top + 5.);
+            top += 10.
+        }
+        let r = [x + 7., top, w - 14., 39.];
+        if key == "hibernate" && !u.can_hibernate {
+            let ink = 0x99000000 | (u.muted() & 0xffffff);
+            d.glyph(icon, [x + 15., top, 24., 39.], 16., ink);
+            d.text("休眠", [x + 47., top, 60., 39.], 13.5, ink, false, false);
+            d.text(
+                "不可用",
+                [x + w - 60., top, 48., 39.],
+                12.,
+                ink,
+                false,
+                true,
+            );
+        } else {
+            item(u, d, r, label, icon, Act::PowerOp(key));
+        }
+        top += 39.;
+    }
+}
+fn confirm(u: &mut Ui, d: &mut Draw, key: &'static str) {
+    let label = match key {
+        "off" => "关机",
+        "restart" => "重启",
+        "hibernate" => "休眠",
+        _ => return,
+    };
+    let boxx = panel(u, d, u.w - 303., u.h - 210., 286., 156.);
+    let [x, y, w, _] = boxx;
+    let note = if key == "hibernate" {
+        "唤醒后可继续当前工作。"
+    } else {
+        "请先保存打开的文件。"
+    };
+    d.text(
+        &format!("现在{label}吗？"),
+        [x + 18., y + 10., w - 36., 25.],
+        15.,
+        u.fg(),
+        true,
+        false,
+    );
+    d.text(
+        note,
+        [x + 18., y + 34., w - 36., 21.],
+        12.,
+        u.muted(),
+        false,
+        false,
+    );
+    rule(u, d, boxx, y + 62.);
+    item(
+        u,
+        d,
+        [x + 7., y + 68., w - 14., 39.],
+        "取消",
+        '\u{e711}',
+        Act::Close,
+    );
+    item(
+        u,
+        d,
+        [x + 7., y + 108., w - 14., 39.],
+        &format!("确认{label}"),
+        '\u{e73e}',
+        Act::PowerOp(key),
+    );
+}
+
+fn letters(u: &mut Ui, d: &mut Draw) {
+    let [x, y, _, _] = panel(u, d, 18., u.anchor[1] + 5., 240., 204.);
+    for (n, ch) in ('A'..='Z').chain(['#']).enumerate() {
+        let r = [
+            x + 12. + (n % 6) as f32 * 36.,
+            y + 12. + (n / 6) as f32 * 36.,
+            34.,
+            34.,
+        ];
+        let enabled = u.letters.iter().any(|&(letter, _)| letter == ch);
+        let ink = if enabled {
+            hover(u, d, r, Act::Jump(ch));
+            u.blue()
+        } else {
+            0x69000000 | (u.muted() & 0xffffff)
+        };
+        d.text(&ch.to_string(), r, 15., ink, enabled, true);
+    }
+}
+
+fn context(u: &mut Ui, m: &Model, d: &mut Draw, index: usize) {
+    let Some(app) = m.apps.get(index) else { return };
+    let tile = layout::tile(&m.groups, &app.id).map(|(_, t)| t);
+    let can_move = tile.is_none() || m.groups.len() > 1;
+    let h = 130. + if can_move { 38. } else { 0. } + if tile.is_some() { 75. } else { 0. };
+    let boxx = panel(u, d, u.anchor[0], u.anchor[1], 224., h);
+    let [x, y, w, _] = boxx;
+    d.text(
+        &app.name,
+        [x + 17., y + 7., w - 34., 30.],
+        13.,
+        u.fg(),
+        true,
+        false,
+    );
+    rule(u, d, boxx, y + 40.);
+    let mut top = y + 45.;
+    item(
+        u,
+        d,
+        [x + 7., top, w - 14., 38.],
+        "打开",
+        '\u{e8a7}',
+        Act::Open(index),
+    );
+    top += 38.;
+    let (pin, glyph) = if tile.is_some() {
+        ("取消固定", '\u{e77a}')
+    } else {
+        ("固定到开始菜单", '\u{e718}')
+    };
+    item(
+        u,
+        d,
+        [x + 7., top, w - 14., 38.],
+        pin,
+        glyph,
+        Act::Pin(index),
+    );
+    top += 38.;
+    if let Some(t) = tile {
+        rule(u, d, boxx, top + 5.);
+        d.text(
+            "调整大小",
+            [x + 17., top + 8., w - 34., 24.],
+            12.,
+            u.muted(),
+            false,
+            false,
+        );
+        let stride = (w - 24.) / 4.;
+        for (k, (tw, th, label)) in [(1, 1, "小"), (2, 2, "中"), (4, 2, "宽"), (4, 4, "大")]
+            .into_iter()
+            .enumerate()
+        {
+            let r = [x + 13. + k as f32 * stride, top + 34., stride - 2., 33.];
+            hover(u, d, r, Act::Resize(index, tw, th));
+            let chosen = t.w == tw && t.h == th;
+            if chosen {
+                d.fill(r, 9., 0x292d8cff)
+            }
+            d.text(
+                label,
+                r,
+                13.,
+                if chosen { u.blue() } else { u.fg() },
+                chosen,
+                true,
+            );
+        }
+        top += 75.;
+    }
+    if can_move {
+        let label = if tile.is_some() {
+            "移至分组"
+        } else {
+            "固定到分组"
+        };
+        item(
+            u,
+            d,
+            [x + 7., top, w - 14., 38.],
+            label,
+            '\u{e8b7}',
+            Act::PickGroup(index),
+        );
+        d.glyph('\u{e76c}', [x + w - 36., top, 19., 38.], 11., u.muted());
+    }
+}
+
+fn groups(u: &mut Ui, m: &Model, d: &mut Draw, index: usize) {
+    let Some(app) = m.apps.get(index) else { return };
+    let current = layout::tile(&m.groups, &app.id).map(|(i, _)| i);
+    let rows = m
+        .groups
+        .len()
+        .saturating_sub(usize::from(current.is_some()));
+    let full = rows as f32 * 38.;
+    let h = (full + 53.).min(396.);
+    let boxx = panel(u, d, u.anchor[0], u.anchor[1], 244., h);
+    let [x, y, w, h] = boxx;
+    d.text(
+        &app.name,
+        [x + 17., y + 7., w - 34., 30.],
+        13.,
+        u.fg(),
+        true,
+        false,
+    );
+    rule(u, d, boxx, y + 40.);
+    let start = y + 45.;
+    let bottom = y + h - 8.;
+    let view = bottom - start;
+    u.pop_max = (full - view).max(0.);
+    u.pop_scroll = u.pop_scroll.clamp(0., u.pop_max);
+    d.clip([x, start, w, view]);
+    let mut top = start - u.pop_scroll;
+    for (i, group) in m.groups.iter().enumerate() {
+        if current == Some(i) {
+            continue;
+        }
+        if top + 38. > start && top < bottom {
+            let a = top.max(start);
+            let b = (top + 38.).min(bottom);
+            hover(u, d, [x + 7., a, w - 14., b - a], Act::Place(index, i));
+            d.glyph('\u{e8b7}', [x + 15., top, 24., 38.], 16., u.muted());
+            d.text(
+                &group.name,
+                [x + 47., top, w - 65., 38.],
+                13.5,
+                u.fg(),
+                false,
+                false,
+            );
+        }
+        top += 38.;
+    }
+    if u.pop_max > 0. {
+        let thumb = (view * view / full).max(20.);
+        let pos = (view - thumb) * u.pop_scroll / u.pop_max;
+        d.fill([x + w - 6., start + pos, 3., thumb], 1.5, 0x708091aa);
+    }
+    d.pop();
+}
+
+fn name(u: &mut Ui, m: &Model, d: &mut Draw, index: Option<usize>) {
+    let delete = index
+        .filter(|&i| m.groups.len() > 1 && m.groups.get(i).is_some_and(|g| g.tiles.is_empty()));
+    let h = if delete.is_some() { 174. } else { 135. };
+    let [x, y, w, _] = panel(u, d, u.anchor[0], u.anchor[1], 260., h);
+    let title = if index.is_some() {
+        "重命名分组"
+    } else {
+        "新建磁贴分组"
+    };
+    d.text(
+        title,
+        [x + 17., y + 7., w - 34., 29.],
+        14.,
+        u.fg(),
+        true,
+        false,
+    );
+    let field = [x + 12., y + 41., w - 24., 37.];
+    d.fill(field, 10., if u.dark { 0x77091725 } else { 0xaaffffff });
+    d.stroke(field, 10., u.blue(), 1.4);
+    u.proximity(d, field, 10., Light::Row);
+    u.add(field, Act::NameInput);
+    u.name_box = [field[0] + 9., field[1], field[2] - 18., field[3]];
+    u.text_input(d, u.name_box, true);
+    item(
+        u,
+        d,
+        [x + 7., y + 86., w - 14., 39.],
+        "保存",
+        '\u{e73e}',
+        Act::SaveGroup,
+    );
+    if let Some(i) = delete {
+        item(
+            u,
+            d,
+            [x + 7., y + 125., w - 14., 39.],
+            "删除空分组",
+            '\u{e74d}',
+            Act::DeleteGroup(i),
+        );
+    }
+}
+
+pub fn paint(u: &mut Ui, m: &Model, d: &mut Draw) {
+    u.pop_box = [0.; 4];
+    u.track = [0.; 4];
+    u.blur_track = [0.; 4];
+    u.pop_max = 0.;
+    match u.popup.clone() {
+        Pop::None | Pop::Guide => (),
+        Pop::Settings => settings(u, d),
+        Pop::Power => power(u, d),
+        Pop::Confirm(key) => confirm(u, d, key),
+        Pop::Letters => letters(u, d),
+        Pop::Context(index) => context(u, m, d, index),
+        Pop::ToGroup(index) => groups(u, m, d, index),
+        Pop::Name(index) => name(u, m, d, index),
+    }
+}
