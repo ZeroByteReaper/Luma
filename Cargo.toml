@@ -2,6 +2,11 @@
 name = "luma-start"
 version = "0.14.1"
 edition = "2021"
+license = "AGPL-3.0-only"
+
+[lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
 
 [dependencies]
 windows-numerics = "0.2"

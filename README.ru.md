@@ -15,6 +15,7 @@
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
   <img src="docs/badges/size.svg" alt="exe 2.99 MiB">
+  <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
 <p align="center">
@@ -161,4 +162,14 @@ Copy-Item .\Luma.ico .\target\release\
 
 [Руководство на упрощённом китайском](docs/guide.md) · [Совместимость и диагностика](docs/guide.md#兼容性与诊断) · [Лицензии сторонних компонентов](THIRD-PARTY.txt)
 
+[Как внести вклад](CONTRIBUTING.md) · [Кодекс поведения](CODE_OF_CONDUCT.md) · [Сообщить об уязвимости](SECURITY.md)
+
 Сообщая о проблеме, укажите версии Luma и Windows, способ вызова меню и шаги для воспроизведения. Если проблема связана с отображением, добавьте масштаб экрана и список включённых эффектов. Проверьте, нет ли личных данных на снимках экрана и в диагностических журналах, прежде чем делиться ими.
+
+## Star history
+
+После публикации репозитория здесь появится график изменения числа звёзд на GitHub.
+
+## Лицензия
+
+Luma распространяется по лицензии [GNU Affero General Public License только версии 3](LICENSE) (`AGPL-3.0-only`).

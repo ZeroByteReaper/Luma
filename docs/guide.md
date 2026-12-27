@@ -84,3 +84,7 @@ Luma 在应用列表更新后读取 Arke 的设置以显示搜索提示，开始
 在 Windows x64 上安装 Rust stable（MSVC）和 Visual Studio C++ Build Tools，在源码根目录执行 `cargo test --release --locked` 和 `cargo build --release --locked`，然后把 `Luma.ico` 复制到 `target\release`。
 
 `build.cmd` 仅供已配置项目专用 GNU 工具链的环境使用。运行 `build.cmd --check` 编译和测试，退出程序后运行 `build.cmd` 发布到 `dist`。源码压缩包不含这套本地工具链。
+
+## 许可证
+
+Luma 采用 GNU Affero 通用公共许可证第 3 版（`AGPL-3.0-only`）。便携包和源码根目录中的 `LICENSE` 包含许可全文，`THIRD-PARTY.txt` 包含第三方依赖的许可声明。

@@ -1,0 +1,9 @@
+# Permit temporary dbg! calls in tests, while warning in application code.
+allow-dbg-in-tests = true
+
+# The working directory is shared by the UI and background threads.
+disallowed-methods = [
+    { path = "std::env::set_current_dir", reason = "Use Command::current_dir for each child so other threads keep their working directory." },
+]
+
+doc-valid-idents = ["Luma", "Arke", "Win32", "Direct2D", "DirectWrite", "WebView2", "PowerShell", ".."]

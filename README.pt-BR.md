@@ -15,6 +15,7 @@
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
   <img src="docs/badges/size.svg" alt="exe 2.99 MiB">
+  <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
 <p align="center">
@@ -161,4 +162,14 @@ Copy-Item .\Luma.ico .\target\release\
 
 [Manual em chinês simplificado](docs/guide.md) · [Compatibilidade e diagnóstico](docs/guide.md#兼容性与诊断) · [Licenças de terceiros](THIRD-PARTY.txt)
 
+[Guia de contribuição](CONTRIBUTING.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Relatar um problema de segurança](SECURITY.md)
+
 Ao relatar um problema, inclua as versões do Luma e do Windows, o modo de abertura e os passos para reproduzir o problema. Se houver uma falha visual, informe também a escala da tela e os efeitos ativados. Antes de compartilhar capturas de tela ou logs de diagnóstico, confira se há dados pessoais.
+
+## Star history
+
+Quando o repositório se tornar público, um gráfico mostrará aqui a evolução do número de estrelas no GitHub.
+
+## Licença
+
+O Luma é distribuído sob a [GNU Affero General Public License, somente a versão 3](LICENSE) (`AGPL-3.0-only`).

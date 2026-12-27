@@ -15,6 +15,7 @@
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
   <img src="docs/badges/size.svg" alt="exe 2.99 MiB">
+  <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
 <p align="center">
@@ -161,4 +162,14 @@ Copy-Item .\Luma.ico .\target\release\
 
 [사용 설명서(중국어 간체)](docs/guide.md) · [호환성 및 진단](docs/guide.md#兼容性与诊断) · [타사 라이선스 고지](THIRD-PARTY.txt)
 
+[기여 가이드](CONTRIBUTING.md) · [행동 강령](CODE_OF_CONDUCT.md) · [보안 문제 신고](SECURITY.md)
+
 문제를 제보할 때는 Luma 버전, Windows 버전, 메뉴를 여는 방식과 문제를 재현하는 단계를 알려 주세요. 화면 표시 문제라면 디스플레이 배율과 켜 둔 시각 효과도 함께 적어 주세요. 스크린샷이나 진단 로그를 공유하기 전에 개인 정보가 포함되어 있는지 확인하세요.
+
+## Star history
+
+저장소가 공개되면 여기에 GitHub 스타 수의 변화를 보여 주는 차트를 표시합니다.
+
+## 라이선스
+
+Luma는 [GNU Affero General Public License 버전 3](LICENSE)으로만 배포됩니다(`AGPL-3.0-only`).
