@@ -7,6 +7,7 @@ use crate::{
     ui::*,
     Model, ACTIVE,
 };
+mod updates;
 
 // Measure related captions together so toggles don't move the hit targets.
 fn widest(d: &mut Draw, size: f32, labels: &[Text]) -> f32 {
@@ -199,14 +200,14 @@ fn slider(u: &mut Ui, d: &mut Draw, [x, top, w, h]: Rect, compact: bool, action:
 }
 
 fn settings(u: &mut Ui, d: &mut Draw) {
-    let footer = 30.;
+    let footer = 46.;
     let fixed = 44. + 20. + footer + 8.;
     // Reserve room for the expanded panel before toggling, so the switches
     // don't jump between compact and regular layouts under the pointer.
     let compact = u.h < 74. + fixed + 3. * 55. + 4. * 37. + 2. * 52. + 8.;
-    let row = if compact { 44. } else { 55. };
-    let action = if compact { 32. } else { 37. };
-    let slider_h = if compact { 34. } else { 52. };
+    let row = if compact { 42. } else { 55. };
+    let action = if compact { 31. } else { 37. };
+    let slider_h = if compact { 32. } else { 52. };
     let expanded = fixed + 3. * row + 4. * action + 2. * slider_h;
     let height = if u.glass {
         expanded
@@ -348,10 +349,10 @@ fn settings(u: &mut Ui, d: &mut Draw) {
     } else {
         t::CTRL_WIN.get()
     };
-    let version = env!("CARGO_PKG_VERSION").trim_end_matches(".0");
+    updates::footer(u, d, x, top, w);
     d.fit_text(
-        &format!("Luma {version}    ·    {mode}"),
-        [x + 18., top, w - 36., 20.],
+        mode,
+        [x + 18., top + 23., w - 36., 19.],
         12.,
         u.muted(),
         false,
@@ -682,6 +683,7 @@ pub fn paint(u: &mut Ui, m: &Model, d: &mut Draw) {
     match u.popup {
         Pop::None | Pop::Guide => (),
         Pop::Settings => settings(u, d),
+        Pop::Update => updates::details(u, d),
         Pop::Power => power(u, d),
         Pop::Confirm(key) => confirm(u, d, key),
         Pop::Letters => letters(u, d),

@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.14.1">
+  <img src="docs/badges/version.svg" alt="version v0.15.0">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.09 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.18 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -48,7 +48,7 @@
 
 ## Quick start
 
-Extract the portable Windows x64 package `Luma-0.14.1-win64.zip`. Keep `luma-start.exe` and `Luma.ico` in the same folder, then double-click `luma-start.exe`. You can also [build from source](#build-from-source).
+Extract the portable Windows x64 package [`Luma-0.15.0-win64.zip`](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/Luma-0.15.0-win64.zip). Keep `luma-start.exe` and `Luma.ico` in the same folder, then double-click `luma-start.exe`. You can also [build from source](#build-from-source).
 
 Luma supports the 10 languages listed above. The default, **Use system language**, follows your Windows display language and falls back to English. Use the globe at the top of the guide to switch languages. The change takes effect immediately and is saved separately from startup settings. Preview mode skips saving.
 
@@ -122,6 +122,17 @@ Windows supplies app names. Luma translates the default tile group titles and ke
 </details>
 
 <details>
+<summary><strong>How do I check for Luma updates or turn off reminders?</strong></summary>
+
+Open the gear menu and check for updates next to the version number at the bottom. A red dot on the gear signals a new stable release. Read the release notes, then choose a reminder in 24 hours or skip this version until a newer one arrives. A manual check can still find a skipped release.
+
+Automatic checks are on by default. Luma checks [GitHub Releases](https://github.com/ZeroByteReaper/Luma/releases) in the background 30 seconds after startup and every 24 hours after that. Failed background checks stay silent. To opt out, turn off automatic checks under **Startup** in the guide and click **Get started** to save.
+
+Luma opens the GitHub release page only when you click its button. It never downloads or installs updates automatically. Checks send no local files, app lists or search queries. Preview and diagnostic modes skip GitHub requests. Luma caches update status in `updates-v1.json`.
+
+</details>
+
+<details>
 <summary><strong>How do I restore the Windows Start menu or quit Luma?</strong></summary>
 
 Under **Language, startup and guide**, choose **Keep the Windows Start menu**, then click **Get started**. To keep Luma from running the next time you sign in, turn off **Start with Windows** and save before choosing **Quit Luma** from the gear menu.
@@ -181,7 +192,7 @@ When reporting an issue, include your Luma and Windows versions, how you open th
 
 ## Star history
 
-The GitHub star history chart will appear here once the repository is public.
+[![Luma Star History](https://api.star-history.com/svg?repos=ZeroByteReaper/Luma&type=Date)](https://www.star-history.com/#ZeroByteReaper/Luma&Date)
 
 ## License
 

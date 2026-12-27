@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.14.1">
+  <img src="docs/badges/version.svg" alt="version v0.15.0">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.09 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.18 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -48,7 +48,7 @@
 
 ## 시작하기
 
-Windows x64용 포터블 패키지 `Luma-0.14.1-win64.zip`의 압축을 풉니다. `luma-start.exe`와 `Luma.ico`를 같은 폴더에 두고 `luma-start.exe`를 두 번 클릭하세요. [소스에서 직접 빌드](#소스에서-빌드하기)할 수도 있습니다.
+Windows x64용 포터블 패키지 [`Luma-0.15.0-win64.zip`](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/Luma-0.15.0-win64.zip)의 압축을 풉니다. `luma-start.exe`와 `Luma.ico`를 같은 폴더에 두고 `luma-start.exe`를 두 번 클릭하세요. [소스에서 직접 빌드](#소스에서-빌드하기)할 수도 있습니다.
 
 Luma는 위에 나열된 10개 언어를 지원합니다. 기본값인 ‘시스템 언어 사용’을 선택하면 Windows 표시 언어를 따르며, 지원하지 않는 언어인 경우 영어로 표시됩니다. 가이드 상단의 지구본 아이콘을 눌러 언어를 바꾸세요. 변경 사항은 즉시 적용되고 시작 설정과 별도로 저장됩니다. 미리 보기 모드에서는 저장되지 않습니다.
 
@@ -122,6 +122,17 @@ Luma 폴더에서 PowerShell을 열고 `.\luma-start.exe --guide`를 실행하�
 </details>
 
 <details>
+<summary><strong>Luma 업데이트를 확인하거나 자동 확인을 끄려면 어떻게 하나요?</strong></summary>
+
+톱니바퀴 메뉴 하단의 버전 번호 옆에서 업데이트를 직접 확인하세요. 톱니바퀴에 빨간 점이 표시되면 새 정식 버전이 있다는 뜻입니다. 변경 사항을 읽고 24시간 후에 다시 알림을 받거나 다음 버전이 나올 때까지 이번 버전을 건너뛸 수 있습니다. 직접 확인하면 건너뛴 버전도 다시 표시됩니다.
+
+자동 확인은 기본으로 켜져 있습니다. Luma는 시작하고 30초 뒤에 백그라운드에서 [GitHub Releases](https://github.com/ZeroByteReaper/Luma/releases)를 확인하며 이후 24시간마다 확인합니다. 자동 확인에 실패해도 알림이 표시되지 않습니다. 끄려면 가이드의 ‘시작 설정’에서 자동 확인을 끄고 ‘시작하기’를 눌러 저장하세요.
+
+GitHub 릴리스 페이지는 버튼을 누를 때만 열립니다. Luma는 업데이트를 자동으로 다운로드하거나 설치하지 않습니다. 확인할 때 로컬 파일, 앱 목록, 검색어를 전송하지 않습니다. 미리 보기 및 진단 모드에서는 GitHub에 연결하지 않습니다. 업데이트 상태는 `updates-v1.json`에 저장됩니다.
+
+</details>
+
+<details>
 <summary><strong>Windows 시작 메뉴를 복원하거나 Luma를 종료하려면 어떻게 하나요?</strong></summary>
 
 ‘언어, 시작 설정 및 사용 가이드’에서 ‘Windows 시작 메뉴 유지’를 선택하고 ‘시작하기’를 클릭하세요. 다음 로그인 때도 Luma가 실행되지 않도록 하려면 먼저 ‘Windows 시작 시 실행’을 끄고 저장한 다음 톱니바퀴 메뉴에서 ‘Luma 종료’를 선택하세요.
@@ -181,7 +192,7 @@ Copy-Item .\Luma.ico .\target\release\
 
 ## Star history
 
-저장소가 공개되면 여기에 GitHub 스타 수의 변화를 보여 주는 차트를 표시합니다.
+[![Luma Star History](https://api.star-history.com/svg?repos=ZeroByteReaper/Luma&type=Date)](https://www.star-history.com/#ZeroByteReaper/Luma&Date)
 
 ## 라이선스
 

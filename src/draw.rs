@@ -62,6 +62,14 @@ struct Font {
 
 type IconKey = (*const Icon, u32, u32);
 
+struct Paragraph {
+    text: String,
+    width: f32,
+    size: f32,
+    layout: IDWriteTextLayout,
+    height: f32,
+}
+
 // Text layouts are device independent. They can survive a short hide without
 // keeping either large bitmap or any render-target-dependent object alive.
 pub struct TextCache {
@@ -82,6 +90,8 @@ pub enum Backend {
 pub struct Draw {
     factory: ID2D1Factory,
     text_cache: TextCache,
+    // Keep only the current wrapped paragraph. It expires with the bitmap.
+    paragraph: Option<Paragraph>,
     target: ID2D1RenderTarget,
     bitmap: Option<IWICBitmap>,
     brush: ID2D1SolidColorBrush,
@@ -148,6 +158,7 @@ impl Draw {
             Ok(Self {
                 factory,
                 text_cache,
+                paragraph: None,
                 target,
                 bitmap,
                 brush,
@@ -170,6 +181,7 @@ impl Draw {
             self.text_cache.fonts.clear();
             self.text_cache.layouts.clear();
             self.text_cache.widths.clear();
+            self.paragraph = None;
         }
         unsafe {
             if dirty.is_none() {
@@ -240,13 +252,13 @@ impl Draw {
             }
         }
     }
-    pub fn clip(&mut self, r: Rect) {
+    pub fn clip(&self, r: Rect) {
         unsafe {
             self.target
                 .PushAxisAlignedClip(&rect(r), D2D1_ANTIALIAS_MODE_ALIASED)
         }
     }
-    pub fn pop(&mut self) {
+    pub fn pop(&self) {
         unsafe { self.target.PopAxisAlignedClip() }
     }
     pub fn fill(&mut self, r: Rect, radius: f32, c: Color) {
@@ -486,6 +498,76 @@ impl Draw {
             size
         };
         self.text(s, r, size, c, bold, center);
+    }
+    /// Wrap at Unicode line breaks and return the total scrollable text height.
+    /// Only the viewport changes on scroll, so reuse the native layout.
+    pub fn paragraph(
+        &mut self,
+        s: &str,
+        view: Rect,
+        size: f32,
+        c: Color,
+        scroll: f32,
+    ) -> Result<f32> {
+        let [x, y, width, height] = view;
+        if self
+            .paragraph
+            .as_ref()
+            .is_none_or(|p| p.width != width || p.size != size || p.text != s)
+        {
+            let font = self
+                .font(Font {
+                    size: size.to_bits(),
+                    bold: false,
+                    center: false,
+                    symbol: false,
+                })?
+                .clone();
+            let utf16: Vec<_> = s.encode_utf16().collect();
+            let mut metrics = DWRITE_TEXT_METRICS::default();
+            // DirectWrite copies the UTF-16 input and formatting into the layout.
+            // Change only the new layout, leaving the shared label font untouched.
+            let layout = unsafe {
+                let layout = self
+                    .text_cache
+                    .write
+                    .CreateTextLayout(&utf16, &font, width, 1_000_000.)?;
+                layout.SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR)?;
+                layout.SetTrimming(&DWRITE_TRIMMING::default(), None)?;
+                layout.SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP)?;
+                layout.SetLineSpacing(
+                    DWRITE_LINE_SPACING_METHOD_UNIFORM,
+                    size * 1.6,
+                    size * 1.2,
+                )?;
+                layout.GetMetrics(&mut metrics)?;
+                layout
+            };
+            self.paragraph = Some(Paragraph {
+                text: s.to_owned(),
+                width,
+                size,
+                layout,
+                height: metrics.height.ceil(),
+            });
+        }
+        let paragraph = self.paragraph.as_ref().unwrap();
+        let full = paragraph.height;
+        if self.visible(view) {
+            let offset = scroll.clamp(0., (full - height).max(0.));
+            self.clip(view);
+            unsafe {
+                self.brush.SetColor(&color(c));
+                self.target.DrawTextLayout(
+                    point(x, y - offset),
+                    &paragraph.layout,
+                    &self.brush,
+                    D2D1_DRAW_TEXT_OPTIONS_CLIP,
+                );
+            }
+            self.pop();
+        }
+        Ok(full)
     }
     fn label(&mut self, s: &str, r: Rect, c: Color, key: Font) {
         if s.is_empty() || r[2] <= 0. || r[3] <= 0. || !self.visible(r) {

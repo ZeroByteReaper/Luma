@@ -202,6 +202,8 @@ pub mod menus;
 pub mod messages;
 pub mod surface;
 pub mod tour;
+pub mod update_status;
+pub mod updates;
 
 #[cfg(test)]
 mod tests {

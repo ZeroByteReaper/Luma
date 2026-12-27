@@ -21,6 +21,7 @@ mod search;
 mod startup;
 mod trigger;
 mod ui;
+mod update;
 mod watch;
 
 use i18n::messages as msg;
@@ -181,6 +182,7 @@ const FOCUS_SEARCH: u32 = WM_APP + 9;
 struct Host {
     hwnd: HWND,
     model: Model,
+    updater: update::Checker,
     ui: Ui,
     draw: Option<draw::Draw>,
     text_cache: Option<draw::TextCache>,
@@ -224,6 +226,7 @@ impl Host {
         Ok(Self {
             hwnd,
             model: Model::default(),
+            updater: update::Checker::default(),
             ui: Ui {
                 prefs,
                 user: std::env::var("USERNAME").unwrap_or_else(|_| msg::USER.get().into()),
@@ -414,6 +417,9 @@ impl Host {
             panel::bounds()
         }
         .ok_or("monitor bounds")?;
+        if self.ui.popup == Pop::Update {
+            self.popup(Pop::None);
+        }
         if self.ui.popup == Pop::Guide {
             self.play_guide(false);
         }
@@ -426,6 +432,7 @@ impl Host {
         self.ui = Ui {
             user: std::mem::take(&mut self.ui.user),
             arke: std::mem::take(&mut self.ui.arke),
+            updates: std::mem::take(&mut self.ui.updates),
             replace: self.ui.replace,
             expanded: self.ui.expanded,
             mouse: [-500., -500.],
@@ -452,7 +459,7 @@ impl Host {
             self.popup(Pop::Power)
         }
         if let Some(step) = step {
-            self.ui.guide = guide::Draft::new(step, self.ui.replace);
+            self.ui.guide = guide::Draft::new(step, self.ui.replace, self.ui.updates.auto);
             self.popup(Pop::Guide);
             self.play_guide(true);
         }
@@ -534,6 +541,7 @@ impl Host {
                 self.repaint_frame(self.hover_frame)
             }
             GUIDE_FRAME => self.tick_guide(),
+            update::DUE => self.update_due(),
             CLOCK => self.repaint(),
             RELEASE => self.release_idle(),
             EXPORT if self.model.rx.is_none() && self.export => {
@@ -561,6 +569,7 @@ impl Host {
             ]
         };
         match msg {
+            update::DONE => self.update_done(),
             GUIDE => {
                 if let Err(e) = self.show_view(Some(guide::Step::Intro)) {
                     trace(&format!("guide failed {e}"));
@@ -718,9 +727,16 @@ unsafe fn preprocess(hwnd: HWND, msg: &MSG) -> bool {
         return false;
     }
     let key = VIRTUAL_KEY(msg.wParam.0 as u16);
-    let slider_key = matches!(key, VK_LEFT | VK_RIGHT | VK_HOME | VK_END)
-        && HOST.with_borrow(|host| host.as_ref().is_some_and(|host| host.slider_focused()));
-    if slider_key
+    let navigation = matches!(
+        key,
+        VK_LEFT | VK_RIGHT | VK_HOME | VK_END | VK_PRIOR | VK_NEXT
+    ) && HOST.with_borrow(|host| {
+        host.as_ref().is_some_and(|host| {
+            (host.slider_focused() && !matches!(key, VK_PRIOR | VK_NEXT))
+                || (host.ui.popup == Pop::Update && !matches!(key, VK_LEFT | VK_RIGHT))
+        })
+    });
+    if navigation
         || matches!(key, VK_RETURN | VK_UP | VK_DOWN | VK_ESCAPE | VK_TAB)
         || (matches!(key, VK_K | VK_F | VK_A) && GetKeyState(VK_CONTROL.0 as i32) < 0)
     {
@@ -764,6 +780,7 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> 
             SetTimer(Some(hwnd), SETTLE_TIMER, 8500, None);
         }
         GUIDE
+        | update::DONE
         | START
         | SHOW
         | INDEX
@@ -867,8 +884,9 @@ unsafe fn run() -> AnyResult<()> {
     let mut host = Host::new(hwnd)?;
     let preview = host.export || std::env::args().any(|x| x == "--preview");
     host.preview = preview || std::env::args().any(|x| x == "--diagnose");
-    let (mode, first) = guide::load(&data());
+    let (mode, auto, first) = guide::load(&data());
     host.ui.replace = mode;
+    host.init_updates(auto);
     host.model.scan(hwnd, Scan::Initial);
     let hook = if preview {
         None
@@ -881,7 +899,7 @@ unsafe fn run() -> AnyResult<()> {
     if !autostart || (!preview && hook.is_none()) {
         if guide || (first && !host.preview && !autostart) {
             host.show_view(Some(guide::Step::Intro))?;
-            if first && !host.preview && guide::save(&data(), mode).is_err() {
+            if first && !host.preview && guide::save(&data(), mode, auto).is_err() {
                 host.ui.note(msg::NO_LAUNCH_PREF.get());
                 host.repaint();
             }

@@ -2,7 +2,7 @@
 //! Direct2D surface. Only an explicit Apply can change a login item.
 use crate::{
     draw::{Draw, Rect},
-    i18n::{tour as t, Language},
+    i18n::{tour as t, update_status, Language},
     ui::{Act, Light},
     *,
 };
@@ -35,6 +35,7 @@ pub enum Action {
     Demo(Demo),
     Replace(bool),
     Login,
+    AutoUpdates,
     Apply,
     Dismiss,
 }
@@ -46,18 +47,20 @@ pub struct Draft {
     demo: Demo,
     replace: bool,
     login: bool,
+    auto_updates: bool,
     original_login: bool,
     login_unavailable: bool,
     motion: motion::Motion,
 }
 impl Draft {
-    pub fn new(step: Step, replace: bool) -> Self {
+    pub fn new(step: Step, replace: bool, auto_updates: bool) -> Self {
         let state = startup::enabled();
         let login = state.unwrap_or(false);
         Self {
             step,
             replace,
             login,
+            auto_updates,
             original_login: login,
             login_unavailable: state.is_err(),
             ..Self::default()
@@ -75,30 +78,42 @@ impl Draft {
 #[derive(Serialize, Deserialize)]
 struct Launch {
     replace_start: bool,
+    #[serde(default = "default_updates")]
+    auto_updates: bool,
+}
+fn default_updates() -> bool {
+    true
 }
 const FILE: &str = "launch-v1.json";
 
-pub fn load(dir: &Path) -> (bool, bool) {
+// Replacement, automatic updates, and whether to open the first-run guide.
+pub fn load(dir: &Path) -> (bool, bool, bool) {
     match fs::read(dir.join(FILE)) {
         Ok(bytes) => match serde_json::from_slice::<Launch>(&bytes) {
-            Ok(launch) => (launch.replace_start, false),
-            Err(_) => (false, true),
+            Ok(launch) => (launch.replace_start, launch.auto_updates, false),
+            Err(_) => (false, true, true),
         },
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
             // Before 0.14 every running installation owned the Start gesture.
             let upgrading = ["layout-v2.json", "effects-v1.json", "added-v1.json"]
                 .iter()
                 .any(|file| dir.join(file).is_file());
-            (upgrading, true)
+            (upgrading, true, true)
         }
-        Err(_) => (false, true),
+        Err(_) => (false, true, true),
     }
 }
 
-pub fn save(dir: &Path, replace_start: bool) -> std::io::Result<()> {
+pub fn save(dir: &Path, replace_start: bool, auto_updates: bool) -> std::io::Result<()> {
     let path = dir.join(FILE);
     let temp = path.with_extension("tmp");
-    fs::write(&temp, serde_json::to_vec(&Launch { replace_start })?)?;
+    fs::write(
+        &temp,
+        serde_json::to_vec(&Launch {
+            replace_start,
+            auto_updates,
+        })?,
+    )?;
     fs::rename(temp, path)
 }
 
@@ -150,9 +165,9 @@ impl Host {
             if changed {
                 startup::set(draft.login)?;
             }
-            if save(&data(), draft.replace).is_err() {
+            if save(&data(), draft.replace, draft.auto_updates).is_err() {
                 if changed && startup::set(draft.original_login).is_err() {
-                    self.ui.guide = Draft::new(Step::Launch, self.ui.replace);
+                    self.ui.guide = Draft::new(Step::Launch, self.ui.replace, self.ui.updates.auto);
                     self.ui.guide.motion = draft.motion;
                     return Err(t::SAVE_FAILED.get());
                 }
@@ -160,6 +175,7 @@ impl Host {
             }
             trigger::set_replacement(draft.replace);
             self.ui.replace = draft.replace;
+            self.change_update_mode(draft.auto_updates);
         }
         Ok(())
     }
@@ -211,6 +227,7 @@ impl Host {
                 self.ui.guide.replace = value;
                 self.ui.guide.motion.restart();
             }
+            Action::AutoUpdates => self.ui.guide.auto_updates = !self.ui.guide.auto_updates,
             Action::Login => {
                 if self.ui.guide.login_unavailable {
                     // The user may have fixed the startup item or changed
@@ -444,7 +461,7 @@ fn launch(u: &mut Ui, d: &mut Draw) {
     option(
         u,
         d,
-        172.,
+        167.,
         Action::Replace(false),
         '\u{e765}',
         t::KEEP.get(),
@@ -453,45 +470,63 @@ fn launch(u: &mut Ui, d: &mut Draw) {
     option(
         u,
         d,
-        254.,
+        246.,
         Action::Replace(true),
         '\u{e80f}',
         t::REPLACE.get(),
         t::PRESS_WIN_OR_CLICK.get(),
     );
-    d.line(44., 349., 370., 349., u.line_color(), 1.);
-    let r = [32., 363., 350., 72.];
-    if target(u, d, r, Action::Login, 14.) {
-        d.fill(r, 14., u.hover_color());
-    }
-    u.proximity(d, r, 14., Light::Row);
-    d.glyph('\u{e945}', [46., 379., 38., 38.], 19., u.muted());
-    d.fit_text(
-        t::LOGIN.get(),
-        [98., 376., 215., 22.],
-        15.,
-        u.fg(),
-        true,
-        false,
-    );
+    d.line(44., 330., 370., 330., u.line_color(), 1.);
     let hint = if u.guide.login_unavailable {
         t::LOGIN_UNAVAILABLE.get()
     } else {
         t::LOGIN_HINT.get()
     };
-    d.fit_text(hint, [98., 401., 215., 20.], 12.5, u.muted(), false, false);
-    let track = [322., 388., 42., 22.];
-    let on = u.guide.login;
-    if on {
-        d.fill(track, 11., 0xff346ae7);
-    } else {
-        d.stroke(track, 11., u.muted(), 1.1);
+    for (y, action, icon, label, desc, on) in [
+        (
+            336.,
+            Action::Login,
+            '\u{e945}',
+            t::LOGIN.get(),
+            hint,
+            u.guide.login,
+        ),
+        (
+            402.,
+            Action::AutoUpdates,
+            '\u{e895}',
+            update_status::AUTO.get(),
+            update_status::HINT.get(),
+            u.guide.auto_updates,
+        ),
+    ] {
+        let r = [32., y, 350., 62.];
+        if target(u, d, r, action, 14.) {
+            d.fill(r, 14., u.hover_color());
+        }
+        u.proximity(d, r, 14., Light::Row);
+        d.glyph(icon, [46., y + 12., 38., 38.], 19., u.muted());
+        d.fit_text(label, [98., y + 8., 215., 22.], 15., u.fg(), true, false);
+        d.fit_text(
+            desc,
+            [98., y + 32., 215., 20.],
+            12.5,
+            u.muted(),
+            false,
+            false,
+        );
+        let track = [322., y + 20., 42., 22.];
+        if on {
+            d.fill(track, 11., 0xff346ae7);
+        } else {
+            d.stroke(track, 11., u.muted(), 1.1);
+        }
+        d.fill(
+            [if on { 345. } else { 327. }, y + 24., 14., 14.],
+            7.,
+            if on { 0xffffffff } else { u.muted() },
+        );
     }
-    d.fill(
-        [if on { 345. } else { 327. }, 392., 14., 14.],
-        7.,
-        if on { 0xffffffff } else { u.muted() },
-    );
 }
 
 fn footer(u: &mut Ui, d: &mut Draw) {
@@ -694,17 +729,19 @@ mod tests {
     fn fresh_install_upgrade_and_saved_modes() -> std::io::Result<()> {
         let dir = std::env::temp_dir().join(format!("luma-mode-test-{}", std::process::id()));
         fs::create_dir(&dir)?;
-        assert_eq!(load(&dir), (false, true));
+        assert_eq!(load(&dir), (false, true, true));
         let previous = dir.join("layout-v2.json");
         fs::write(&previous, b"{}")?;
-        assert_eq!(load(&dir), (true, true));
+        assert_eq!(load(&dir), (true, true, true));
+        fs::write(dir.join(FILE), br#"{"replace_start":true}"#)?;
+        assert_eq!(load(&dir), (true, true, false));
         for value in [false, true, false] {
-            save(&dir, value)?;
-            assert_eq!(load(&dir), (value, false));
+            save(&dir, value, !value)?;
+            assert_eq!(load(&dir), (value, !value, false));
         }
         assert_eq!(fs::read(&previous)?, b"{}");
         fs::write(dir.join(FILE), b"bad input")?;
-        assert_eq!(load(&dir), (false, true));
+        assert_eq!(load(&dir), (false, true, true));
         fs::remove_file(previous)?;
         fs::remove_file(dir.join(FILE))?;
         fs::remove_dir(dir)

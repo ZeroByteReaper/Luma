@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.14.1">
+  <img src="docs/badges/version.svg" alt="version v0.15.0">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.09 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.18 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -48,7 +48,7 @@
 
 ## 快速开始
 
-解压 Windows x64 便携包 `Luma-0.14.1-win64.zip`，将 `luma-start.exe` 和 `Luma.ico` 放在同一目录，双击 `luma-start.exe` 即可运行。也可以[从源码构建](#从源码构建)。
+解压 Windows x64 便携包 [`Luma-0.15.0-win64.zip`](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/Luma-0.15.0-win64.zip)，将 `luma-start.exe` 和 `Luma.ico` 放在同一目录，双击 `luma-start.exe` 即可运行。也可以[从源码构建](#从源码构建)。
 
 Luma 支持上方列出的 10 种语言，默认选择「跟随系统」。若 Windows 显示语言不在其中，界面使用英语。点击引导页顶部的地球图标即可切换，选择立即生效并单独保存，无需更改启动设置。预览模式下不会保存。
 
@@ -122,6 +122,17 @@ Luma 支持上方列出的 10 种语言，默认选择「跟随系统」。若 W
 </details>
 
 <details>
+<summary><strong>怎样检查 Luma 更新或关闭提醒？</strong></summary>
+
+点击右上角齿轮，在菜单底部的版本号旁手动检查更新。齿轮上的红点表示有新的正式版。查看更新日志后，可以选择 24 小时后再提醒，也可以跳过这次更新，等下一版发布后再收到提醒。手动检查仍可找到跳过的版本。
+
+自动检查默认开启。Luma 启动 30 秒后会在后台检查 [GitHub Releases](https://github.com/ZeroByteReaper/Luma/releases)，之后每 24 小时检查一次。后台检查失败时不会弹窗。要关闭自动检查，在引导页的「启动设置」里关闭对应开关，点击「开始使用」保存。
+
+只有点击发布页按钮才会打开 GitHub，Luma 不会自动下载或安装。检查时不发送本地文件、应用列表或搜索内容。预览和诊断模式不连接 GitHub，更新状态缓存在 `updates-v1.json`。
+
+</details>
+
+<details>
 <summary><strong>怎样恢复原生开始菜单，或退出 Luma？</strong></summary>
 
 在「语言、启动设置与使用指南」中选择「保留 Windows 开始菜单」，点击「开始使用」。如果希望下次登录也不运行 Luma，先关闭「开机自启动」并保存，再从齿轮菜单选择「退出 Luma」。
@@ -181,7 +192,7 @@ Copy-Item .\Luma.ico .\target\release\
 
 ## Star history
 
-仓库公开后，这里将显示 GitHub 星标数量的变化。
+[![Luma Star History](https://api.star-history.com/svg?repos=ZeroByteReaper/Luma&type=Date)](https://www.star-history.com/#ZeroByteReaper/Luma&Date)
 
 ## 许可证
 

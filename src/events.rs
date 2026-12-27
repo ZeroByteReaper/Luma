@@ -55,6 +55,7 @@ impl Host {
     pub fn popup(&mut self, next: Pop) {
         self.cancel_slider();
         let u = &mut self.ui;
+        let leaving_update = u.popup == Pop::Update && next != Pop::Update;
         if matches!(u.popup, Pop::Name(_)) {
             input::set(&u.query, false)
         }
@@ -73,6 +74,9 @@ impl Host {
         u.pop_scroll = 0.;
         u.pop_max = 0.;
         u.down = None;
+        if leaving_update {
+            self.reset_update_view();
+        }
     }
     pub fn typing(&mut self) {
         if matches!(self.ui.popup, Pop::Name(_)) {
@@ -157,6 +161,17 @@ impl Host {
                 return;
             }
             Act::Settings => return self.popup(Pop::Settings),
+            Act::CheckUpdate => return self.check_updates(true),
+            Act::ShowUpdate => {
+                if self.ui.updates.available.is_some() {
+                    self.popup(Pop::Update);
+                }
+                return;
+            }
+            Act::OpenRelease => return self.open_release(),
+            Act::RemindLater | Act::SkipVersion => {
+                return self.dismiss_release(a == Act::SkipVersion)
+            }
             Act::Guide(action) => return self.guide_action(action),
             Act::Letters => return self.popup(Pop::Letters),
             Act::Jump(c) => {
@@ -290,6 +305,26 @@ impl Host {
     pub unsafe fn keyboard(&mut self, v: VIRTUAL_KEY) {
         if self.ui.popup == Pop::Guide {
             return self.guide_key(v);
+        }
+        if self.ui.popup == Pop::Update {
+            let u = &mut self.ui;
+            match v {
+                VK_ESCAPE => return self.popup(Pop::Settings),
+                VK_HOME => {
+                    u.pop_scroll = 0.;
+                    return;
+                }
+                VK_END => {
+                    u.pop_scroll = u.pop_max;
+                    return;
+                }
+                VK_PRIOR | VK_NEXT => {
+                    let dy = if v == VK_PRIOR { -112. } else { 112. };
+                    u.pop_scroll = (u.pop_scroll + dy).clamp(0., u.pop_max);
+                    return;
+                }
+                _ => (),
+            }
         }
         if self.ui.slider_origin.is_some() && v != VK_ESCAPE {
             return;

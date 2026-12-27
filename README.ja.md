@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.14.1">
+  <img src="docs/badges/version.svg" alt="version v0.15.0">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.09 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.18 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -48,7 +48,7 @@
 
 ## はじめに
 
-Windows x64 向けのポータブル版 `Luma-0.14.1-win64.zip` を展開します。`luma-start.exe` と `Luma.ico` を同じフォルダーに置いたまま、`luma-start.exe` をダブルクリックしてください。[ソースからビルド](#ソースからビルド)することもできます。
+Windows x64 向けのポータブル版 [`Luma-0.15.0-win64.zip`](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/Luma-0.15.0-win64.zip) を展開します。`luma-start.exe` と `Luma.ico` を同じフォルダーに置いたまま、`luma-start.exe` をダブルクリックしてください。[ソースからビルド](#ソースからビルド)することもできます。
 
 Luma は上記の 10 言語に対応しています。既定の「システム言語に合わせる」では Windows の表示言語を使用し、未対応の場合は英語で表示します。ガイド上部の地球アイコンで変更すると、すぐに反映され、起動設定とは別に保存されます。プレビュー時は保存されません。
 
@@ -122,6 +122,17 @@ Luma のフォルダーで PowerShell を開き、`.\luma-start.exe --guide` を
 </details>
 
 <details>
+<summary><strong>Luma の更新を確認したり、自動チェックをオフにしたりするには？</strong></summary>
+
+歯車メニューの下部にあるバージョン番号の横から手動で確認できます。歯車の赤い点は新しい正式版のお知らせです。変更内容を確認し、24 時間後に再通知するか、次のバージョンが出るまで今回の更新をスキップできます。スキップした版も手動で確認できます。
+
+自動チェックは既定でオンです。Luma の起動から 30 秒後、その後は 24 時間ごとにバックグラウンドで [GitHub Releases](https://github.com/ZeroByteReaper/Luma/releases) を確認します。自動チェックに失敗しても通知は表示されません。無効にするにはガイドの「起動設定」で自動チェックをオフにし、「始める」をクリックして保存します。
+
+GitHub のリリースページはボタンを押したときだけ開きます。自動ダウンロードや自動インストールは行いません。確認時にローカルファイル、アプリ一覧、検索内容を送信することはありません。プレビュー・診断モードでは GitHub に接続しません。更新状況は `updates-v1.json` に保存されます。
+
+</details>
+
+<details>
 <summary><strong>Windows のスタートメニューに戻すには？ Luma を終了するには？</strong></summary>
 
 「言語・起動設定・使い方」で「Windows のスタートを維持」を選び、「始める」をクリックします。次回のサインイン時にも Luma を起動したくない場合は、「Windows と同時に起動」をオフにして保存してから、歯車メニューで「Luma を終了」を選びます。
@@ -181,7 +192,7 @@ Copy-Item .\Luma.ico .\target\release\
 
 ## Star history
 
-リポジトリの公開後、GitHub のスター数の推移をここに表示します。
+[![Luma Star History](https://api.star-history.com/svg?repos=ZeroByteReaper/Luma&type=Date)](https://www.star-history.com/#ZeroByteReaper/Luma&Date)
 
 ## ライセンス
 

@@ -15,6 +15,7 @@ pub enum Pop {
     #[default]
     None,
     Settings,
+    Update,
     Guide,
     Power,
     Confirm(&'static str),
@@ -40,6 +41,11 @@ pub enum Act {
     Rename(usize),
     NewGroup,
     Settings,
+    CheckUpdate,
+    ShowUpdate,
+    OpenRelease,
+    RemindLater,
+    SkipVersion,
     Guide(guide::Action),
     Power,
     PowerOp(&'static str),
@@ -98,6 +104,7 @@ pub struct Ui {
     pub prefs: effects::Effects,
     pub replace: bool,
     pub guide: guide::Draft,
+    pub updates: crate::update::View,
     pub track: Rect,
     pub blur_track: Rect,
     pub slider_origin: Option<u8>,
@@ -725,11 +732,21 @@ impl Ui {
         );
         r = [w - 57., 16., 40., 40.];
         self.lens(d, r, button_rad);
-        if self.add(r, Act::Settings) || self.popup == Pop::Settings {
+        if self.add(r, Act::Settings) || matches!(self.popup, Pop::Settings | Pop::Update) {
             d.fill(r, button_rad, self.hover_color())
         }
         self.proximity(d, r, button_rad, Light::Button);
         d.glyph('\u{e713}', r, 20., self.fg());
+        if self.updates.notify {
+            let dot = [r[0] + 27., r[1] + 5., 9., 9.];
+            d.fill(dot, 4.5, 0xffff494f);
+            d.stroke(
+                dot,
+                4.5,
+                if self.dark { 0xff303b4b } else { 0xffffffff },
+                1.4,
+            );
+        }
         // The bottom rail shares the same sampled field as the search and app panels.
         let y = h - 47.;
         let rail_rad = self.control_radius(19.);

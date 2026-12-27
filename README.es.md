@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.14.1">
+  <img src="docs/badges/version.svg" alt="version v0.15.0">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.09 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.18 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -48,7 +48,7 @@
 
 ## Primeros pasos
 
-Descomprime el paquete portátil para Windows x64 `Luma-0.14.1-win64.zip`. Deja `luma-start.exe` y `Luma.ico` en la misma carpeta y haz doble clic en `luma-start.exe`. También puedes [compilar Luma desde el código fuente](#compilar-desde-el-código-fuente).
+Descomprime el paquete portátil para Windows x64 [`Luma-0.15.0-win64.zip`](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/Luma-0.15.0-win64.zip). Deja `luma-start.exe` y `Luma.ico` en la misma carpeta y haz doble clic en `luma-start.exe`. También puedes [compilar Luma desde el código fuente](#compilar-desde-el-código-fuente).
 
 Luma admite los 10 idiomas indicados arriba. La opción predeterminada **Usar el idioma del sistema** usa el idioma de pantalla de Windows o el inglés si ese idioma no está disponible. Para cambiarlo, pulsa el globo terráqueo de la parte superior de la guía. El cambio se aplica de inmediato y se guarda por separado de los ajustes de inicio. En la vista previa no se guarda.
 
@@ -122,6 +122,17 @@ Windows proporciona los nombres de las aplicaciones. Luma traduce los nombres pr
 </details>
 
 <details>
+<summary><strong>¿Cómo busco actualizaciones de Luma o desactivo la búsqueda automática?</strong></summary>
+
+Abre el menú del engranaje y busca actualizaciones junto al número de versión, en la parte inferior. Un punto rojo en el engranaje indica que hay una nueva versión estable. Tras leer las novedades, puedes pedir otro aviso en 24 horas u omitir esta versión hasta la siguiente. La búsqueda manual sigue mostrando la versión omitida.
+
+La búsqueda automática está activada de forma predeterminada. Luma consulta [GitHub Releases](https://github.com/ZeroByteReaper/Luma/releases) en segundo plano 30 segundos después de iniciarse y luego cada 24 horas. Si falla, no muestra avisos. Para desactivarla, abre «Inicio» en la guía, desactiva la búsqueda automática y pulsa «Empezar» para guardar.
+
+La página de GitHub solo se abre al pulsar el botón. Luma no descarga ni instala actualizaciones automáticamente. La comprobación no envía archivos locales, listas de aplicaciones ni búsquedas. Los modos de vista previa y diagnóstico no se conectan a GitHub. El estado se guarda en `updates-v1.json`.
+
+</details>
+
+<details>
 <summary><strong>¿Cómo recupero el menú Inicio de Windows o salgo de Luma?</strong></summary>
 
 En «Idioma, inicio y guía», elige «Mantener el menú Inicio de Windows» y pulsa «Empezar». Si tampoco quieres que Luma se ejecute al iniciar sesión, desactiva «Iniciar con Windows», guarda los cambios y selecciona «Salir de Luma» en el menú del engranaje.
@@ -181,7 +192,7 @@ Al informar de un problema, incluye las versiones de Luma y Windows, el modo de 
 
 ## Star history
 
-Cuando el repositorio sea público, aquí se mostrará la evolución de las estrellas en GitHub.
+[![Luma Star History](https://api.star-history.com/svg?repos=ZeroByteReaper/Luma&type=Date)](https://www.star-history.com/#ZeroByteReaper/Luma&Date)
 
 ## Licencia
 
