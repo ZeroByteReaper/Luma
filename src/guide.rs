@@ -98,31 +98,6 @@ pub fn save(dir: &Path, replace_start: bool) -> std::io::Result<()> {
     fs::rename(temp, path)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn fresh_install_upgrade_and_saved_modes() -> std::io::Result<()> {
-        let dir = std::env::temp_dir().join(format!("luma-mode-test-{}", std::process::id()));
-        fs::create_dir(&dir)?;
-        assert_eq!(load(&dir), (false, true));
-        let previous = dir.join("layout-v2.json");
-        fs::write(&previous, b"{}")?;
-        assert_eq!(load(&dir), (true, true));
-        for value in [false, true, false] {
-            save(&dir, value)?;
-            assert_eq!(load(&dir), (value, false));
-        }
-        assert_eq!(fs::read(&previous)?, b"{}");
-        fs::write(dir.join(FILE), b"bad input")?;
-        assert_eq!(load(&dir), (false, true));
-        fs::remove_file(previous)?;
-        fs::remove_file(dir.join(FILE))?;
-        fs::remove_dir(dir)
-    }
-}
-
 impl Host {
     pub(super) unsafe fn play_guide(&mut self, enabled: bool) {
         let play = enabled
@@ -525,4 +500,29 @@ pub fn paint(u: &mut Ui, d: &mut Draw, m: &Model) {
     let hot = target(u, d, close, Action::Dismiss, 15.);
     d.fill(close, 15., if hot { 0x65ffffff } else { 0x35ffffff });
     d.glyph('\u{e711}', close, 13., 0xffffffff);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fresh_install_upgrade_and_saved_modes() -> std::io::Result<()> {
+        let dir = std::env::temp_dir().join(format!("luma-mode-test-{}", std::process::id()));
+        fs::create_dir(&dir)?;
+        assert_eq!(load(&dir), (false, true));
+        let previous = dir.join("layout-v2.json");
+        fs::write(&previous, b"{}")?;
+        assert_eq!(load(&dir), (true, true));
+        for value in [false, true, false] {
+            save(&dir, value)?;
+            assert_eq!(load(&dir), (value, false));
+        }
+        assert_eq!(fs::read(&previous)?, b"{}");
+        fs::write(dir.join(FILE), b"bad input")?;
+        assert_eq!(load(&dir), (false, true));
+        fs::remove_file(previous)?;
+        fs::remove_file(dir.join(FILE))?;
+        fs::remove_dir(dir)
+    }
 }

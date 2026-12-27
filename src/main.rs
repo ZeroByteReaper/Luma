@@ -664,16 +664,16 @@ impl Host {
                 }
             }
             REDRAW => self.schedule(),
-            WM_SETTINGCHANGE | WM_THEMECHANGED | WM_DWMCOMPOSITIONCHANGED => {
-                if IsWindowVisible(hwnd).as_bool() {
-                    let (dark, on) = effects::theme();
-                    self.configure_glass(
-                        self.bounds,
-                        dark,
-                        self.ui.popup != Pop::Guide && on && self.ui.prefs.acrylic,
-                    );
-                    self.repaint()
-                }
+            WM_SETTINGCHANGE | WM_THEMECHANGED | WM_DWMCOMPOSITIONCHANGED
+                if IsWindowVisible(hwnd).as_bool() =>
+            {
+                let (dark, on) = effects::theme();
+                self.configure_glass(
+                    self.bounds,
+                    dark,
+                    self.ui.popup != Pop::Guide && on && self.ui.prefs.acrylic,
+                );
+                self.repaint()
             }
             _ => (),
         }

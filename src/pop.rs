@@ -622,7 +622,7 @@ pub fn paint(u: &mut Ui, m: &Model, d: &mut Draw) {
     u.track = [0.; 4];
     u.blur_track = [0.; 4];
     u.pop_max = 0.;
-    match u.popup.clone() {
+    match u.popup {
         Pop::None | Pop::Guide => (),
         Pop::Settings => settings(u, d),
         Pop::Power => power(u, d),

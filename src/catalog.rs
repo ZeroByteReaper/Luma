@@ -29,11 +29,12 @@ pub struct Icon {
 // bitmap: dim pixels in a straight image can still have RGB <= alpha.
 // Ignore hidden RGB in fully transparent padding when deciding the format.
 fn normalize_alpha(pixels: &mut [u8]) {
-    let straight = pixels.chunks_exact(4).any(|p| {
+    let (pixels, _) = pixels.as_chunks_mut::<4>();
+    let straight = pixels.iter().any(|p| {
         let a = p[3];
         a != 0 && p[..3].iter().any(|&v| v > a)
     });
-    for p in pixels.chunks_exact_mut(4) {
+    for p in pixels {
         let a = p[3];
         if a == 0 {
             p[..3].fill(0);
@@ -112,13 +113,15 @@ unsafe fn bitmap(bm: HBITMAP) -> Option<Icon> {
     if !(1..=MAX_ICON_SIDE).contains(&w) || !(1..=MAX_ICON_SIDE).contains(&h) {
         return None;
     }
-    let mut info = BITMAPINFO::default();
-    info.bmiHeader = BITMAPINFOHEADER {
-        biSize: size_of::<BITMAPINFOHEADER>() as _,
-        biWidth: w,
-        biHeight: -h,
-        biPlanes: 1,
-        biBitCount: 32,
+    let mut info = BITMAPINFO {
+        bmiHeader: BITMAPINFOHEADER {
+            biSize: size_of::<BITMAPINFOHEADER>() as _,
+            biWidth: w,
+            biHeight: -h,
+            biPlanes: 1,
+            biBitCount: 32,
+            ..Default::default()
+        },
         ..Default::default()
     };
     let mut bytes = vec![0u8; (w * h * 4) as usize];

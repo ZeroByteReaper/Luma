@@ -166,7 +166,7 @@ impl Surface {
     pub fn export(&mut self, path: PathBuf) -> AnyResult<()> {
         let (w, h) = (self.w as u32, self.h as u32);
         let mut rgba = self.pixels().to_vec();
-        for p in rgba.chunks_exact_mut(4) {
+        for p in rgba.as_chunks_mut::<4>().0 {
             p.swap(0, 2);
             let a = p[3] as u32;
             if a > 0 && a < 255 {
@@ -419,8 +419,9 @@ impl Glass {
         let _ = ReleaseDC(None, src);
         let _ = GdiFlush();
         ok.then(|| {
-            grid.pixels()
-                .chunks_exact(4)
+            let (pixels, _) = grid.pixels().as_chunks::<4>();
+            pixels
+                .iter()
                 .map(|p| [p[0] as f32, p[1] as f32, p[2] as f32])
                 .collect()
         })
@@ -533,7 +534,8 @@ mod tests {
             unsafe {
                 let _ = GdiFlush();
             }
-            for (i, p) in surface.pixels().chunks_exact(4).enumerate() {
+            let (pixels, _) = surface.pixels().as_chunks::<4>();
+            for (i, p) in pixels.iter().enumerate() {
                 let color: u32 = if i == 0 && backend == draw::Backend::Bitmap {
                     0
                 } else if i % 125 >= 53 && i / 125 >= 62 {
@@ -541,7 +543,7 @@ mod tests {
                 } else {
                     0xff202937
                 };
-                assert_eq!(p, color.to_le_bytes(), "backend {backend:?}, pixel {i}");
+                assert_eq!(*p, color.to_le_bytes(), "backend {backend:?}, pixel {i}");
             }
         }
         Ok(())
@@ -739,7 +741,7 @@ mod tests {
         for dark in [true, false] {
             let g = Glass::live(dark, 36);
             assert!(g.is_live());
-            for pixel in g.field.chunks_exact(4) {
+            for pixel in g.field.as_chunks::<4>().0 {
                 assert!(pixel[..3].iter().all(|v| *v <= pixel[3]));
                 assert!((135..=195).contains(&pixel[3]));
             }
@@ -771,9 +773,9 @@ mod tests {
         let mut g = Glass::live(false, 0);
         for (t, expected) in [(0, 255), (25, 191), (50, 128), (75, 64), (100, 1)] {
             g.retint(true, t);
-            assert!(g
-                .field
-                .chunks_exact(4)
+            let (pixels, _) = g.field.as_chunks::<4>();
+            assert!(pixels
+                .iter()
                 .all(|p| p[3] == expected && p[..3].iter().all(|&v| v <= p[3])));
         }
     }
