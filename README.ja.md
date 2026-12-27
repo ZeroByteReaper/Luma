@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.1">
+  <img src="docs/badges/version.svg" alt="version v0.16.0">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.60 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -34,7 +34,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-dark.gif">
-    <img src="docs/images/menu-light.gif" width="860" alt="Luma のスタートメニュー。左側に最近追加したアプリとアルファベット順の一覧、右側に時計と大小のタイルをまとめた 4 つのグループが並んでいます。">
+    <img src="docs/images/menu-light.gif" width="860" alt="スタートボタンから Luma のメニューが広がり、ポインターに沿って淡い光が移動した後、メニューがボタンに戻ります。">
   </picture>
 </p>
 
@@ -48,7 +48,7 @@
 
 ## はじめに
 
-**[Luma.exe をダウンロード · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
+**[Luma.exe をダウンロード · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.16.0/Luma.exe)**
 
 ダウンロードした `Luma.exe` をダブルクリックすると Luma が起動します。アイコンは実行ファイルに組み込まれています。インストールや追加ファイルは不要です。[ソースからビルド](#ソースからビルド)することもできます。
 
@@ -68,7 +68,8 @@ Luma は上記の 10 言語に対応しています。既定の「システム�
 - **位置を覚えていれば、タイルをクリック。** ターミナルとエディターを隣に置き、時計を横長にして、次に追加するツールのために 1 マス空けておけます。次に開いても配置はそのままです。
 - **名前を覚えていれば、そのまま入力。** `電卓` や `calc` と入力すると電卓が見つかります。インストールしたばかりのアプリは「最近追加したアプリ」に表示されます。「A–Z」から頭文字を選んで一覧を移動することもできます。
 - **アプリもファイルも同じ検索欄から。** <kbd>Enter</kbd> で選択中のアプリを開き、<kbd>Ctrl</kbd> + <kbd>Enter</kbd> でファイル名を [Arke](https://github.com/Koimsurai/Arke) に渡します。Luma が独自にファイルのインデックスを作る必要はありません。
-- **メニューを閉じると描画リソースを自動解放。** 実行ファイルは約 3 MiB。Rust、Direct2D、DirectWrite で描画するため、WebView2 は不要です。ガラス効果、ポインターに反応する光、ドラッグ時のタイルの移動は個別に無効にできます。
+- **メニューは現在の画面のスタートボタンから広がり、閉じると同じ場所に戻ります。** 「視覚効果」で「ジニーアニメーション」を個別にオフにできます。Windows でアニメーションが無効な場合は自動的に省略されます。
+- **メニューを閉じると描画リソースを自動解放。** Rust、Direct2D、DirectWrite で描画するため、WebView2 は不要です。ガラス効果、ポインターに反応する光、ドラッグ時のタイルの移動は個別に無効にできます。
 - **よく使う操作は下部のバーに。** デスクトップ、ダウンロード、ドキュメント、ピクチャをワンクリックで開けます。電源メニューからはロック、休止状態、シャットダウン、再起動を選べます。
 
 ## 機能デモ
@@ -96,6 +97,17 @@ Luma は上記の 10 言語に対応しています。既定の「システム�
       <img src="docs/images/keys.gif" width="100%" alt="Windows のメニューを残す場合は Ctrl と Win、置き換えた後は Win のみを押す"><br>
       <strong>使い慣れたキーで呼び出す</strong><br>
       Ctrl + Win で試してから、スタートボタンで Luma を開くかどうかを決められます。サインイン時の自動起動は別に設定できます。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="middle">
+      <img src="docs/images/genie.gif" width="100%" alt="Luma がスタートボタンから広がり、閉じるときに弧を描いて元の位置に戻る様子">
+    </td>
+    <td width="50%" valign="middle">
+      <strong>ジニーアニメーション</strong><br>
+      スタートボタンが左寄せでも中央揃えでも、その位置からメニューが広がります。アプリを起動するかメニューを閉じると、弧を描いてボタンに戻ります。スライダーで 0.5 倍から 2.0 倍まで速度を変えて、すぐにプレビューできます。初期設定は 0.6 倍です。<br><br>
+      <strong>プレビューと速度調整</strong> · Luma の紹介 → ジニーアニメーション<br>
+      <strong>オン／オフ</strong> · 歯車 → 視覚効果 → ジニーアニメーション
     </td>
   </tr>
 </table>

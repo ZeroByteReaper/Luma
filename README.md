@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.1">
+  <img src="docs/badges/version.svg" alt="version v0.16.0">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.60 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -34,7 +34,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-dark.gif">
-    <img src="docs/images/menu-light.gif" width="860" alt="Luma 开始菜单，鼠标从磁贴滑向左侧应用列表和底部快捷入口，光晕随指针移动。">
+    <img src="docs/images/menu-light.gif" width="860" alt="Luma 菜单从开始按钮沿曲线展开，光晕随鼠标移动，随后菜单收回按钮处。">
   </picture>
 </p>
 
@@ -48,7 +48,7 @@
 
 ## 快速开始
 
-**[下载 Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
+**[下载 Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.16.0/Luma.exe)**
 
 双击下载的 `Luma.exe` 即可运行。图标已内置，无需安装或下载其他文件。也可以[从源码构建](#从源码构建)。
 
@@ -68,7 +68,8 @@ Luma 支持上方列出的 10 种语言，默认选择「跟随系统」。若 W
 - **记得位置，就点磁贴。** 把终端和编辑器放在一起，把时钟设为宽磁贴，给下一款常用工具留个空位。下次打开，磁贴还在原来的位置。
 - **记得名字，就直接打字。** `计算器`、`jisuanqi`、`jsq` 和 `calc` 都能找到计算器。刚装的软件会出现在「最近添加」，也可以点「A–Z」跳到对应字母。
 - **用一个搜索框找应用和文件。** 回车打开选中的应用，按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 把文件名交给 [Arke](https://github.com/Koimsurai/Arke)。Luma 无需单独建立文件索引。
-- **收起后自动释放绘图资源。** 主程序文件约 3 MiB，界面用 Rust、Direct2D 和 DirectWrite 绘制，无需 WebView2。液态玻璃、贴近光晕和弹性拖拽可以单独关闭。
+- **菜单从开始按钮展开。** 收起菜单时，「神灯动画」会让菜单沿曲线回到当前屏幕的开始按钮。可以在「视觉效果」里单独关闭。Windows 关闭动画时会自动跳过。
+- **收起后自动释放绘图资源。** 界面用 Rust、Direct2D 和 DirectWrite 绘制，无需 WebView2。液态玻璃、贴近光晕和弹性拖拽可以单独关闭。
 - **常用入口就在底栏。** 一键打开桌面、下载、文档和图片。电源菜单提供锁定、休眠、关机和重启。
 
 ## 功能演示
@@ -96,6 +97,17 @@ Luma 支持上方列出的 10 种语言，默认选择「跟随系统」。若 W
       <img src="docs/images/keys.gif" width="100%" alt="保留系统菜单时按 Ctrl 加 Win，替换后单按 Win"><br>
       <strong>选择你习惯的快捷键</strong><br>
       先用 Ctrl + Win 试用，再决定是否接管开始按钮。开机自启动可以单独设置。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="middle">
+      <img src="docs/images/genie.gif" width="100%" alt="Luma 从任务栏的开始按钮展开，关闭时沿曲线收回原处">
+    </td>
+    <td width="50%" valign="middle">
+      <strong>神灯动画</strong><br>
+      无论开始按钮靠左还是居中，菜单都会从按钮所在的位置展开。打开应用或收起菜单时，菜单会沿曲线回到按钮处。拖动滑条可在 0.5× 到 2.0× 之间调速，预览会立即按新速度重播。默认速度为 0.6×。<br><br>
+      <strong>预览与调速</strong> · 认识 Luma → 神灯动画<br>
+      <strong>开关</strong> · 齿轮 → 视觉效果 → 神灯动画
     </td>
   </tr>
 </table>

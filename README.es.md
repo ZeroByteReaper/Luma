@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.1">
+  <img src="docs/badges/version.svg" alt="version v0.16.0">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.60 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -34,7 +34,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-dark.gif">
-    <img src="docs/images/menu-light.gif" width="860" alt="Menú Inicio de Luma con las aplicaciones recién añadidas y la lista alfabética a la izquierda, y el reloj y cuatro grupos de mosaicos de distintos tamaños a la derecha.">
+    <img src="docs/images/menu-light.gif" width="860" alt="Luma se despliega desde el botón Inicio. Un halo sigue al puntero y el menú vuelve a plegarse hacia el botón.">
   </picture>
 </p>
 
@@ -48,7 +48,7 @@
 
 ## Primeros pasos
 
-**[Descargar Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
+**[Descargar Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.16.0/Luma.exe)**
 
 Haz doble clic en `Luma.exe` para abrir Luma. El icono está integrado en el ejecutable. No hace falta instalar nada ni descargar otros archivos. También puedes [compilar Luma desde el código fuente](#compilar-desde-el-código-fuente).
 
@@ -68,7 +68,8 @@ La primera vez, elige cómo abrir Luma en «Inicio» y pulsa «Empezar». Para p
 - **Deja cada mosaico en su sitio.** Pon el terminal junto al editor, elige el formato ancho para el reloj y deja un hueco para tu próxima herramienta. Luma recuerda la distribución.
 - **Escribe lo que recuerdes del nombre.** Para encontrar la calculadora, escribe `Calculadora` o `calc`. Las aplicaciones nuevas aparecen en «Recién agregadas». Haz clic en «A–Z» para saltar a una letra.
 - **Busca aplicaciones y archivos en el mismo cuadro.** Pulsa <kbd>Enter</kbd> para abrir la aplicación seleccionada o <kbd>Ctrl</kbd> + <kbd>Enter</kbd> para enviar el nombre del archivo a [Arke](https://github.com/Koimsurai/Arke). Luma aprovecha el índice de archivos de Arke.
-- **Luma libera recursos gráficos al ocultarse.** El ejecutable ocupa unos 3 MiB. La interfaz usa Rust, Direct2D y DirectWrite y funciona sin WebView2. Puedes desactivar por separado el efecto de cristal líquido, el halo que sigue al puntero y el arrastre elástico.
+- **El menú se despliega desde el botón Inicio de la pantalla actual y vuelve a él al cerrarse.** Puedes desactivar el efecto genio en **Efectos visuales**. Luma lo omite si las animaciones de Windows están desactivadas.
+- **Luma libera recursos gráficos al ocultarse.** La interfaz usa Rust, Direct2D y DirectWrite y funciona sin WebView2. Puedes desactivar por separado el efecto de cristal líquido, el halo que sigue al puntero y el arrastre elástico.
 - **Accede a tus carpetas desde la barra inferior.** Abre el escritorio, las descargas, los documentos o las imágenes con un clic. El menú de energía permite bloquear, hibernar, apagar y reiniciar el equipo.
 
 ## Funciones en acción
@@ -96,6 +97,17 @@ La primera vez, elige cómo abrir Luma en «Inicio» y pulsa «Empezar». Para p
       <img src="docs/images/keys.gif" width="100%" alt="Ctrl + Win abre Luma si conservas el menú de Windows. Al sustituirlo, basta con Win"><br>
       <strong>Elige cómo abrir Luma</strong><br>
       Prueba Ctrl + Win antes de decidir si quieres que el botón Inicio abra Luma. Puedes configurar el inicio automático por separado.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="middle">
+      <img src="docs/images/genie.gif" width="100%" alt="Luma se despliega desde el botón Inicio y vuelve a él siguiendo una curva al cerrarse">
+    </td>
+    <td width="50%" valign="middle">
+      <strong>Efecto genio</strong><br>
+      El menú se despliega desde el botón Inicio, tanto si está a la izquierda como si está centrado. Al abrir una aplicación o cerrar el menú, este vuelve al botón siguiendo una curva. Prueba al instante distintas velocidades entre 0,5× y 2,0× con el deslizador. La velocidad predeterminada es de 0,6×.<br><br>
+      <strong>Vista previa y velocidad</strong> · Conoce Luma → Efecto genio<br>
+      <strong>Activar o desactivar</strong> · Engranaje → Efectos visuales → Efecto genio
     </td>
   </tr>
 </table>

@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.1">
+  <img src="docs/badges/version.svg" alt="version v0.16.0">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.60 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -34,7 +34,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-dark.gif">
-    <img src="docs/images/menu-light.gif" width="860" alt="Luma 시작 메뉴. 왼쪽에는 최근에 추가한 앱과 알파벳순 앱 목록이, 오른쪽에는 시계와 크기가 다양한 타일 그룹 네 개가 있습니다.">
+    <img src="docs/images/menu-light.gif" width="860" alt="시작 버튼에서 Luma 메뉴가 펼쳐지고 은은한 빛이 포인터를 따라 움직인 뒤 메뉴가 다시 시작 버튼으로 접힙니다.">
   </picture>
 </p>
 
@@ -48,7 +48,7 @@
 
 ## 시작하기
 
-**[Luma.exe 다운로드 · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
+**[Luma.exe 다운로드 · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.16.0/Luma.exe)**
 
 다운로드한 `Luma.exe`를 두 번 클릭하면 Luma가 실행됩니다. 아이콘은 실행 파일에 포함되어 있습니다. 별도 설치나 추가 파일은 필요하지 않습니다. [소스에서 직접 빌드](#소스에서-빌드하기)할 수도 있습니다.
 
@@ -68,7 +68,8 @@ Luma는 위에 나열된 10개 언어를 지원합니다. 기본값인 ‘시스
 - **위치가 기억나면 타일을 클릭하세요.** 터미널과 편집기를 나란히 놓고 시계는 가로로 넓게 설정하세요. 나중에 추가할 도구를 위해 한 칸을 비워 둬도 좋습니다. 다음에 열 때도 그대로 유지됩니다.
 - **이름이 기억나면 바로 입력하세요.** `계산기` 또는 `calc`를 입력하면 계산기를 찾을 수 있습니다. 새로 설치한 앱은 ‘최근 추가한 앱’에 표시됩니다. ‘A–Z’를 눌러 원하는 글자로 바로 이동할 수도 있습니다.
 - **한 검색창에서 앱과 파일을 찾으세요.** <kbd>Enter</kbd>를 누르면 선택한 앱이 열리고 <kbd>Ctrl</kbd> + <kbd>Enter</kbd>를 누르면 파일 이름이 [Arke](https://github.com/Koimsurai/Arke)로 전달됩니다. Luma가 별도로 파일 색인을 만들 필요가 없습니다.
-- **메뉴를 닫으면 그래픽 리소스가 자동으로 해제됩니다.** 실행 파일 크기는 약 3 MiB입니다. Rust, Direct2D, DirectWrite로 화면을 그리므로 WebView2가 필요하지 않습니다. 유리 효과, 포인터가 가까워질 때 나타나는 빛 효과, 드래그 시 타일이 자리를 내주는 효과를 각각 끌 수 있습니다.
+- **메뉴가 현재 화면의 시작 버튼에서 펼쳐지고 다시 그 자리로 접힙니다.** **시각 효과**에서 지니 효과를 끌 수 있습니다. Windows에서 애니메이션을 끄면 이 효과도 자동으로 생략됩니다.
+- **메뉴를 닫으면 그래픽 리소스가 자동으로 해제됩니다.** Rust, Direct2D, DirectWrite로 화면을 그리므로 WebView2가 필요하지 않습니다. 유리 효과, 포인터가 가까워질 때 나타나는 빛 효과, 드래그 시 타일이 자리를 내주는 효과를 각각 끌 수 있습니다.
 - **자주 쓰는 기능은 하단에 모았습니다.** 바탕 화면, 다운로드, 문서, 사진 폴더를 한 번의 클릭으로 엽니다. 전원 메뉴에서 잠금, 최대 절전 모드, 시스템 종료, 다시 시작을 선택할 수 있습니다.
 
 ## 기능 살펴보기
@@ -96,6 +97,17 @@ Luma는 위에 나열된 10개 언어를 지원합니다. 기본값인 ‘시스
       <img src="docs/images/keys.gif" width="100%" alt="Windows 시작 메뉴를 유지할 때는 Ctrl과 Win을 함께 누르고 대체한 후에는 Win만 누르는 모습"><br>
       <strong>익숙한 단축키 선택</strong><br>
       Ctrl + Win으로 먼저 써 보고 시작 버튼으로 Luma를 열지 결정하세요. 로그인 시 자동 실행은 따로 설정할 수 있습니다.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="middle">
+      <img src="docs/images/genie.gif" width="100%" alt="Luma 메뉴가 시작 버튼에서 펼쳐지고 닫힐 때 곡선을 그리며 원래 위치로 돌아가는 모습">
+    </td>
+    <td width="50%" valign="middle">
+      <strong>지니 효과</strong><br>
+      시작 버튼이 왼쪽에 있든 가운데에 있든 메뉴는 그 위치에서 펼쳐집니다. 앱을 실행하거나 메뉴를 닫으면 메뉴가 곡선을 그리며 시작 버튼으로 돌아갑니다. 슬라이더로 0.5배부터 2.0배까지 속도를 조절하며 변화를 바로 확인하세요. 기본 속도는 0.6배입니다.<br><br>
+      <strong>미리 보기 및 속도 조절</strong> · Luma 소개 → 지니 효과<br>
+      <strong>켜기 및 끄기</strong> · 톱니바퀴 → 시각 효과 → 지니 효과
     </td>
   </tr>
 </table>

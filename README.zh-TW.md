@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.1">
+  <img src="docs/badges/version.svg" alt="version v0.16.0">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.60 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -34,7 +34,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-dark.gif">
-    <img src="docs/images/menu-light.gif" width="860" alt="Luma 的「開始」功能表，左側列出最近新增的應用程式與依字母排序的清單，右側是時鐘及四組大小不同的動態磚。">
+    <img src="docs/images/menu-light.gif" width="860" alt="Luma 功能表從開始按鈕沿曲線展開，光暈隨游標移動，接著功能表收回按鈕處。">
   </picture>
 </p>
 
@@ -48,7 +48,7 @@
 
 ## 快速入門
 
-**[下載 Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
+**[下載 Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.16.0/Luma.exe)**
 
 按兩下下載的 `Luma.exe` 即可執行。圖示已內建，無須安裝或下載其他檔案。你也可以[從原始碼建置](#從原始碼建置)。
 
@@ -68,7 +68,8 @@ Luma 支援上方列出的 10 種語言，預設選取「跟隨系統」。若 W
 - **記得位置，就點動態磚。** 把終端機和編輯器放在一起，將時鐘設為寬磚，再預留一格給下一款常用工具。下次開啟時，每一塊磚都還在原位。
 - **記得名稱，就直接輸入。** 輸入 `小算盤` 或 `calc` 就能找到小算盤。剛安裝的程式會顯示在「最近新增」，也能點選「A–Z」跳到指定的字母。
 - **用同一個搜尋框找程式和檔案。** 按 <kbd>Enter</kbd> 開啟選取的程式，按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 將檔名交給 [Arke](https://github.com/Koimsurai/Arke)。Luma 無須另外建立檔案索引。
-- **收合後自動釋放繪圖資源。** 主程式檔案約 3 MiB。介面使用 Rust、Direct2D 和 DirectWrite 繪製，無須 WebView2。液態玻璃、游標靠近時的光暈和彈性拖曳都能個別關閉。
+- **功能表從開始按鈕展開。** 收合功能表時，「神燈動畫」會讓功能表沿著曲線回到目前螢幕的開始按鈕。可在「視覺效果」中單獨關閉。若 Windows 已關閉動畫，Luma 會自動略過此效果。
+- **收合後自動釋放繪圖資源。** 介面使用 Rust、Direct2D 和 DirectWrite 繪製，無須 WebView2。液態玻璃、游標靠近時的光暈和彈性拖曳都能個別關閉。
 - **常用功能就在底部。** 一鍵開啟桌面、下載、文件或圖片資料夾。電源選單提供鎖定、休眠、關機和重新啟動。
 
 ## 功能示範
@@ -96,6 +97,17 @@ Luma 支援上方列出的 10 種語言，預設選取「跟隨系統」。若 W
       <img src="docs/images/keys.gif" width="100%" alt="保留系統功能表時按 Ctrl 加 Win，取代後單按 Win"><br>
       <strong>選擇慣用的快速鍵</strong><br>
       先用 Ctrl + Win 試試看，再決定是否讓「開始」按鈕開啟 Luma。登入時自動啟動可另行設定。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="middle">
+      <img src="docs/images/genie.gif" width="100%" alt="Luma 從工作列的開始按鈕展開，關閉時沿著曲線收回原處">
+    </td>
+    <td width="50%" valign="middle">
+      <strong>神燈動畫</strong><br>
+      無論開始按鈕靠左還是置中，功能表都會從按鈕所在的位置展開。開啟應用程式或收起功能表時，功能表會沿著曲線回到按鈕處。拖曳滑桿可在 0.5× 到 2.0× 之間調整速度，預覽會立即以新速度重播。預設速度為 0.6×。<br><br>
+      <strong>預覽與調速</strong> · 認識 Luma → 神燈動畫<br>
+      <strong>開關</strong> · 齒輪 → 視覺效果 → 神燈動畫
     </td>
   </tr>
 </table>

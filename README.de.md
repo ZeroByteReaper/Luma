@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.1">
+  <img src="docs/badges/version.svg" alt="version v0.16.0">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.60 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -34,7 +34,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-dark.gif">
-    <img src="docs/images/menu-light.gif" width="860" alt="Links im Startmenü von Luma stehen die zuletzt hinzugefügten Apps und die alphabetische App-Liste. Rechts sind die Uhr und vier Gruppen mit unterschiedlich großen Kacheln zu sehen.">
+    <img src="docs/images/menu-light.gif" width="860" alt="Das Luma-Menü entfaltet sich an der Startschaltfläche. Ein sanfter Lichtschein folgt dem Mauszeiger. Dann zieht sich das Menü wieder zur Schaltfläche zurück.">
   </picture>
 </p>
 
@@ -48,7 +48,7 @@
 
 ## Schnellstart
 
-**[Luma.exe herunterladen · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
+**[Luma.exe herunterladen · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.16.0/Luma.exe)**
 
 Starte Luma mit einem Doppelklick auf `Luma.exe`. Das Programmsymbol ist in der EXE enthalten. Du brauchst weder eine Installation noch zusätzliche Dateien. Du kannst Luma auch [aus dem Quellcode kompilieren](#aus-dem-quellcode-kompilieren).
 
@@ -68,7 +68,8 @@ Wähle beim ersten Start unter **Startoptionen**, wie du Luma öffnen möchtest.
 - **Jede Kachel hat ihren Platz.** Stelle Terminal und Editor nebeneinander, gib der Uhr eine breite Kachel und lass Platz für dein nächstes Werkzeug. Beim nächsten Öffnen findest du alles an derselben Stelle.
 - **Tippe den Namen einer App ein.** Gib `Rechner` oder `calc` ein, um den Taschenrechner zu finden. Neue Apps stehen unter **Neu hinzugefügt**. Mit **A–Z** springst du zum gewünschten Buchstaben.
 - **Ein Suchfeld für Apps und Dateien.** Enter öffnet die ausgewählte App. Mit <kbd>Strg</kbd> + <kbd>Enter</kbd> übergibst du einen Dateinamen an [Arke](https://github.com/Koimsurai/Arke). Luma nutzt den vorhandenen Dateiindex von Arke.
-- **Luma gibt Grafikressourcen automatisch frei.** Die Programmdatei ist rund 3 MiB groß. Luma zeichnet die Oberfläche in Rust mit Direct2D und DirectWrite und benötigt dafür kein WebView2. Den Glaseffekt, den Lichtschein am Mauszeiger und das elastische Verschieben kannst du einzeln abschalten.
+- **Das Menü öffnet und schließt sich an der Startschaltfläche des aktuellen Bildschirms.** Der Genie-Effekt lässt sich unter **Visuelle Effekte** abschalten. Sind Animationen in Windows deaktiviert, entfällt der Effekt automatisch.
+- **Luma gibt Grafikressourcen automatisch frei.** Luma zeichnet die Oberfläche in Rust mit Direct2D und DirectWrite und benötigt dafür kein WebView2. Den Glaseffekt, den Lichtschein am Mauszeiger und das elastische Verschieben kannst du einzeln abschalten.
 - **Wichtige Ordner erreichst du über die untere Leiste.** Ein Klick öffnet Desktop, Downloads, Dokumente oder Bilder. Im Ein/Aus-Menü kannst du den PC sperren, in den Ruhezustand versetzen, herunterfahren oder neu starten.
 
 ## Funktionen im Überblick
@@ -96,6 +97,17 @@ Wähle beim ersten Start unter **Startoptionen**, wie du Luma öffnen möchtest.
       <img src="docs/images/keys.gif" width="100%" alt="Zuerst werden Strg und Win zusammen gedrückt, nach dem Ersetzen des Startmenüs nur noch Win"><br>
       <strong>Tastenkombination wählen</strong><br>
       Probiere zuerst Strg + Win aus. Später kannst du Luma auch über die Startschaltfläche öffnen. Den Autostart bei der Anmeldung stellst du separat ein.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="middle">
+      <img src="docs/images/genie.gif" width="100%" alt="Luma öffnet sich an der Startschaltfläche und zieht sich in einem Bogen dorthin zurück">
+    </td>
+    <td width="50%" valign="middle">
+      <strong>Genie-Effekt</strong><br>
+      Ob links oder mittig, das Menü entfaltet sich an der Startschaltfläche. Wenn du eine App öffnest oder das Menü schließt, zieht es sich in einem Bogen dorthin zurück. Mit dem Regler kannst du Geschwindigkeiten von 0,5× bis 2,0× direkt ausprobieren. Voreingestellt ist 0,6×.<br><br>
+      <strong>Vorschau und Tempo</strong> · Luma entdecken → Genie-Effekt<br>
+      <strong>Ein- und ausschalten</strong> · Zahnrad → Visuelle Effekte → Genie-Effekt
     </td>
   </tr>
 </table>

@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.1">
+  <img src="docs/badges/version.svg" alt="version v0.16.0">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.60 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -34,7 +34,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-dark.gif">
-    <img src="docs/images/menu-light.gif" width="860" alt="Menu Démarrer de Luma avec les ajouts récents et la liste alphabétique des applications à gauche, une horloge et quatre groupes de vignettes à droite.">
+    <img src="docs/images/menu-light.gif" width="860" alt="Luma se déploie depuis le bouton Démarrer. Un halo suit le pointeur, puis le menu se replie vers le bouton.">
   </picture>
 </p>
 
@@ -48,7 +48,7 @@
 
 ## Premiers pas
 
-**[Télécharger Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
+**[Télécharger Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.16.0/Luma.exe)**
 
 Double-cliquez sur `Luma.exe` pour lancer Luma. L’icône est intégrée au fichier EXE. Aucune installation ni aucun fichier supplémentaire ne sont nécessaires. Vous pouvez aussi [compiler Luma à partir des sources](#compiler-à-partir-des-sources).
 
@@ -68,7 +68,8 @@ Au premier lancement, choisissez comment ouvrir Luma dans **Démarrage**, puis c
 - **Chaque vignette garde sa place.** Regroupez le terminal et l’éditeur, donnez une vignette large à l’horloge et réservez un emplacement à votre prochain outil. Vous retrouverez cette disposition à chaque ouverture.
 - **Tapez le nom de l’application.** Pour ouvrir la calculatrice, tapez `Calculatrice` ou `calc`, puis appuyez sur Entrée. Retrouvez les nouveautés dans **Ajouts récents** ou cliquez sur **A–Z** pour aller directement à une lettre.
 - **Un seul champ pour les applications et les fichiers.** Entrée ouvre l’application sélectionnée. Avec <kbd>Ctrl</kbd> + <kbd>Entrée</kbd>, vous transmettez un nom de fichier à [Arke](https://github.com/Koimsurai/Arke). Luma réutilise l’index de fichiers d’Arke.
-- **Luma libère les ressources graphiques une fois le menu masqué.** L’exécutable pèse environ 3 Mio. L’interface est dessinée en Rust avec Direct2D et DirectWrite, sans WebView2. Vous pouvez désactiver séparément l’effet de verre, le halo autour du pointeur et le déplacement élastique des vignettes.
+- **Le menu se déploie depuis le bouton Démarrer de l’écran actif et s’y replie.** Vous pouvez désactiver l’effet Génie dans **Effets visuels**. Luma ignore cet effet si les animations de Windows sont désactivées.
+- **Luma libère les ressources graphiques une fois le menu masqué.** L’interface est dessinée en Rust avec Direct2D et DirectWrite, sans WebView2. Vous pouvez désactiver séparément l’effet de verre, le halo autour du pointeur et le déplacement élastique des vignettes.
 - **Vos dossiers sont accessibles depuis la barre du bas.** Ouvrez le Bureau, les Téléchargements, les Documents ou les Images en un clic. Le menu d’alimentation permet de verrouiller le PC, de le mettre en veille prolongée, de l’arrêter ou de le redémarrer.
 
 ## Démonstrations
@@ -96,6 +97,17 @@ Au premier lancement, choisissez comment ouvrir Luma dans **Démarrage**, puis c
       <img src="docs/images/keys.gif" width="100%" alt="Ctrl et Win sont enfoncées ensemble, puis Win seule une fois le menu remplacé"><br>
       <strong>Choisissez votre raccourci</strong><br>
       Essayez Ctrl + Win avant de décider si le bouton Démarrer doit ouvrir Luma. Le lancement à l’ouverture de session se règle séparément.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="middle">
+      <img src="docs/images/genie.gif" width="100%" alt="Luma se déploie depuis le bouton Démarrer et s’y replie en suivant une courbe">
+    </td>
+    <td width="50%" valign="middle">
+      <strong>Effet Génie</strong><br>
+      Que le bouton Démarrer soit à gauche ou au centre, le menu se déploie à partir de ce bouton. Quand vous lancez une application ou fermez le menu, il s’y replie en suivant une courbe. Déplacez le curseur de 0,5× à 2,0× pour voir aussitôt le résultat. La vitesse par défaut est de 0,6×.<br><br>
+      <strong>Aperçu et vitesse</strong> · Découvrir Luma → Effet Génie<br>
+      <strong>Activer ou désactiver</strong> · Roue dentée → Effets visuels → Effet Génie
     </td>
   </tr>
 </table>

@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.1">
+  <img src="docs/badges/version.svg" alt="version v0.16.0">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.60 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -34,7 +34,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/menu-dark.gif">
-    <img src="docs/images/menu-light.gif" width="860" alt="Luma Start menu with recent additions and an alphabetical app list on the left, a clock and four groups of tiles on the right.">
+    <img src="docs/images/menu-light.gif" width="860" alt="Luma unfolds from the Start button. A soft glow follows the pointer, then the menu folds back into Start.">
   </picture>
 </p>
 
@@ -48,7 +48,7 @@
 
 ## Quick start
 
-**[Download Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/Luma.exe)**
+**[Download Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.16.0/Luma.exe)**
 
 Double-click `Luma.exe` to run Luma. The app icon is built in. No installation or extra files are needed. You can also [build from source](#build-from-source).
 
@@ -68,7 +68,8 @@ On first launch, choose how to open Luma under **Startup**, then click **Get sta
 - **Put each tile where you’ll remember it.** Group your terminal and editor, give the clock a wide tile and leave room for your next favorite tool. Your layout stays in place between visits.
 - **Start typing to find an app.** Try `Calculator` or `calc`. You can also use pinyin (`jisuanqi`) or initials (`jsq`). Look under **Recently added** for new apps or click **A–Z** to jump to a letter.
 - **Search apps and files from one box.** Press Enter to open the selected app or <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to send a file name to [Arke](https://github.com/Koimsurai/Arke). Luma uses Arke’s existing file index.
-- **Reclaim graphics memory when the menu is hidden.** The executable is about 3 MiB. Luma draws the interface in Rust using Direct2D and DirectWrite, with no WebView2 dependency. You can turn off Liquid Glass, pointer glow and elastic dragging individually.
+- **The menu opens from the Start button and folds back into it.** The Genie animation follows the Start button on the current display. Turn it off under **Visual effects**. Luma skips it when Windows animations are off.
+- **Reclaim graphics memory when the menu is hidden.** Luma draws the interface in Rust using Direct2D and DirectWrite, with no WebView2 dependency. You can turn off Liquid Glass, pointer glow and elastic dragging individually.
 - **Reach everyday folders from the bottom bar.** Open Desktop, Downloads, Documents or Pictures in one click. The power menu includes Lock, Hibernate, Shut down and Restart.
 
 ## Features in action
@@ -96,6 +97,17 @@ On first launch, choose how to open Luma under **Startup**, then click **Get sta
       <img src="docs/images/keys.gif" width="100%" alt="Ctrl and Win pressed together in the default mode, then Win alone in replacement mode"><br>
       <strong>Choose how to open Luma</strong><br>
       Try Ctrl + Win before deciding whether to use Luma for the Start button. You can set launch at sign-in separately.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="middle">
+      <img src="docs/images/genie.gif" width="100%" alt="Luma expands from the Start button and curves back into it as it closes">
+    </td>
+    <td width="50%" valign="middle">
+      <strong>Genie animation</strong><br>
+      Whether Start is on the left or centered, the menu expands from the button. Launch an app or dismiss the menu to see it fold back along a curve. Use the slider to preview any speed from 0.5× to 2.0× instantly. The default speed is 0.6×.<br><br>
+      <strong>Preview and speed</strong> · Meet Luma → Genie animation<br>
+      <strong>On or off</strong> · Gear → Visual effects → Genie animation
     </td>
   </tr>
 </table>
