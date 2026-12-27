@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.0">
+  <img src="docs/badges/version.svg" alt="version v0.15.1">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.18 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -48,9 +48,9 @@
 
 ## はじめに
 
-**[luma-start.exe をダウンロード · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/luma-start.exe)**
+**[luma-start.exe をダウンロード · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
 
-ダウンロードした `luma-start.exe` をダブルクリックすると Luma が起動します。インストールや追加ファイルは不要です。[ソースからビルド](#ソースからビルド)することもできます。
+ダウンロードした `luma-start.exe` をダブルクリックすると Luma が起動します。アイコンは実行ファイルに組み込まれています。インストールや追加ファイルは不要です。[ソースからビルド](#ソースからビルド)することもできます。
 
 Luma は上記の 10 言語に対応しています。既定の「システム言語に合わせる」では Windows の表示言語を使用し、未対応の場合は英語で表示します。ガイド上部の地球アイコンで変更すると、すぐに反映され、起動設定とは別に保存されます。プレビュー時は保存されません。
 
@@ -173,7 +173,7 @@ Luma はバックグラウンドでショートカットキーの入力を待ち
 
 ## ソースからビルド
 
-Windows 11 x64 に Rust 安定版（MSVC）と Visual Studio C++ Build Tools をインストールし、プロジェクトのルートで以下の PowerShell コマンドを実行します。
+Windows 11 x64 に Rust 安定版（MSVC）と Visual Studio C++ Build Tools（Windows SDK を含む）をインストールし、プロジェクトのルートで以下の PowerShell コマンドを実行します。
 
 ```powershell
 cargo test --release --locked

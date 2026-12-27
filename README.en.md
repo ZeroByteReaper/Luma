@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.0">
+  <img src="docs/badges/version.svg" alt="version v0.15.1">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.18 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -48,9 +48,9 @@
 
 ## Quick start
 
-**[Download luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/luma-start.exe)**
+**[Download luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
 
-Double-click `luma-start.exe` to run Luma. No installation or extra files are needed. You can also [build from source](#build-from-source).
+Double-click `luma-start.exe` to run Luma. The app icon is built in. No installation or extra files are needed. You can also [build from source](#build-from-source).
 
 Luma supports the 10 languages listed above. The default, **Use system language**, follows your Windows display language and falls back to English. Use the globe at the top of the guide to switch languages. The change takes effect immediately and is saved separately from startup settings. Preview mode skips saving.
 
@@ -173,7 +173,7 @@ Enter `%LOCALAPPDATA%\LumaStart` in the File Explorer address bar. Copy `layout-
 
 ## Build from source
 
-On Windows 11 x64, install stable Rust with the MSVC toolchain and Visual Studio C++ Build Tools. Run the following commands in PowerShell from the project root.
+On Windows 11 x64, install stable Rust with the MSVC toolchain and Visual Studio C++ Build Tools with the Windows SDK. Run the following commands in PowerShell from the project root.
 
 ```powershell
 cargo test --release --locked

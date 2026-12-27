@@ -56,6 +56,8 @@ fn trace(s: &str) {
     }
 }
 const CLASS: PCWSTR = w!("LumaStart.NativePanel.01");
+// Win32 integer resource identifier for the ICON entry in luma.rc.
+const APP_ICON: PCWSTR = PCWSTR(101u16 as _);
 const SHOW: u32 = WM_APP + 1;
 const INDEX: u32 = WM_APP + 2;
 const START: u32 = WM_APP + 3;
@@ -840,17 +842,8 @@ unsafe fn run() -> AnyResult<()> {
     std::fs::create_dir_all(data())?;
     trace("init");
     let instance = HINSTANCE(GetModuleHandleW(None)?.0);
-    let icon_path = std::env::current_exe()?.with_file_name("Luma.ico");
-    let icon = LoadImageW(
-        None,
-        &HSTRING::from(icon_path.as_os_str()),
-        IMAGE_ICON,
-        32,
-        32,
-        LR_LOADFROMFILE,
-    )
-    .map(|h| HICON(h.0))
-    .unwrap_or_default();
+    // LoadIconW returns a shared, module-owned icon for the window class.
+    let icon = LoadIconW(Some(instance), APP_ICON)?;
     let class = WNDCLASSW {
         hIcon: icon,
         lpfnWndProc: Some(window),
@@ -964,5 +957,21 @@ mod refresh_tests {
             assert!(!model.collect());
             assert_eq!(model.apps[0].id, "edit");
         }
+    }
+}
+
+#[cfg(test)]
+mod resource_tests {
+    use super::*;
+
+    #[test]
+    fn window_icon_loads_from_the_running_executable() -> windows::core::Result<()> {
+        // The process module and its shared icon outlive this test.
+        unsafe {
+            let instance = HINSTANCE(GetModuleHandleW(None)?.0);
+            let icon = LoadIconW(Some(instance), APP_ICON)?;
+            assert!(!icon.is_invalid());
+        }
+        Ok(())
     }
 }

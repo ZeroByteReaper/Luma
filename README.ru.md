@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.0">
+  <img src="docs/badges/version.svg" alt="version v0.15.1">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.18 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -48,9 +48,9 @@
 
 ## Быстрый старт
 
-**[Скачать luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/luma-start.exe)**
+**[Скачать luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
 
-Чтобы запустить Luma, дважды щёлкните по файлу `luma-start.exe`. Установка и дополнительные файлы не нужны. Также можно [собрать Luma из исходного кода](#сборка-из-исходного-кода).
+Чтобы запустить Luma, дважды щёлкните по файлу `luma-start.exe`. Значок приложения встроен в EXE-файл. Установка и дополнительные файлы не нужны. Также можно [собрать Luma из исходного кода](#сборка-из-исходного-кода).
 
 Luma поддерживает 10 языков, перечисленных выше. По умолчанию выбран вариант «Использовать язык системы». Если язык интерфейса Windows не поддерживается, Luma использует английский. Чтобы сменить язык, нажмите на значок глобуса вверху руководства. Выбор применяется сразу и сохраняется отдельно от параметров запуска. В режиме предварительного просмотра выбор не сохраняется.
 
@@ -173,7 +173,7 @@ Luma в фоновом режиме ждёт нажатия клавиш и хр
 
 ## Сборка из исходного кода
 
-Установите в Windows 11 x64 стабильную версию Rust (MSVC) и Visual Studio C++ Build Tools. В корневой папке проекта выполните в PowerShell следующие команды.
+Установите в Windows 11 x64 стабильную версию Rust (MSVC) и Visual Studio C++ Build Tools с пакетом Windows SDK. В корневой папке проекта выполните в PowerShell следующие команды.
 
 ```powershell
 cargo test --release --locked

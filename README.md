@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.0">
+  <img src="docs/badges/version.svg" alt="version v0.15.1">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.18 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -48,9 +48,9 @@
 
 ## 快速开始
 
-**[下载 luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/luma-start.exe)**
+**[下载 luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
 
-双击下载的 `luma-start.exe` 即可运行，无需安装或下载其他文件。也可以[从源码构建](#从源码构建)。
+双击下载的 `luma-start.exe` 即可运行。图标已内置，无需安装或下载其他文件。也可以[从源码构建](#从源码构建)。
 
 Luma 支持上方列出的 10 种语言，默认选择「跟随系统」。若 Windows 显示语言不在其中，界面使用英语。点击引导页顶部的地球图标即可切换，选择立即生效并单独保存，无需更改启动设置。预览模式下不会保存。
 
@@ -173,7 +173,7 @@ Luma 在后台等待快捷键，保留应用索引和原始图标。连续收起
 
 ## 从源码构建
 
-在 Windows 11 x64 上安装 Rust stable（MSVC）和 Visual Studio C++ Build Tools，在项目根目录运行以下 PowerShell 命令。
+在 Windows 11 x64 上安装 Rust stable（MSVC）和 Visual Studio C++ Build Tools（含 Windows SDK），在项目根目录运行以下 PowerShell 命令。
 
 ```powershell
 cargo test --release --locked

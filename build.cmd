@@ -18,8 +18,6 @@ cargo test --locked --release || exit /b 1
 cargo build --locked --release || exit /b 1
 if /I "%~1"=="--check" goto done
 if not exist dist mkdir dist
-for %%F in (Luma.ico LICENSE THIRD-PARTY.txt) do copy /Y "%%F" dist\ >nul || exit /b 1
-copy /Y "docs\guide.md" "dist\README.md" >nul || exit /b 1
 copy /Y "%CARGO_TARGET_DIR%\release\luma-start.exe" dist\ || exit /b 1
 :done
 popd

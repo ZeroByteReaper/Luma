@@ -9,8 +9,9 @@
 ```powershell
 rustup component add rustfmt clippy
 cargo build --release --locked
-Copy-Item .\Luma.ico .\target\release\
 ```
+
+构建脚本将源码根目录下的 `Luma.ico` 嵌入 `target\release\luma-start.exe`。MSVC 构建使用 Windows SDK 的 `rc.exe`，GNU 构建使用 `windres`。运行时只需 EXE。
 
 使用自定义 `CARGO_TARGET_DIR` 时请相应调整输出路径。仓库中的 `build.cmd` 面向配置了项目专用 GNU 工具链的工作区，普通源码检出可以直接用 Cargo。
 

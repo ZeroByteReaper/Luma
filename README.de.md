@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.0">
+  <img src="docs/badges/version.svg" alt="version v0.15.1">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.18 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -48,9 +48,9 @@
 
 ## Schnellstart
 
-**[luma-start.exe herunterladen · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/luma-start.exe)**
+**[luma-start.exe herunterladen · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
 
-Starte Luma mit einem Doppelklick auf `luma-start.exe`. Du brauchst weder eine Installation noch zusätzliche Dateien. Du kannst Luma auch [aus dem Quellcode kompilieren](#aus-dem-quellcode-kompilieren).
+Starte Luma mit einem Doppelklick auf `luma-start.exe`. Das Programmsymbol ist in der EXE enthalten. Du brauchst weder eine Installation noch zusätzliche Dateien. Du kannst Luma auch [aus dem Quellcode kompilieren](#aus-dem-quellcode-kompilieren).
 
 Luma unterstützt die 10 oben aufgeführten Sprachen. Die Voreinstellung **Systemsprache verwenden** übernimmt die Windows-Anzeigesprache. Ist sie nicht verfügbar, erscheint Luma auf Englisch. Über die Weltkugel oben in der Einführung wechselst du die Sprache. Die Änderung gilt sofort und wird unabhängig von den Startoptionen gespeichert. In der Vorschau wird sie nicht gespeichert.
 
@@ -173,7 +173,7 @@ Gib `%LOCALAPPDATA%\LumaStart` in die Adressleiste des Explorers ein. Kopiere `l
 
 ## Aus dem Quellcode kompilieren
 
-Installiere unter Windows 11 x64 die stabile Rust-Version mit der MSVC-Toolchain sowie die Visual Studio C++ Build Tools. Führe die folgenden Befehle in PowerShell im Stammordner des Projekts aus.
+Installiere unter Windows 11 x64 die stabile Rust-Version mit der MSVC-Toolchain sowie die Visual Studio C++ Build Tools mit dem Windows SDK. Führe die folgenden Befehle in PowerShell im Stammordner des Projekts aus.
 
 ```powershell
 cargo test --release --locked

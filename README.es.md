@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.0">
+  <img src="docs/badges/version.svg" alt="version v0.15.1">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.18 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -48,9 +48,9 @@
 
 ## Primeros pasos
 
-**[Descargar luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/luma-start.exe)**
+**[Descargar luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
 
-Haz doble clic en `luma-start.exe` para abrir Luma. No hace falta instalar nada ni descargar otros archivos. También puedes [compilar Luma desde el código fuente](#compilar-desde-el-código-fuente).
+Haz doble clic en `luma-start.exe` para abrir Luma. El icono está integrado en el ejecutable. No hace falta instalar nada ni descargar otros archivos. También puedes [compilar Luma desde el código fuente](#compilar-desde-el-código-fuente).
 
 Luma admite los 10 idiomas indicados arriba. La opción predeterminada **Usar el idioma del sistema** usa el idioma de pantalla de Windows o el inglés si ese idioma no está disponible. Para cambiarlo, pulsa el globo terráqueo de la parte superior de la guía. El cambio se aplica de inmediato y se guarda por separado de los ajustes de inicio. En la vista previa no se guarda.
 
@@ -173,7 +173,7 @@ Escribe `%LOCALAPPDATA%\LumaStart` en la barra de direcciones del Explorador de 
 
 ## Compilar desde el código fuente
 
-En Windows 11 x64, instala la versión estable de Rust (MSVC) y Visual Studio C++ Build Tools. Ejecuta estos comandos en PowerShell desde la raíz del proyecto.
+En Windows 11 x64, instala la versión estable de Rust (MSVC) y Visual Studio C++ Build Tools con el SDK de Windows. Ejecuta estos comandos en PowerShell desde la raíz del proyecto.
 
 ```powershell
 cargo test --release --locked

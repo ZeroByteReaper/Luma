@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.0">
+  <img src="docs/badges/version.svg" alt="version v0.15.1">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.18 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -48,9 +48,9 @@
 
 ## Primeiros passos
 
-**[Baixar luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/luma-start.exe)**
+**[Baixar luma-start.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
 
-Clique duas vezes em `luma-start.exe` para abrir o Luma. Não é preciso instalar nada nem baixar outros arquivos. Você também pode [compilar o Luma a partir do código-fonte](#compilar-a-partir-do-código-fonte).
+Clique duas vezes em `luma-start.exe` para abrir o Luma. O ícone já está incluído no executável. Não é preciso instalar nada nem baixar outros arquivos. Você também pode [compilar o Luma a partir do código-fonte](#compilar-a-partir-do-código-fonte).
 
 O Luma oferece os 10 idiomas listados acima. A opção padrão **Usar o idioma do sistema** usa o idioma de exibição do Windows ou o inglês caso o idioma não esteja disponível. Para trocar de idioma, clique no globo no topo do guia. A mudança é imediata e fica salva separadamente das opções de inicialização. No modo de prévia, ela não é salva.
 
@@ -173,7 +173,7 @@ Digite `%LOCALAPPDATA%\LumaStart` na barra de endereços do Explorador de Arquiv
 
 ## Compilar a partir do código-fonte
 
-No Windows 11 x64, instale a versão estável do Rust (MSVC) e o Visual Studio C++ Build Tools. Execute estes comandos no PowerShell a partir da raiz do projeto.
+No Windows 11 x64, instale a versão estável do Rust (MSVC) e o Visual Studio C++ Build Tools com o SDK do Windows. Execute estes comandos no PowerShell a partir da raiz do projeto.
 
 ```powershell
 cargo test --release --locked

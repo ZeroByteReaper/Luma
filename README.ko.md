@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.15.0">
+  <img src="docs/badges/version.svg" alt="version v0.15.1">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.18 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.51 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -48,9 +48,9 @@
 
 ## 시작하기
 
-**[luma-start.exe 다운로드 · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.0/luma-start.exe)**
+**[luma-start.exe 다운로드 · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.15.1/luma-start.exe)**
 
-다운로드한 `luma-start.exe`를 두 번 클릭하면 Luma가 실행됩니다. 별도 설치나 추가 파일은 필요하지 않습니다. [소스에서 직접 빌드](#소스에서-빌드하기)할 수도 있습니다.
+다운로드한 `luma-start.exe`를 두 번 클릭하면 Luma가 실행됩니다. 아이콘은 실행 파일에 포함되어 있습니다. 별도 설치나 추가 파일은 필요하지 않습니다. [소스에서 직접 빌드](#소스에서-빌드하기)할 수도 있습니다.
 
 Luma는 위에 나열된 10개 언어를 지원합니다. 기본값인 ‘시스템 언어 사용’을 선택하면 Windows 표시 언어를 따르며, 지원하지 않는 언어인 경우 영어로 표시됩니다. 가이드 상단의 지구본 아이콘을 눌러 언어를 바꾸세요. 변경 사항은 즉시 적용되고 시작 설정과 별도로 저장됩니다. 미리 보기 모드에서는 저장되지 않습니다.
 
@@ -173,7 +173,7 @@ Luma는 백그라운드에서 단축키 입력을 기다리며 앱 색인과 원
 
 ## 소스에서 빌드하기
 
-Windows 11 x64에 Rust 안정 버전(MSVC)과 Visual Studio C++ Build Tools를 설치하고 프로젝트 루트 폴더에서 다음 PowerShell 명령을 실행하세요.
+Windows 11 x64에 Rust 안정 버전(MSVC)과 Visual Studio C++ Build Tools(Windows SDK 포함)을 설치하고 프로젝트 루트 폴더에서 다음 PowerShell 명령을 실행하세요.
 
 ```powershell
 cargo test --release --locked
