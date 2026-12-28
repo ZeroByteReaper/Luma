@@ -2,12 +2,13 @@
 //! from seeing a tap at all. Observe Start's own activation in that case,
 //! without raising the integrity of Luma or any app it launches.
 use super::*;
+use std::sync::atomic::{AtomicU32, AtomicU64};
 use windows::{
     core::PWSTR,
     Win32::{
         Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED},
         System::{
-            SystemInformation::GetWindowsDirectoryW,
+            SystemInformation::{GetTickCount, GetWindowsDirectoryW},
             Threading::{
                 OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32,
                 PROCESS_QUERY_LIMITED_INFORMATION,
@@ -22,9 +23,96 @@ pub const TIMER: usize = 16;
 // Stop as soon as focus returns. Never delay the ordinary Win hook.
 const HANDOFF_LIMIT: Duration = Duration::from_millis(400);
 
+// A desktop window can give focus back to an already visible shell window
+// when it drops its topmost state. A focus change alone is then ambiguous.
+// Keep a generation and the time of the last relevant gesture, never a
+// coordinate. The generation changes even for two inputs in the same tick.
+static LAST_GESTURE: AtomicU64 = AtomicU64::new(0);
+static POINTER_MOVE: AtomicU32 = AtomicU32::new(0);
+const FOCUS_GRACE_MS: i32 = 500;
+
+#[derive(Clone, Copy)]
+struct GestureStamp(u64);
+
+impl GestureStamp {
+    fn current() -> Self {
+        Self(LAST_GESTURE.load(Ordering::Relaxed))
+    }
+
+    fn generation(self) -> u32 {
+        (self.0 >> 32) as u32
+    }
+
+    fn next(self, time: u32, start: bool) -> Self {
+        // Odd generations mark clicks outside Start, even ones allow Start.
+        let generation = (self.generation() & !1).wrapping_add(2) | u32::from(!start);
+        Self((u64::from(generation) << 32) | u64::from(time))
+    }
+
+    fn accepts(
+        self,
+        event: u32,
+        time: u32,
+        last_input: impl FnOnce() -> Option<(u32, u32)>,
+    ) -> bool {
+        // WinEvent callbacks may arrive out of order relative to input hooks.
+        // Compare DWORD times modulo wrap, before any UI-thread work.
+        let age = time.wrapping_sub(self.0 as u32) as i32;
+        if age < 0 {
+            return false;
+        }
+        if self.generation() & 1 == 0 || age >= FOCUS_GRACE_MS {
+            return true;
+        }
+        // An elevated app can hide a genuine Win tap from the hook. Only
+        // allow a fresh uncloak if there was input after the outside click
+        // and before the event. Focus alone is insufficient during this gap.
+        event == EVENT_OBJECT_UNCLOAKED
+            && last_input().is_some_and(|(last, movement)| {
+                last != movement && (1..=age).contains(&(last.wrapping_sub(self.0 as u32) as i32))
+            })
+    }
+
+    // Luma targets Windows x64. Carry the generation with the event across
+    // PostMessage so a click can cancel it before the UI thread handles it.
+    fn message(self, event: u32) -> WPARAM {
+        WPARAM(((u64::from(self.generation()) << 32) | u64::from(event)) as usize)
+    }
+
+    fn unpack(self, message: WPARAM) -> Option<u32> {
+        (self.generation() == ((message.0 as u64) >> 32) as u32).then_some(message.0 as u32)
+    }
+}
+
+pub(super) fn record_gesture(time: u32, start: bool) {
+    // The UI thread can also invalidate outstanding notices on a mode change.
+    let _ = LAST_GESTURE.try_update(Ordering::Relaxed, Ordering::Relaxed, |old| {
+        Some(GestureStamp(old).next(time, start).0)
+    });
+}
+
+pub(super) fn pointer_moved(time: u32) {
+    // Moving off the pin after releasing it is not evidence of a key press.
+    // No message, allocation, or cursor lookup on this path.
+    POINTER_MOVE.store(time, Ordering::Relaxed);
+}
+
+fn last_input_time() -> Option<(u32, u32)> {
+    let mut input = LASTINPUTINFO {
+        cbSize: size_of::<LASTINPUTINFO>() as u32,
+        dwTime: 0,
+    };
+    // GetLastInputInfo writes only to this stack value for the duration of the call.
+    unsafe {
+        GetLastInputInfo(&mut input)
+            .as_bool()
+            .then(|| (input.dwTime, POINTER_MOVE.load(Ordering::Relaxed)))
+    }
+}
+
 thread_local! {
     static WATCH: Cell<Option<Watch>> = const { Cell::new(None) };
-    static PENDING: Cell<Option<Pending>> = const { Cell::new(None) };
+    static PENDING: Cell<Option<(Pending, u32)>> = const { Cell::new(None) };
 }
 
 #[derive(Clone, Copy)]
@@ -35,6 +123,19 @@ enum Pending {
 }
 
 impl Pending {
+    fn for_input(
+        self,
+        generation: u32,
+        current: GestureStamp,
+        foreground: HWND,
+        now: Instant,
+    ) -> Option<bool> {
+        if generation != current.generation() {
+            return Some(false);
+        }
+        self.decide(foreground, now)
+    }
+
     // None keeps the short timer running until Explorer releases focus.
     fn decide(self, foreground: HWND, now: Instant) -> Option<bool> {
         match self {
@@ -67,6 +168,7 @@ impl Drop for Watch {
 
 pub(super) fn set_enabled(on: bool) {
     cancel_pending();
+    record_gesture(unsafe { GetTickCount() }, true);
     WATCH.set(None);
     if on && !TARGET.get().is_invalid() {
         let hooks = [EVENT_SYSTEM_FOREGROUND, EVENT_OBJECT_UNCLOAKED].map(|event| unsafe {
@@ -104,18 +206,20 @@ unsafe extern "system" fn notify(
     object: i32,
     child: i32,
     _: u32,
-    _: u32,
+    time: u32,
 ) {
+    let input = GestureStamp::current();
     if object == 0
         && child == 0
         && !hwnd.is_invalid()
         && REPLACE.load(Ordering::Relaxed)
         && core_window(hwnd)
+        && input.accepts(event, time, last_input_time)
     {
         let _ = PostMessageW(
             Some(TARGET.get()),
             RECOVER,
-            WPARAM(event as _),
+            input.message(event),
             LPARAM(hwnd.0 as _),
         );
     }
@@ -126,7 +230,7 @@ pub(super) unsafe fn unmasked_tap() {
     let _ = PostMessageW(
         Some(TARGET.get()),
         RECOVER,
-        WPARAM(0),
+        GestureStamp::current().message(0),
         LPARAM(GetForegroundWindow().0 as _),
     );
 }
@@ -139,20 +243,25 @@ pub fn cancel_pending() {
     }
 }
 
-unsafe fn schedule(pending: Pending, ms: u32) -> bool {
+unsafe fn schedule(pending: Pending, ms: u32, generation: u32) -> bool {
     cancel_pending();
     if SetTimer(Some(TARGET.get()), TIMER, ms, None) == 0 {
         return false;
     }
-    PENDING.set(Some(pending));
+    PENDING.set(Some((pending, generation)));
     true
 }
 
 pub unsafe fn ready() -> bool {
-    let Some(pending) = PENDING.get() else {
+    let Some((pending, generation)) = PENDING.get() else {
         return false;
     };
-    let Some(show) = pending.decide(GetForegroundWindow(), Instant::now()) else {
+    let Some(show) = pending.for_input(
+        generation,
+        GestureStamp::current(),
+        GetForegroundWindow(),
+        Instant::now(),
+    ) else {
         return false;
     };
     cancel_pending();
@@ -163,7 +272,7 @@ pub unsafe fn ready() -> bool {
         return shell(fg) == Shell::Search
             && cloaked(fg) == Some(true)
             && visible_start()
-            && dismiss(fg);
+            && dismiss(fg, generation);
     }
     true
 }
@@ -257,8 +366,15 @@ unsafe fn visible_start() -> bool {
     false
 }
 
-pub unsafe fn recover(event: u32, hwnd: HWND) -> bool {
-    if !REPLACE.load(Ordering::Relaxed) || matches!(PENDING.get(), Some(Pending::Closing(..))) {
+pub unsafe fn recover(message: WPARAM, hwnd: HWND) -> bool {
+    let input = GestureStamp::current();
+    let Some(event) = input.unpack(message) else {
+        return false;
+    };
+    let generation = input.generation();
+    if !REPLACE.load(Ordering::Relaxed)
+        || matches!(PENDING.get(), Some((Pending::Closing(..), g)) if g == generation)
+    {
         return false;
     }
     if event == 0 {
@@ -267,7 +383,7 @@ pub unsafe fn recover(event: u32, hwnd: HWND) -> bool {
         // when the user is still in the same foreground window.
         return !hwnd.is_invalid()
             && hwnd == GetForegroundWindow()
-            && !schedule(Pending::Tap(hwnd), 100);
+            && !schedule(Pending::Tap(hwnd), 100, generation);
     }
     if hwnd.is_invalid() || !IsWindowVisible(hwnd).as_bool() {
         return false;
@@ -283,7 +399,7 @@ pub unsafe fn recover(event: u32, hwnd: HWND) -> bool {
         && cloaked(hwnd) == Some(true)
         && visible_start()
     {
-        schedule(Pending::CheckSearch(hwnd), 100);
+        schedule(Pending::CheckSearch(hwnd), 100, generation);
         return false;
     }
     if source != Shell::Start {
@@ -295,16 +411,17 @@ pub unsafe fn recover(event: u32, hwnd: HWND) -> bool {
     }
     // Ignore delayed notifications after Start was dismissed or Alt+Tab
     // moved the user elsewhere. Foreground can precede uncloaking.
-    cloaked(hwnd) == Some(false) && dismiss(fg)
+    cloaked(hwnd) == Some(false) && dismiss(fg, generation)
 }
 
-unsafe fn dismiss(fg: HWND) -> bool {
+unsafe fn dismiss(fg: HWND, generation: u32) -> bool {
     // Dismiss only the verified active shell. Never toggle Start again or
     // combine Escape with a held modifier (e.g. Ctrl+Esc reopens Start).
     if [VK_CONTROL, VK_MENU, VK_SHIFT, VK_LWIN, VK_RWIN, VK_ESCAPE]
         .into_iter()
         .any(|key| held(key))
         || GetForegroundWindow() != fg
+        || generation != GestureStamp::current().generation()
     {
         return false;
     }
@@ -315,12 +432,84 @@ unsafe fn dismiss(fg: HWND) -> bool {
     if SendInput(&escape, size_of::<INPUT>() as _) != escape.len() as u32 {
         return false;
     }
-    !schedule(Pending::Closing(fg, Instant::now()), 10)
+    !schedule(Pending::Closing(fg, Instant::now()), 10, generation)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn desktop_unpin_does_not_turn_shell_focus_into_start() {
+        let click = GestureStamp(0).next(10_000, false);
+        // Neither an already-uncloaked Start nor a hidden SearchHost
+        // returning to the foreground proves the user requested Start.
+        for time in [9_990, 10_000, 10_100, 10_400] {
+            assert!(!click.accepts(EVENT_SYSTEM_FOREGROUND, time, || Some((time, 9_990))));
+            assert!(!click.accepts(EVENT_OBJECT_UNCLOAKED, time, || Some((10_000, 9_990))));
+        }
+        assert!(!click.accepts(EVENT_OBJECT_UNCLOAKED, 10_100, || Some((10_080, 10_080))));
+        assert!(!click.accepts(EVENT_OBJECT_UNCLOAKED, 10_100, || Some((10_200, 9_990))));
+        assert!(!click.accepts(EVENT_OBJECT_UNCLOAKED, 10_100, || None));
+        assert!(click.accepts(EVENT_OBJECT_UNCLOAKED, 10_100, || Some((10_080, 9_990))));
+        assert!(click.accepts(EVENT_SYSTEM_FOREGROUND, 10_500, || None));
+        // A real gesture, even in the very same tick, needs no grace period.
+        let start = click.next(10_000, true);
+        assert!(start.accepts(EVENT_SYSTEM_FOREGROUND, 10_000, || None));
+        assert!(!start.accepts(EVENT_SYSTEM_FOREGROUND, 9_990, || None));
+        assert_eq!(start.unpack(start.message(0)), Some(0));
+    }
+
+    #[test]
+    fn outside_click_invalidates_queued_recovery_even_within_one_tick() {
+        let start = GestureStamp(0).next(42, true);
+        let click = start.next(42, false);
+        let release = click.next(42, false);
+        for event in [0, EVENT_SYSTEM_FOREGROUND, EVENT_OBJECT_UNCLOAKED] {
+            assert_eq!(start.unpack(start.message(event)), Some(event));
+            assert_eq!(click.unpack(start.message(event)), None);
+            assert_eq!(release.unpack(click.message(event)), None);
+            assert_eq!(release.next(42, true).unpack(start.message(event)), None);
+        }
+    }
+
+    #[test]
+    fn desktop_click_guard_survives_tick_wrap() {
+        let click = GestureStamp(0).next(u32::MAX - 20, false);
+        assert!(!click.accepts(EVENT_SYSTEM_FOREGROUND, 12, || None));
+        assert!(click.accepts(EVENT_OBJECT_UNCLOAKED, 12, || Some((5, 1))));
+        assert!(click.accepts(EVENT_SYSTEM_FOREGROUND, 500, || None));
+        assert!(!GestureStamp(0)
+            .next(0, false)
+            .accepts(EVENT_SYSTEM_FOREGROUND, 1, || None));
+    }
+
+    #[test]
+    fn new_click_cancels_all_delayed_actions_including_handoff_timeout() {
+        let before = GestureStamp(0).next(50, true);
+        let after = before.next(150, false);
+        let owner = HWND(1usize as _);
+        let now = Instant::now();
+        for pending in [
+            Pending::Tap(owner),
+            Pending::CheckSearch(owner),
+            Pending::Closing(owner, now),
+        ] {
+            let due = now + HANDOFF_LIMIT;
+            assert_eq!(
+                pending.for_input(before.generation(), before, owner, due),
+                Some(true)
+            );
+            assert_eq!(
+                pending.for_input(before.generation(), after, owner, due),
+                Some(false)
+            );
+            assert_eq!(
+                pending.for_input(before.generation(), after, HWND(2usize as _), now),
+                Some(false)
+            );
+        }
+    }
 
     #[test]
     fn failed_mask_expires_on_focus_change_and_shell_handoff_is_bounded() {

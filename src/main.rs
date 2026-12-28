@@ -645,7 +645,7 @@ impl Host {
                 }
             }
             trigger::recovery::RECOVER => {
-                if ACTIVE.get() && trigger::recovery::recover(w.0 as u32, HWND(l.0 as _)) {
+                if ACTIVE.get() && trigger::recovery::recover(w, HWND(l.0 as _)) {
                     self.recover_start();
                 }
             }

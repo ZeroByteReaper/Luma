@@ -249,6 +249,9 @@ unsafe extern "system" fn keyboard(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
         };
         let action = state.key(key, down, mods, REPLACE.load(Ordering::Relaxed));
         KEYS.set(state);
+        if matches!(action, Action::Toggle | Action::ToggleWin) {
+            recovery::record_gesture(k.time, true);
+        }
         match action {
             Action::Pass => (),
             Action::Consume => return LRESULT(1),
@@ -286,15 +289,21 @@ unsafe extern "system" fn keyboard(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
 }
 unsafe extern "system" fn mouse(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
     if code == HC_ACTION as i32 {
+        // The hook supplies a valid MSLLHOOKSTRUCT for this call only.
+        let pointer = &*(l.0 as *const MSLLHOOKSTRUCT);
         match w.0 as u32 {
+            WM_MOUSEMOVE if REPLACE.load(Ordering::Relaxed) => {
+                recovery::pointer_moved(pointer.time)
+            }
             WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN | WM_XBUTTONDOWN | WM_MOUSEWHEEL
             | WM_MOUSEHWHEEL => {
                 let mut keys = KEYS.get();
                 keys.cancel();
                 KEYS.set(keys);
-                if w.0 as u32 == WM_LBUTTONDOWN && REPLACE.load(Ordering::Relaxed) {
-                    let p = (*(l.0 as *const MSLLHOOKSTRUCT)).pt;
-                    if start_at(p) {
+                if REPLACE.load(Ordering::Relaxed) {
+                    let start = w.0 as u32 == WM_LBUTTONDOWN && start_at(pointer.pt);
+                    recovery::record_gesture(pointer.time, start);
+                    if start {
                         CLICK.set(true);
                         toggle();
                         return LRESULT(1);
@@ -302,6 +311,11 @@ unsafe extern "system" fn mouse(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
                 }
             }
             WM_LBUTTONUP if CLICK.replace(false) => return LRESULT(1),
+            WM_LBUTTONUP | WM_RBUTTONUP | WM_MBUTTONUP | WM_XBUTTONUP
+                if REPLACE.load(Ordering::Relaxed) =>
+            {
+                recovery::record_gesture(pointer.time, false);
+            }
             _ => {}
         }
     }
