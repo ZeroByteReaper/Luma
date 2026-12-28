@@ -1,6 +1,6 @@
-# Luma 使用手册 · 0.16.0
+# Luma 使用手册 · 0.16.1
 
-**[下载 Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.16.0/Luma.exe)**
+**[下载 Luma.exe · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.16.1/Luma.exe)**
 
 双击下载的 `Luma.exe` 即可运行。图标已内置，无需安装或下载其他文件。Luma 用 Rust 编写，通过 Win32 管理窗口、输入和启动手势，使用 Direct2D 和 DirectWrite 绘制界面，无需 WebView2。
 
@@ -130,4 +130,4 @@ Luma 在应用列表更新后读取 Arke 的设置以显示搜索提示，开始
 
 ## 许可证
 
-Luma 采用 GNU Affero 通用公共许可证第 3 版（`AGPL-3.0-only`）。[LICENSE](https://github.com/ZeroByteReaper/Luma/blob/v0.16.0/LICENSE) 包含许可全文，[THIRD-PARTY.txt](https://github.com/ZeroByteReaper/Luma/blob/v0.16.0/THIRD-PARTY.txt) 包含第三方依赖的许可声明。
+Luma 采用 GNU Affero 通用公共许可证第 3 版（`AGPL-3.0-only`）。[LICENSE](https://github.com/ZeroByteReaper/Luma/blob/v0.16.1/LICENSE) 包含许可全文，[THIRD-PARTY.txt](https://github.com/ZeroByteReaper/Luma/blob/v0.16.1/THIRD-PARTY.txt) 包含第三方依赖的许可声明。

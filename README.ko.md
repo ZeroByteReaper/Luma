@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.16.0">
+  <img src="docs/badges/version.svg" alt="version v0.16.1">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.60 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.61 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -48,7 +48,7 @@
 
 ## 시작하기
 
-**[Luma.exe 다운로드 · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.16.0/Luma.exe)**
+**[Luma.exe 다운로드 · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.16.1/Luma.exe)**
 
 다운로드한 `Luma.exe`를 두 번 클릭하면 Luma가 실행됩니다. 아이콘은 실행 파일에 포함되어 있습니다. 별도 설치나 추가 파일은 필요하지 않습니다. [소스에서 직접 빌드](#소스에서-빌드하기)할 수도 있습니다.
 

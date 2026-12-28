@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/badges/version.svg" alt="version v0.16.0">
+  <img src="docs/badges/version.svg" alt="version v0.16.1">
   <img src="docs/badges/windows.svg" alt="Windows 11 x64">
   <img src="docs/badges/rust.svg" alt="built with Rust">
   <img src="docs/badges/render.svg" alt="UI Direct2D">
-  <img src="docs/badges/size.svg" alt="exe 3.60 MiB">
+  <img src="docs/badges/size.svg" alt="exe 3.61 MiB">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="license AGPL-3.0-only"></a>
 </p>
 
@@ -48,7 +48,7 @@
 
 ## はじめに
 
-**[Luma.exe をダウンロード · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.16.0/Luma.exe)**
+**[Luma.exe をダウンロード · Windows 11 x64](https://github.com/ZeroByteReaper/Luma/releases/download/v0.16.1/Luma.exe)**
 
 ダウンロードした `Luma.exe` をダブルクリックすると Luma が起動します。アイコンは実行ファイルに組み込まれています。インストールや追加ファイルは不要です。[ソースからビルド](#ソースからビルド)することもできます。
 
