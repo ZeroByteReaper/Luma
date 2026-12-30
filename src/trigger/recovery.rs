@@ -23,12 +23,11 @@ pub const TIMER: usize = 16;
 // Stop as soon as focus returns. Never delay the ordinary Win hook.
 const HANDOFF_LIMIT: Duration = Duration::from_millis(400);
 
-// A desktop window can give focus back to an already visible shell window
-// when it drops its topmost state. A focus change alone is then ambiguous.
-// Keep a generation and the time of the last relevant gesture, never a
-// coordinate. The generation changes even for two inputs in the same tick.
+// An installer or desktop widget can return focus to the shell without a
+// Start request. Keep only timestamps and a gesture generation, which
+// changes even for two inputs in the same tick.
 static LAST_GESTURE: AtomicU64 = AtomicU64::new(0);
-static POINTER_MOVE: AtomicU32 = AtomicU32::new(0);
+static OTHER_INPUT: AtomicU32 = AtomicU32::new(0);
 const FOCUS_GRACE_MS: i32 = 500;
 
 #[derive(Clone, Copy)]
@@ -44,7 +43,7 @@ impl GestureStamp {
     }
 
     fn next(self, time: u32, start: bool) -> Self {
-        // Odd generations mark clicks outside Start, even ones allow Start.
+        // Even generations mark explicit Start gestures.
         let generation = (self.generation() & !1).wrapping_add(2) | u32::from(!start);
         Self((u64::from(generation) << 32) | u64::from(time))
     }
@@ -61,16 +60,23 @@ impl GestureStamp {
         if age < 0 {
             return false;
         }
-        if self.generation() & 1 == 0 || age >= FOCUS_GRACE_MS {
-            return true;
+        if age < FOCUS_GRACE_MS {
+            if self.generation() & 1 == 0 {
+                return true;
+            }
+            // Right after an outside click, focus alone is ambiguous even
+            // with new input. Require Start to actually become visible.
+            if event != EVENT_OBJECT_UNCLOAKED {
+                return false;
+            }
         }
-        // An elevated app can hide a genuine Win tap from the hook. Only
-        // allow a fresh uncloak if there was input after the outside click
-        // and before the event. Focus alone is insufficient during this gap.
-        event == EVENT_OBJECT_UNCLOAKED
-            && last_input().is_some_and(|(last, movement)| {
-                last != movement && (1..=age).contains(&(last.wrapping_sub(self.0 as u32) as i32))
-            })
+        // An elevated app can hide a Win tap from the hook. Require fresh
+        // input after the recorded gesture and no later than the shell event.
+        // Waiting out the grace period alone must never authorize recovery.
+        last_input().is_some_and(|(last, other)| {
+            let lag = time.wrapping_sub(last) as i32;
+            last != other && (0..FOCUS_GRACE_MS).contains(&lag) && lag < age
+        })
     }
 
     // Luma targets Windows x64. Carry the generation with the event across
@@ -91,10 +97,10 @@ pub(super) fn record_gesture(time: u32, start: bool) {
     });
 }
 
-pub(super) fn pointer_moved(time: u32) {
-    // Moving off the pin after releasing it is not evidence of a key press.
-    // No message, allocation, or cursor lookup on this path.
-    POINTER_MOVE.store(time, Ordering::Relaxed);
+pub(super) fn other_input(time: u32) {
+    // Neither pointer motion nor a known unrelated key (e.g. Enter in an
+    // installer) is a missed Win tap. Never retain the key or coordinates.
+    OTHER_INPUT.store(time, Ordering::Relaxed);
 }
 
 fn last_input_time() -> Option<(u32, u32)> {
@@ -106,7 +112,7 @@ fn last_input_time() -> Option<(u32, u32)> {
     unsafe {
         GetLastInputInfo(&mut input)
             .as_bool()
-            .then(|| (input.dwTime, POINTER_MOVE.load(Ordering::Relaxed)))
+            .then(|| (input.dwTime, OTHER_INPUT.load(Ordering::Relaxed)))
     }
 }
 
@@ -168,7 +174,8 @@ impl Drop for Watch {
 
 pub(super) fn set_enabled(on: bool) {
     cancel_pending();
-    record_gesture(unsafe { GetTickCount() }, true);
+    // Invalidate queued notices without manufacturing a Start gesture.
+    record_gesture(unsafe { GetTickCount() }, false);
     WATCH.set(None);
     if on && !TARGET.get().is_invalid() {
         let hooks = [EVENT_SYSTEM_FOREGROUND, EVENT_OBJECT_UNCLOAKED].map(|event| unsafe {
@@ -452,12 +459,29 @@ mod tests {
         assert!(!click.accepts(EVENT_OBJECT_UNCLOAKED, 10_100, || Some((10_200, 9_990))));
         assert!(!click.accepts(EVENT_OBJECT_UNCLOAKED, 10_100, || None));
         assert!(click.accepts(EVENT_OBJECT_UNCLOAKED, 10_100, || Some((10_080, 9_990))));
-        assert!(click.accepts(EVENT_SYSTEM_FOREGROUND, 10_500, || None));
+        assert!(!click.accepts(EVENT_SYSTEM_FOREGROUND, 10_500, || None));
         // A real gesture, even in the very same tick, needs no grace period.
         let start = click.next(10_000, true);
         assert!(start.accepts(EVENT_SYSTEM_FOREGROUND, 10_000, || None));
         assert!(!start.accepts(EVENT_SYSTEM_FOREGROUND, 9_990, || None));
         assert_eq!(start.unpack(start.message(0)), Some(0));
+    }
+
+    #[test]
+    fn delayed_installer_focus_cannot_reuse_an_old_click_or_start_tap() {
+        for start in [false, true] {
+            let input = GestureStamp(0).next(10_000, start);
+            for event in [EVENT_SYSTEM_FOREGROUND, EVENT_OBJECT_UNCLOAKED] {
+                assert!(!input.accepts(event, 10_500, || Some((10_000, 9_990))));
+                assert!(!input.accepts(event, 18_500, || None));
+                assert!(!input.accepts(event, 18_500, || Some((18_000, 9_990))));
+                assert!(!input.accepts(event, 18_500, || Some((18_450, 18_450))));
+                assert!(!input.accepts(event, 18_500, || Some((18_510, 9_990))));
+                // A privileged foreground can still hide a new Win tap from the hook.
+                assert!(input.accepts(event, 18_500, || Some((18_001, 9_990))));
+                assert!(input.accepts(event, 18_500, || Some((18_500, 9_990))));
+            }
+        }
     }
 
     #[test]
@@ -478,7 +502,8 @@ mod tests {
         let click = GestureStamp(0).next(u32::MAX - 20, false);
         assert!(!click.accepts(EVENT_SYSTEM_FOREGROUND, 12, || None));
         assert!(click.accepts(EVENT_OBJECT_UNCLOAKED, 12, || Some((5, 1))));
-        assert!(click.accepts(EVENT_SYSTEM_FOREGROUND, 500, || None));
+        assert!(!click.accepts(EVENT_SYSTEM_FOREGROUND, 500, || None));
+        assert!(click.accepts(EVENT_SYSTEM_FOREGROUND, 500, || Some((490, 1))));
         assert!(!GestureStamp(0)
             .next(0, false)
             .accepts(EVENT_SYSTEM_FOREGROUND, 1, || None));
