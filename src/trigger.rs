@@ -236,7 +236,7 @@ unsafe extern "system" fn keyboard(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
     if code == HC_ACTION as i32 {
         let k = &*(l.0 as *const KBDLLHOOKSTRUCT);
         if k.dwExtraInfo == MARK {
-            recovery::other_input(k.time);
+            recovery::key_input(k.time, false);
             return CallNextHookEx(None, code, w, l);
         }
         let down = matches!(w.0 as u32, WM_KEYDOWN | WM_SYSKEYDOWN);
@@ -260,8 +260,8 @@ unsafe extern "system" fn keyboard(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
         KEYS.set(state);
         if matches!(action, Action::Toggle | Action::ToggleWin) {
             recovery::record_gesture(k.time, true);
-        } else if replace && !missed_down {
-            recovery::other_input(k.time);
+        } else if replace {
+            recovery::key_input(k.time, missed_down);
         }
         match action {
             Action::Pass => (),
@@ -303,7 +303,9 @@ unsafe extern "system" fn mouse(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
         // The hook supplies a valid MSLLHOOKSTRUCT for this call only.
         let pointer = &*(l.0 as *const MSLLHOOKSTRUCT);
         match w.0 as u32 {
-            WM_MOUSEMOVE if REPLACE.load(Ordering::Relaxed) => recovery::other_input(pointer.time),
+            WM_MOUSEMOVE if REPLACE.load(Ordering::Relaxed) => {
+                recovery::pointer_moved(pointer.time)
+            }
             WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN | WM_XBUTTONDOWN | WM_MOUSEWHEEL
             | WM_MOUSEHWHEEL => {
                 let mut keys = KEYS.get();
