@@ -45,6 +45,10 @@ struct Gesture {
     ctrl_esc: bool,
 }
 impl Gesture {
+    fn missed_win_down(&self, key: VIRTUAL_KEY, down: bool) -> bool {
+        !down && self.win.is_none() && matches!(key, VK_LWIN | VK_RWIN)
+    }
+
     fn cancel(&mut self) {
         // Keep track of the held Win key. An auto-repeat after a shortcut or
         // mouse action must not start a new gesture before the real key-up.
@@ -232,6 +236,7 @@ unsafe extern "system" fn keyboard(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
     if code == HC_ACTION as i32 {
         let k = &*(l.0 as *const KBDLLHOOKSTRUCT);
         if k.dwExtraInfo == MARK {
+            recovery::key_input(k.time, false);
             return CallNextHookEx(None, code, w, l);
         }
         let down = matches!(w.0 as u32, WM_KEYDOWN | WM_SYSKEYDOWN);
@@ -247,10 +252,16 @@ unsafe extern "system" fn keyboard(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
         } else {
             Modifiers::default()
         };
-        let action = state.key(key, down, mods, REPLACE.load(Ordering::Relaxed));
+        let replace = REPLACE.load(Ordering::Relaxed);
+        // A privileged window may hide just Win-down. A tracked release
+        // after a shortcut such as Win+S is not a missed tap.
+        let missed_down = state.missed_win_down(key, down);
+        let action = state.key(key, down, mods, replace);
         KEYS.set(state);
         if matches!(action, Action::Toggle | Action::ToggleWin) {
             recovery::record_gesture(k.time, true);
+        } else if replace {
+            recovery::key_input(k.time, missed_down);
         }
         match action {
             Action::Pass => (),
@@ -435,6 +446,20 @@ mod tests {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn only_an_unpaired_win_release_can_be_a_missed_tap() {
+        for win in [VK_LWIN, VK_RWIN] {
+            let mut s = Gesture::default();
+            assert!(s.missed_win_down(win, false));
+            assert!(!s.missed_win_down(VK_RETURN, false));
+            assert!(!s.missed_win_down(win, true));
+            for (key, down) in [(win, true), (VK_S, true), (VK_S, false), (win, false)] {
+                assert!(!s.missed_win_down(key, down));
+                assert_eq!(s.key(key, down, PLAIN, true), Pass);
             }
         }
     }
